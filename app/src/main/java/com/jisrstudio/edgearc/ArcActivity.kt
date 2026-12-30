@@ -1,10 +1,8 @@
 package com.jisrstudio.edgearc
 
-import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -28,7 +26,7 @@ class ArcActivity : Activity() {
     private var dialog: AlertDialog? = null
     private var resumed = false
 
-    private enum class Step { NONE, EXPLAIN, OVERLAY, NOTICES, REQUEST, START, USAGE }
+    private enum class Step { NONE, EXPLAIN, OVERLAY, START, USAGE }
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
@@ -55,7 +53,8 @@ class ArcActivity : Activity() {
                 OnBackInvokedDispatcher.PRIORITY_DEFAULT
             ) { goBack() }
         }
-        permissionStep = state?.getString("step")?.let { Step.valueOf(it) } ?: Step.NONE
+        // An update may restore an old, now obsolete notification-permission step.
+        permissionStep = Step.entries.firstOrNull { it.name == state?.getString("step") } ?: Step.NONE
         fromOverlay = state?.getBoolean("fromOverlay") ?: intent.getBooleanExtra("manage", false)
         if (store.prefs.setup && (fromOverlay || state?.getBoolean("editing") == true)) {
             edit(state?.getString("query").orEmpty())
@@ -133,7 +132,8 @@ class ArcActivity : Activity() {
         } else {
             display(settingsPage(this, store, {
                 if (store.prefs.enabled) disable() else beginEnable()
-            }, { edit() }, { finish() }, ::batterySettings, ::requestUsage))
+            }, { edit() }, { finish() }, ::batterySettings, ::requestUsage,
+                ::addTile, ::notificationSettings))
         }
     }
 
@@ -160,7 +160,7 @@ class ArcActivity : Activity() {
             store.update { it.copy(setup = true) }
             showSettings()
         }
-        permissionStep = if (Settings.canDrawOverlays(this)) Step.NOTICES else Step.EXPLAIN
+        permissionStep = if (Settings.canDrawOverlays(this)) Step.START else Step.EXPLAIN
         proceed()
     }
 
@@ -178,7 +178,7 @@ class ArcActivity : Activity() {
     private fun proceed() {
         if (!resumed || isFinishing) return
         when (permissionStep) {
-            Step.NONE, Step.REQUEST -> Unit
+            Step.NONE -> Unit
             Step.EXPLAIN -> {
                 if (dialog?.isShowing == true) return
                 ask(R.string.ui_permission, R.string.ui_permission_reason, R.string.ui_open_settings, {
@@ -196,23 +196,8 @@ class ArcActivity : Activity() {
                     permissionStep = Step.NONE
                     return
                 }
-                permissionStep = Step.NOTICES
+                permissionStep = Step.START
                 proceed()
-            }
-            Step.NOTICES -> {
-                if (Build.VERSION.SDK_INT >= 33 &&
-                    checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
-                    !getPreferences(MODE_PRIVATE).getBoolean("notifications_explained", false)) {
-                    // Keep the original preference so upgrading respects a previous "Not now".
-                    getPreferences(MODE_PRIVATE).edit().putBoolean("notifications_explained", true).apply()
-                    permissionStep = Step.REQUEST
-                    try {
-                        requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 71)
-                    } catch (_: SecurityException) {
-                        // Notification access is optional even on a managed device.
-                        requested()
-                    }
-                } else requested()
             }
             Step.START -> {
                 permissionStep = Step.NONE
@@ -268,13 +253,24 @@ class ArcActivity : Activity() {
         false
     }
 
-    private fun requested() {
-        permissionStep = Step.START
-        proceed()
+    private fun addTile() {
+        if (resumed && permissionStep == Step.NONE) {
+            TilePlacement.request(this) {
+                if (!isFinishing && !isDestroyed && dialog?.isShowing != true) {
+                    dialog = AlertDialog.Builder(this, R.style.EdgePrompt)
+                        .setTitle(R.string.tile_add)
+                        .setMessage(R.string.tile_manual)
+                        .setPositiveButton(android.R.string.ok, null)
+                        .show()
+                }
+            }
+        }
     }
 
-    override fun onRequestPermissionsResult(code: Int, permissions: Array<out String>, results: IntArray) {
-        super.onRequestPermissionsResult(code, permissions, results)
-        if (code == 71 && permissionStep == Step.REQUEST) requested()
+    private fun notificationSettings() {
+        val target = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+            .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+        if (!openSettings(target) && !openSettings(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.fromParts("package", packageName, null)))) unavailable()
     }
 }

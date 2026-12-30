@@ -124,6 +124,75 @@ class InteractionTest {
         assertFalse(host.active)
         assertNull(host.opened)
     }
+    @Test @Config(sdk = [35])
+    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    fun folderOpensAndClosesGraduallyAndCanReverseWithoutGhostTargets() {
+        val host = Host()
+        val v = ArcView(app, host)
+        val icon = state.entry(Store.ALL).icon
+        val members = List(12) { Entry("test.app$it/Test", "App $it", icon) }
+        state.update { Prefs(setup = true, pins = listOf(Store.ALL)) }
+        state.publishCatalog(listOf(AppCatalog(app).allApps(members)) + members)
+        v.refresh()
+        fun frame(delay: Long, seek: Long? = null): Bitmap {
+            // Robolectric normally drains a whole animation in a single idle().
+            if (seek != null) {
+                val animator = ArcView::class.java.getDeclaredField("folderAnim").apply {
+                    isAccessible = true
+                }.get(v) as android.animation.ValueAnimator
+                assertTrue(animator.isStarted)
+                assertEquals(delay, animator.duration)
+                animator.currentPlayTime = seek
+            } else Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(delay))
+            draw(v)
+            val image = Bitmap.createBitmap(360,800,Bitmap.Config.ARGB_8888)
+            v.draw(Canvas(image))
+            return image
+        }
+        fun tap(label: String) = v.walk().single { it.contentDescription == label }.performClick()
+        v.performClick()
+        val resting = frame(600)
+        tap("All apps")
+        val opening = frame(360, seek = 96)
+        val opened = frame(500)
+        assertFalse(opening.sameAs(resting))
+        assertFalse(opening.sameAs(opened))
+        tap("Close folder")
+        assertFalse(v.walk().any { it.contentDescription == "App 0" })
+        val closing = frame(280, seek = 96)
+        assertFalse(closing.sameAs(opened))
+        assertFalse(closing.sameAs(resting))
+        tap("All apps")
+        assertTrue(opened.sameAs(frame(500)))
+        v.back()
+        assertTrue(resting.sameAs(frame(500)))
+        assertTrue(host.active)
+        tap("All apps")
+        frame(360, seek = 80)
+        v.reset()
+        frame(500)
+        assertFalse(host.active)
+        assertFalse(v.walk().any { it.contentDescription == "Close folder" })
+    }
+
+    @Test fun focusedSearchHidesOnlyWhileTheEditorIsInFront() {
+        state.update { Prefs(setup = true) }
+        val controller = Robolectric.buildActivity(ArcActivity::class.java).setup()
+        val activity = controller.get()
+        val root = activity.window.decorView
+        root.findText("Manage apps").clickParent()
+        val field = root.walk().filterIsInstance<android.widget.EditText>().first()
+        field.requestFocus()
+        assertTrue(state.searchActive)
+        controller.pause()
+        assertFalse(state.searchActive)
+        controller.resume()
+        assertTrue(state.searchActive)
+        root.findText("Done").clickParent()
+        assertFalse(state.searchActive)
+        controller.pause().stop().destroy()
+    }
+
     @Test fun dragRemovalAndUndo() {
         state.update { Prefs(setup=true,swipe=false,pins=listOf(Store.ALL)) }
         val host = Host()

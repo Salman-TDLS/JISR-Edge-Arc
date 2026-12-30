@@ -15,7 +15,6 @@ import android.content.pm.ServiceInfo
 import android.content.res.Configuration
 import android.graphics.PixelFormat
 import android.graphics.Rect
-import android.graphics.drawable.Icon
 import android.hardware.display.DisplayManager
 import android.os.Build
 import android.os.Handler
@@ -40,16 +39,15 @@ import kotlin.math.roundToInt
 class ArcService : Service(), ArcHost {
     companion object {
         private const val TAG = "ArcService"
-        private const val CHANNEL = "edge_handle"
+        internal const val CHANNEL = "edge_handle"
         private const val NOTIFICATION = 18
-        private const val STOP = "com.jisrstudio.edgearc.STOP"
 
         @Volatile var running = false
             private set
         @Volatile var starting = false
             private set
 
-        // Started from a visible activation or an explicitly enabled boot recovery.
+        // Started from a visible activity, a tile tap or opted-in boot recovery.
         fun start(context: Context) {
             if (starting || running) return
             starting = true
@@ -92,14 +90,11 @@ class ArcService : Service(), ArcHost {
     private var handleWidth = 0
     private var handleHeight = 0
     private val safe = Rect()
+    private val search = HandleSearch()
 
     override fun onBind(intent: Intent): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == STOP) {
-            disable()
-            return START_NOT_STICKY
-        }
         try {
             promote()
             running = true
@@ -117,9 +112,15 @@ class ArcService : Service(), ArcHost {
         }
     }
 
+    // Android requires a valid foreground notification even without permission
+    // to show it in the drawer. Keep the same channel so existing choices survive.
     private fun promote() {
         requireNotNull(getSystemService(NotificationManager::class.java)).createNotificationChannel(
-            NotificationChannel(CHANNEL, getString(R.string.service_channel), NotificationManager.IMPORTANCE_LOW)
+            NotificationChannel(CHANNEL, getString(R.string.service_channel), NotificationManager.IMPORTANCE_LOW).apply {
+                setShowBadge(false)
+                setSound(null, null)
+                enableVibration(false)
+            }
         )
         if (Build.VERSION.SDK_INT >= 34) {
             startForeground(NOTIFICATION, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
@@ -133,8 +134,6 @@ class ArcService : Service(), ArcHost {
         val settings = PendingIntent.getActivity(this, 0, Intent(this, ArcActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or
                 Intent.FLAG_ACTIVITY_SINGLE_TOP), flags)
-        val stop = PendingIntent.getService(this, 1,
-            Intent(this, ArcService::class.java).setAction(STOP), flags)
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_status)
             .setContentTitle(getString(R.string.app_name))
@@ -142,10 +141,6 @@ class ArcService : Service(), ArcHost {
             .setContentIntent(settings)
             .setCategory(Notification.CATEGORY_SERVICE)
             .setOnlyAlertOnce(true)
-            .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
-            .addAction(Notification.Action.Builder(
-                Icon.createWithResource(this, android.R.drawable.ic_menu_close_clear_cancel),
-                getString(R.string.service_stop), stop).build())
             .build()
     }
 
@@ -155,10 +150,15 @@ class ArcService : Service(), ArcHost {
         if (view.visibility != visibility) {
             view.visibility = visibility
             if (hidden) view.reset()
+            else if (view.isAttachedToWindow) view.requestApplyInsets()
         }
         if (manualResume != paused) {
             manualResume = paused
-            runCatching { getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION, notification()) }
+            // A manual resume hint only matters where the system shows the notice.
+            val manager = getSystemService(NotificationManager::class.java)
+            if (manager?.areNotificationsEnabled() == true) {
+                runCatching { manager.notify(NOTIFICATION, notification()) }
+            }
         }
     }
 
@@ -180,6 +180,15 @@ class ArcService : Service(), ArcHost {
         view.visibility = View.GONE
         guard = BankGuard(this, store, ::applyVisibility).also { it.update(unlocked()) }
         configure(view, store.prefs.left, store.prefs.height)
+        view.setOnApplyWindowInsetsListener { _, insets ->
+            // Do not resize the window from inside an insets/layout callback.
+            if (search.update(insets)) main.post {
+                if (root === view && !expanded && search.hideHandle(store.searchActive) != search.hidden) {
+                    refreshHandle(view)
+                }
+            }
+            insets
+        }
         view.viewTreeObserver.addOnWindowFocusChangeListener(focusChanges)
         windows.addView(view, params)
 
@@ -200,6 +209,7 @@ class ArcService : Service(), ArcHost {
     private fun readBounds(view: ArcView, display: Display) {
         rotation = display.rotation
         val metrics = windows.currentWindowMetrics
+        search.update(metrics.windowInsets)
         screenHeight = metrics.bounds.height()
         val bars = metrics.windowInsets.getInsetsIgnoringVisibility(
             WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or
@@ -229,7 +239,13 @@ class ArcService : Service(), ArcHost {
         // Exclusions are local to the view. Never reserve the rest of the edge.
         val exclusion = Rect(0, 0, handleWidth, handleHeight)
         if (expanded) exclusion.offset(edge, top)
-        view.systemGestureExclusionRects = listOf(exclusion)
+        search.applyTo(view, params, exclusion, expanded, store.searchActive)
+    }
+
+    private fun refreshHandle(view: ArcView) {
+        // Cancel any queued long press before the touch target disappears.
+        if (search.hideHandle(store.searchActive) && !search.hidden) view.reset()
+        resize()
     }
 
     private fun resize(left: Boolean = store.prefs.left, height: Float = store.prefs.height) {
@@ -317,7 +333,7 @@ class ArcService : Service(), ArcHost {
         else {
             guard?.update(unlocked())
             root?.refresh()
-            if (!expanded) resize()
+            if (!expanded) root?.let(::refreshHandle)
         }
     }
 
@@ -393,6 +409,7 @@ class ArcService : Service(), ArcHost {
         runCatching { appOps.stopWatchingMode(accessChanges) }
         runCatching { displays.unregisterDisplayListener(displayChanges) }
         runCatching { windows.removeCrossWindowBlurEnabledListener(blurChanges) }
+        view.setOnApplyWindowInsetsListener(null)
         runCatching { view.viewTreeObserver.removeOnWindowFocusChangeListener(focusChanges) }
         runCatching { view.dispose() }
         runCatching { windows.removeViewImmediate(view) }

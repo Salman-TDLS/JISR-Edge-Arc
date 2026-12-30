@@ -1,7 +1,9 @@
 <resources>
     <string name="service_channel">Tirador lateral</string>
     <string name="service_active">Tirador activo. Toca para abrir los ajustes.</string>
-    <string name="service_stop">Detener</string>
+    <string name="tile_add">Añadir a los ajustes rápidos</string>
+    <string name="tile_manual">Abre los ajustes rápidos, toca el lápiz o Editar y arrastra Edge Arc a los botones activos.</string>
+    <string name="tile_hide_notice">Ajustes del aviso del tirador</string>
     <string name="service_failed">No se pudo mostrar el tirador. Comprueba el permiso para aparecer sobre otras aplicaciones.</string>
     <string name="service_unavailable">No se puede abrir esta aplicación.</string>
 </resources>

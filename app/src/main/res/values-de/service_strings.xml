@@ -1,7 +1,9 @@
 <resources>
     <string name="service_channel">Seitengriff</string>
     <string name="service_active">Seitengriff aktiv. Für Einstellungen tippen.</string>
-    <string name="service_stop">Beenden</string>
+    <string name="tile_add">Zu Schnelleinstellungen hinzufügen</string>
+    <string name="tile_manual">Öffne die Schnelleinstellungen, tippe auf den Stift oder auf „Bearbeiten“ und ziehe Edge Arc zu den aktiven Kacheln.</string>
+    <string name="tile_hide_notice">Benachrichtigung für den Seitengriff</string>
     <string name="service_failed">Der Griff konnte nicht angezeigt werden. Prüfe die Berechtigung, über anderen Apps eingeblendet zu werden.</string>
     <string name="service_unavailable">Diese App lässt sich nicht öffnen.</string>
 </resources>

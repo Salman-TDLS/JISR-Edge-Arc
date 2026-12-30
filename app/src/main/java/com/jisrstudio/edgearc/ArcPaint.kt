@@ -83,8 +83,10 @@ class ArcPaint(val context: Context) {
         copy.draw(c)
     }
 
-    fun close(c: Canvas, x: Float, y: Float, size: Float, circle: Boolean) {
-        if (size <= 0f) return
+    fun close(c: Canvas, x: Float, y: Float, size: Float, circle: Boolean, opacity: Float = 1f) {
+        if (size <= 0f || opacity <= 0f) return
+        cream.alpha = (255 * opacity).roundToInt()
+        cross.alpha = cream.alpha
         val half = size * .5f
         val radius = if (circle) half else size * .3f
         c.drawRoundRect(x - half, y - half, x + half, y + half, radius, radius, cream)
@@ -123,14 +125,16 @@ class ArcPaint(val context: Context) {
     private val smallLabels = Labels(12f)
 
     fun label(c: Canvas, text: String, edge: Float, y: Float, maxWidth: Float,
-              alignRight: Boolean, small: Boolean) {
+              alignRight: Boolean, small: Boolean, opacity: Float = 1f) {
         if (maxWidth <= 0f || text.isEmpty()) return
         val labels = if (small) smallLabels else normalLabels
+        labels.paint.alpha = (255 * opacity.coerceIn(0f, 1f)).roundToInt()
         labels.paint.textAlign = if (alignRight) Paint.Align.RIGHT else Paint.Align.LEFT
         c.drawText(labels.fit(text, maxWidth), edge, y + labels.baseline, labels.paint)
     }
 
-    fun tip(c: Canvas, x: Float, y: Float, rotation: Float, pressed: Boolean) {
+    fun tip(c: Canvas, x: Float, y: Float, rotation: Float, pressed: Boolean, opacity: Float = 1f) {
+        arrow.alpha = (255 * opacity.coerceIn(0f, 1f)).roundToInt()
         val save = c.save()
         c.translate(x, y)
         c.rotate(rotation)

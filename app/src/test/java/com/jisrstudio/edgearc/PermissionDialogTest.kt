@@ -63,23 +63,16 @@ class PermissionDialogTest {
     }
 
     @Test @Config(sdk = [35])
-    fun denialStillEnablesAndUsageWaitsUntilSystemPromptReturns() {
+    fun enablingSkipsNotificationsAndStillOffersOptionalBankProtection() {
         ShadowSettings.setCanDrawOverlays(true)
-        shadowOf(app).denyPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        val info = app.packageManager.getPackageInfo(app.packageName, PackageManager.GET_PERMISSIONS)
+        assertFalse(Manifest.permission.POST_NOTIFICATIONS in info.requestedPermissions.orEmpty())
         val ops = requireNotNull(app.getSystemService(AppOpsManager::class.java))
         shadowOf(ops).setMode(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), app.packageName,
             AppOpsManager.MODE_IGNORED)
         val activity = Robolectric.buildActivity(ArcActivity::class.java).setup()
         activity.get().toggle()
-        val request = requireNotNull(shadowOf(activity.get()).lastRequestedPermission)
-        assertArrayEquals(arrayOf(Manifest.permission.POST_NOTIFICATIONS), request.requestedPermissions)
-        assertFalse(ShadowAlertDialog.getLatestAlertDialog()?.isShowing == true)
-        activity.pause()
-        activity.get().onRequestPermissionsResult(request.requestCode, request.requestedPermissions,
-            intArrayOf(PackageManager.PERMISSION_DENIED))
-        assertFalse(store.prefs.enabled)
-        activity.resume()
-        shadowOf(Looper.getMainLooper()).idle()
+        assertNull(shadowOf(activity.get()).lastRequestedPermission)
         assertTrue(store.prefs.enabled)
         val usage = requireNotNull(ShadowAlertDialog.getLatestAlertDialog())
         assertEquals(app.getString(R.string.ui_usage_open), usage.getButton(AlertDialog.BUTTON_POSITIVE).text)
@@ -89,7 +82,7 @@ class PermissionDialogTest {
         assertFalse(store.prefs.enabled)
         activity.get().toggle()
         assertTrue(store.prefs.enabled)
-        assertSame(request, shadowOf(activity.get()).lastRequestedPermission)
+        assertNull(shadowOf(activity.get()).lastRequestedPermission)
         assertFalse(usage.isShowing)
         activity.pause().stop().destroy()
     }

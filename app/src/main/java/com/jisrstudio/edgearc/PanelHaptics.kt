@@ -14,8 +14,10 @@ import android.view.View
 
 /** Prefer a short, device-tuned tick over a sustained buzz. */
 internal class PanelHaptics(private val context: Context) {
-    fun open(view: View) = pulse(view, .32f, 9L, 64, HapticFeedbackConstants.CLOCK_TICK)
-    fun hold(view: View) = pulse(view, .52f, 15L, 96, HapticFeedbackConstants.KEYBOARD_TAP)
+    // The pulse amplitudes and durations split the two previous settings.
+    // Shaped ticks keep their hardware timing and use the same relative gain.
+    fun open(view: View) = pulse(view, .44f, 13L, 87, HapticFeedbackConstants.CLOCK_TICK)
+    fun hold(view: View) = pulse(view, .72f, 21L, 132, HapticFeedbackConstants.KEYBOARD_TAP)
 
     private fun effect(motor: Vibrator, scale: Float, duration: Long, strength: Int): VibrationEffect {
         // Unsupported primitives can silently drop a whole composition. Choose

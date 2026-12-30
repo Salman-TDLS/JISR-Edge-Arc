@@ -1,7 +1,9 @@
 <resources>
     <string name="service_channel">किनारे का हैंडल</string>
     <string name="service_active">हैंडल चालू है। सेटिंग खोलने के लिए टैप करें।</string>
-    <string name="service_stop">बंद करें</string>
+    <string name="tile_add">क्विक सेटिंग में जोड़ें</string>
+    <string name="tile_manual">क्विक सेटिंग खोलें, पेंसिल या बदलाव करें पर टैप करें और Edge Arc को चालू बटनों में खींचें।</string>
+    <string name="tile_hide_notice">हैंडल की सूचना सेटिंग</string>
     <string name="service_failed">हैंडल नहीं दिखाया जा सका। दूसरे ऐप्लिकेशन के ऊपर दिखाने की अनुमति जाँचें।</string>
     <string name="service_unavailable">यह ऐप्लिकेशन नहीं खुल रहा है।</string>
 </resources>

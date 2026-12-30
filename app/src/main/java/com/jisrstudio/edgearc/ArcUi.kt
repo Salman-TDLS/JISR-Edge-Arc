@@ -312,7 +312,9 @@ internal fun settingsPage(
     onManage: () -> Unit,
     done: () -> Unit,
     battery: () -> Unit = {},
-    usage: () -> Unit = {}
+    usage: () -> Unit = {},
+    addTile: () -> Unit = {},
+    notificationSettings: () -> Unit = {}
 ): View = context.page {
     addView(context.row().apply {
         setPaddingRelative(context.dp(3), 0, 0, context.dp(12))
@@ -324,6 +326,18 @@ internal fun settingsPage(
         addView(Setting(context, R.string.ui_enable, store, { it.enabled }, change = enable))
         divider()
         addView(context.manage(store, true, onManage))
+        addView(context.column().apply {
+            divider()
+            addView(context.button(R.string.tile_add, click = addTile).apply {
+                val icon = context.getDrawable(R.drawable.ic_tile)?.mutate()
+                icon?.setTint(Ui.teal)
+                setCompoundDrawablesRelativeWithIntrinsicBounds(icon, null, null, null)
+                compoundDrawablePadding = context.dp(8)
+                gravity = Gravity.START or Gravity.CENTER_VERTICAL
+                setPaddingRelative(context.dp(15), context.dp(8), context.dp(15), context.dp(8))
+            }, Ui.match, Ui.wrap)
+            TilePlacement.watch(this)
+        })
     }
     section(R.string.ui_controls) {
         controls(store)
@@ -375,6 +389,7 @@ internal fun settingsPage(
             })
         })
         addView(context.hintText().apply { setText(R.string.ui_battery_help) })
+        addView(HandleNoticeSettings(context, notificationSettings))
     }
     section(R.string.ui_privacy) {
         addView(Setting(context, R.string.ui_bank, store, { it.hideBanking }) {

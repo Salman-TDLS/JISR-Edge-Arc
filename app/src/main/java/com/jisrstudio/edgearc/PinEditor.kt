@@ -20,6 +20,16 @@ import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.TextView
 
+/** Also handles physical keyboards, where a focused field may have no IME window. */
+internal fun EditText.trackEditing(store: Store) {
+    val token = Any()
+    setOnFocusChangeListener { v, focused -> store.editing(token, focused && v.isAttachedToWindow) }
+    addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+        override fun onViewAttachedToWindow(v: View) = store.editing(token, v.hasFocus())
+        override fun onViewDetachedFromWindow(v: View) = store.editing(token, false)
+    })
+}
+
 /** Changes commit individually. Filling an occupied slot requires a second, explicit tap. */
 internal class PinEditor(
     context: Context,
@@ -59,6 +69,7 @@ internal class PinEditor(
             addView(context.button(R.string.ui_done, click = done))
         })
         addView(search.apply {
+            trackEditing(store)
             setHint(R.string.ui_search)
             setTextColor(Ui.ink)
             setHintTextColor(Ui.dim)

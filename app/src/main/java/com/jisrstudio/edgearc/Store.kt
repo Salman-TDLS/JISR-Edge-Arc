@@ -75,6 +75,17 @@ class Store private constructor(private val app: Context) {
     var settingsVisible = false
         private set
 
+    // Only remember focus tokens, never query text or views. A paused activity
+    // must not suppress the handle while another app is in front.
+    private val fields = mutableSetOf<Any>()
+    internal val searchActive get() = settingsVisible && fields.isNotEmpty()
+
+    internal fun editing(token: Any, active: Boolean) {
+        val before = searchActive
+        if (active) fields.add(token) else fields.remove(token)
+        if (before != searchActive) notifyListeners()
+    }
+
     fun settingsVisibility(visible: Boolean) {
         settingsVisible = visible
         notifyListeners()

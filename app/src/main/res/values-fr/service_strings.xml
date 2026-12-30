@@ -1,7 +1,9 @@
 <resources>
     <string name="service_channel">Poignée latérale</string>
     <string name="service_active">Poignée active. Touchez pour ouvrir les réglages.</string>
-    <string name="service_stop">Arrêter</string>
+    <string name="tile_add">Ajouter aux réglages rapides</string>
+    <string name="tile_manual">Ouvrez les réglages rapides, touchez le crayon ou Modifier, puis faites glisser Edge Arc parmi les boutons actifs.</string>
+    <string name="tile_hide_notice">Notification de la poignée</string>
     <string name="service_failed">Impossible d’afficher la poignée. Vérifiez l’autorisation de superposition aux autres applications.</string>
     <string name="service_unavailable">Impossible d’ouvrir cette application.</string>
 </resources>

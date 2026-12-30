@@ -15,12 +15,14 @@ On Windows, use `gradlew.bat` in place of `./gradlew`. The debug APK lands in `a
 ## Where to look
 
 - [ArcActivity](../app/src/main/java/com/jisrstudio/edgearc/ArcActivity.kt) handles setup and permissions. [PinEditor](../app/src/main/java/com/jisrstudio/edgearc/PinEditor.kt) manages shortcut selection and replacement.
-- [ArcService](../app/src/main/java/com/jisrstudio/edgearc/ArcService.kt) keeps one overlay window alive. [ArcView](../app/src/main/java/com/jisrstudio/edgearc/ArcView.kt) handles touches as the window grows from the handle to the full panel.
+- [ArcTileService](../app/src/main/java/com/jisrstudio/edgearc/ArcTileService.kt) toggles the handle from Android Quick Settings. System UI binds it while listening. [TilePlacement](../app/src/main/java/com/jisrstudio/edgearc/TilePlacement.kt) requests placement only on a tap and falls back to manual steps on Android 12.
+- [ArcService](../app/src/main/java/com/jisrstudio/edgearc/ArcService.kt) keeps one overlay window alive. It supplies the required foreground notification on the existing low-importance channel. The app does not request notification permission. [ArcView](../app/src/main/java/com/jisrstudio/edgearc/ArcView.kt) handles touches as the window grows from the handle to the full panel.
 - [ArcGeometry](../app/src/main/java/com/jisrstudio/edgearc/ArcGeometry.kt) calculates icon positions, scrolling limits and the drop zone above the bin.
 - [FolderStore](../app/src/main/java/com/jisrstudio/edgearc/FolderStore.kt) saves ordered app IDs and dismissed suggestions. [FolderEditor](../app/src/main/java/com/jisrstudio/edgearc/FolderEditor.kt) keeps a draft until Save. Only launchable apps appear in a folder, even when another folder is pinned.
 - [DragSlots](../app/src/main/java/com/jisrstudio/edgearc/DragSlots.kt) moves a gap between fixed slots. The other icons animate along the arc. Only the final drop changes the saved order.
-- [PanelWindow](../app/src/main/java/com/jisrstudio/edgearc/PanelWindow.kt) sets the handle hit area and requests 105 px of blur behind the expanded overlay. The service rechecks blur availability when opening and listens for changes. If blur is disabled, an opaque gradient covers the app below.
-- [PanelHaptics](../app/src/main/java/com/jisrstudio/edgearc/PanelHaptics.kt) uses a low tick, tick or light click depending on motor support. A hold is slightly stronger. The fallback pulses last 9 ms and 15 ms. Both respect Android’s touch feedback settings.
+- [HandleMotion](../app/src/main/java/com/jisrstudio/edgearc/HandleMotion.kt) animates the painted tab while leaving the touch target in place. [HandleSearch](../app/src/main/java/com/jisrstudio/edgearc/HandleSearch.kt) combines keyboard visibility with focus in Edge Arc’s own search fields.
+- [PanelWindow](../app/src/main/java/com/jisrstudio/edgearc/PanelWindow.kt) sets the handle hit area and requests 63 px of blur behind the expanded overlay. The service rechecks blur availability when opening and listens for changes. If blur is disabled, a translucent tint keeps the real app visible.
+- [PanelHaptics](../app/src/main/java/com/jisrstudio/edgearc/PanelHaptics.kt) uses a low tick, tick or light click depending on motor support. A hold is slightly stronger. The fallback pulses last 13 ms and 21 ms. Both respect Android’s touch feedback settings.
 - [AppCatalog](../app/src/main/java/com/jisrstudio/edgearc/AppCatalog.kt) loads labels and icons off the main thread. [Store](../app/src/main/java/com/jisrstudio/edgearc/Store.kt) saves the pin order and settings in private preferences.
 - [BootReceiver](../app/src/main/java/com/jisrstudio/edgearc/BootReceiver.kt) checks the last activation, boot count, overlay access and explicit stops before restoring the foreground service.
 - [Protection](../app/src/main/java/com/jisrstudio/edgearc/Protection.kt) hides the overlay directly for banking shortcuts. With Usage Access, it checks recent activity resume events off the UI thread every half second while the screen is unlocked and Edge Arc settings are closed. The first query looks back up to 15 minutes. Subsequent queries overlap briefly to handle delayed events. The only saved visibility state is whether to keep the handle paused for this boot. No app name or event history is saved.
@@ -32,20 +34,26 @@ Run `./gradlew testDebugUnitTest`. The [geometry tests](../app/src/test/java/com
 
 ### On a phone
 
-- [ ] Decline overlay access, edit the pins, then enable the handle. Check both the notification Stop action and the switch in the app.
+- [ ] Decline overlay access, edit the pins, then enable the handle. Use the tile and the app switch in turn. Check that they agree.
+- [ ] On Android 13 or later, tap **Add to Quick Settings**. Decline once and confirm that the button stays available. Accept and check that it disappears. Remove the tile and check that the button returns and the handle stays as it was.
+- [ ] On Android 12, add the tile with the Quick Settings editor. Use **Handle notification settings** to turn off the card. Confirm the tile still works.
+- [ ] Hold the tile to open settings. Tap it while locked and check that it waits for unlock. Revoke overlay access and tap the tile again to check that it opens setup without starting the overlay.
+- [ ] Update from 0.5.0 with notifications previously allowed. Verify the old Stop action is gone, pins and folders survive and the new tile is available.
 - [ ] Launch an app from the arc while another app is open. Try a short pull, a continuous swipe and Tap mode.
-- [ ] Hold the handle, switch sides in quick settings and dismiss the panel. Check the handle changes sides, keeps its height and stays still during the 430 ms opening animation.
+- [ ] Hold the handle, switch sides in quick settings and dismiss the panel. Check the handle changes sides, keeps its height and responds to your touch independently of the 430 ms opening animation.
+- [ ] Check the handle hides while searching in Manage apps and the folder editor. In another app, bring up the keyboard and dismiss it. Verify the handle releases taps and back gestures while hidden.
+- [ ] Tap a folder, then the X or Back. Open it again partway through closing. Check the icons move smoothly both ways and remain selectable. Repeat with animation duration scale off.
 - [ ] Create a folder, select apps across two searches and pin it. Repeat with a full arc and cancel slot replacement. Confirm the folder is still available. Edit a suggested folder, then unpin it and restart. Verify it keeps its saved contents.
 - [ ] Test both edges with gesture navigation. Rotate the phone, lock it, and unlock it. Check that only one handle comes back.
 - [ ] Check for a light pulse when tapping or swiping to open and a stronger pulse when holding the handle for quick settings. A single hold should only buzz once. Repeat with touch feedback off.
 - [ ] Drag a pin straight down, pause between icons, then reverse. Repeat after holding it still until its menu opens. Check that the gap tracks your thumb, cancel with Back, then try a drop and undo it.
 - [ ] Move a pin to about 2 cm above the bin. Check the space above the open lid, pull away and release. Then remove the pin and undo the change. Try this with the handle at its lowest position.
-- [ ] Open the arc over text and toggle Battery Saver. Check that the shortcuts stay sharp and that broad shapes remain visible through the blur. Look for the opaque background if Android disables blur. Close the panel and check that the app underneath is clear again.
+- [ ] Open the arc over text and toggle Battery Saver. Check that the shortcuts stay sharp and that broad shapes remain visible through the blur. Look for the translucent tint over the same screen if Android disables blur. Close the panel and check that the app underneath is clear again.
 - [ ] With the panel open, receive a heads-up notification. Tap it, swipe another away and pull down the notification shade. Check the system controls respond and the handle stays available afterward.
-- [ ] On a new install, check both rounded app dialogs. On Android 13 or later, allow or decline the system notification prompt. Re-enable the handle and verify that Edge Arc does not repeat the prompt.
+- [ ] On a new install, check both rounded app dialogs. Check that enabling the handle never asks for notification permission. On Android 13 and later, check that the drawer stays clear and Android still lists the running service under Active apps.
 - [ ] Scroll to both ends of All apps. Try the triangles, a flick and a direction change. Check that scrolling never launches an app.
 - [ ] Try larger text, Arabic layout and reduced motion. Check that the handle stays on the same physical edge.
-- [ ] Reboot with **Start after restart** on, then off. Confirm the panel comes back only after unlock and only if previously enabled. Repeat after pressing **Stop** and after revoking overlay access.
+- [ ] Reboot with **Start after restart** on, then off. Confirm the panel comes back only after unlock and only if previously enabled. Repeat after turning the tile off, after stopping the app in Android’s Active apps list and after revoking overlay access.
 - [ ] Open **Battery settings** and check that returning refreshes the status. Try both an unrestricted and a restricted phone.
 - [ ] Leave Usage Access off. Open a recognized bank shortcut and confirm that the panel stays hidden until Edge Arc is reopened. Verify a failed launch restores the handle.
 - [ ] Grant Usage Access and switch between a banking app, the home screen and a regular app. Try the same with the arc expanded, then lock and unlock the phone. Revoke access and verify monitoring stops.

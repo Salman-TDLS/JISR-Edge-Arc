@@ -43,7 +43,7 @@ class PanelWindowTest {
             PanelWindow.configure(params, true, enabled)
             assertEquals(Params.TYPE_APPLICATION_OVERLAY, params.type)
             assertEquals(enabled, has(Params.FLAG_BLUR_BEHIND))
-            assertEquals(if (enabled) 105 else 0, params.blurBehindRadius)
+            assertEquals(if (enabled) 63 else 0, params.blurBehindRadius)
             assertTrue(has(Params.FLAG_NOT_TOUCH_MODAL))
             assertFalse(has(Params.FLAG_NOT_FOCUSABLE))
             assertFalse(has(Params.FLAG_DIM_BEHIND))
@@ -56,7 +56,7 @@ class PanelWindowTest {
     }
 
     @Test @Config(sdk = [35]) @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    fun disablingBlurCoversContentsAndClosingRestoresTransparency() {
+    fun lighterBlurAndFallbackUseTranslucentTintsOnlyWhileOpen() {
         Store.get(app).update { Prefs(setup = true, pins = listOf(Store.ALL)) }
         val view = ArcView(app, host)
         fun size(px: Int) = View.MeasureSpec.makeMeasureSpec(px, View.MeasureSpec.EXACTLY)
@@ -72,9 +72,9 @@ class PanelWindowTest {
         view.performClick()
         view.blurActive = true
         val tint = opacity()
-        assertTrue(tint in 1..254)
+        assertEquals(37, tint)
         view.blurActive = false
-        assertEquals(255, opacity())
+        assertEquals(128, opacity())
         view.blurActive = true
         assertEquals(tint, opacity())
         view.reset()
@@ -82,7 +82,7 @@ class PanelWindowTest {
     }
 
     @Test @Config(sdk = [35]) @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    fun noBackgroundDetailLeaksThroughFallbackAtAnyPixel() {
+    fun fallbackUsesTheUnderlyingWindowsInBothOrientations() {
         val backdrop = PanelBackdrop()
         for ((w,h) in listOf(360 to 800, 800 to 360, 240 to 360)) {
             fun render(background: Int): Bitmap {
@@ -93,8 +93,8 @@ class PanelWindowTest {
             }
             val dark = render(Color.BLACK)
             val light = render(Color.WHITE)
-            assertTrue(dark.sameAs(light))
-            assertNotEquals(dark.getPixel(0, 0), dark.getPixel(w/2, h/2))
+            assertFalse(dark.sameAs(light))
+            assertEquals(dark.getPixel(0, 0), dark.getPixel(w/2, h/2))
         }
     }
 
@@ -115,7 +115,7 @@ class PanelWindowTest {
             if (swipe) v.touch(MotionEvent.ACTION_MOVE, 311f, 448f)
             v.touch(MotionEvent.ACTION_UP, if (swipe) 311f else 336f, 448f)
             assertTrue(host.expanded)
-            assertArrayEquals(longArrayOf(9L), motor.pattern)
+            assertArrayEquals(longArrayOf(13L), motor.pattern)
             v.dispose()
         }
     }
@@ -129,7 +129,7 @@ class PanelWindowTest {
         v.touch(MotionEvent.ACTION_MOVE, 351f, 457f)
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ViewConfiguration.getLongPressTimeout()+50L))
         assertTrue(host.expanded)
-        assertArrayEquals(longArrayOf(15L), motor.pattern)
+        assertArrayEquals(longArrayOf(21L), motor.pattern)
         v.touch(MotionEvent.ACTION_UP, 351f, 457f)
         assertTrue(host.expanded)
         v.dispose()

@@ -51,6 +51,7 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
     private val backdrop = PanelBackdrop()
     private val haptics = PanelHaptics(context)
     private val art = ArcPaint(context)
+    private val handleMotion = HandleMotion(this)
     private val entrance = PathInterpolator(.23f, .42f, .26f, 1f)
     private val ease = PathInterpolator(.2f, .72f, .25f, 1f)
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -100,6 +101,12 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
     private var roots = emptyList<Spot>()
     private var hits = emptyList<Hit>()
     private var folder = -1
+    // Retain only the painted frame on close. The main arc becomes interactive at once.
+    private class FolderFrame(val index: Int, val apps: List<Entry>, val fan: Fan,
+                            val offset: Float, val controls: List<Hit>)
+    private var folderFrame: FolderFrame? = null
+    private var folderAmount = 0f
+    private var folderAnim: ValueAnimator? = null
     private var menu = -1
     private var moving = -1
     private var notice = 0
@@ -154,7 +161,10 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
         expanded = true
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         host.expand()
-        if (signal) haptics.open(this)
+        if (signal) {
+            haptics.open(this)
+            handleMotion.open()
+        }
         invalidate()
         if (Build.VERSION.SDK_INT >= 33) {
             findOnBackInvokedDispatcher()?.let { dispatcher ->
@@ -174,6 +184,7 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
 
     private fun showQuick() {
         if (!expanded) open(measure = true, signal = false)
+        handleMotion.reset()
         clearModes()
         removeTargets()
         scene.visibility = INVISIBLE
@@ -198,6 +209,11 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
         offset = 0f
         pending = 0
         hovered = null
+        val oldFan = folderAnim
+        folderAnim = null
+        oldFan?.cancel()
+        folderFrame = null
+        folderAmount = 0f
         folder = -1
         menu = -1
         moving = -1
@@ -205,6 +221,7 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
     }
 
     fun reset() {
+        handleMotion.reset()
         val wasExpanded = expanded
         expanded = false
         if (finger?.mode == Mode.HEIGHT) host.position(prefs.left, prefs.height)
@@ -311,10 +328,16 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
 
     fun back() {
         if (expanded && (menu >= 0 || moving >= 0 || folder >= 0 || pickup != null)) {
+            val closing = folderFrame
+            val amount = folderAmount
             finger = null
             clearPickup()
             clearModes()
             rebuild()
+            if (closing != null && amount > 0f) {
+                folderFrame = closing
+                animateFolder(amount, 0f)
+            }
         } else reset()
     }
 
@@ -404,15 +427,17 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
             }
         }
         hits = next
+        if (folder >= 0) folderFrame = FolderFrame(folder, folderApps, fan, offset, next)
         if (accessible) attachTargets()
         scene.invalidate()
     }
 
-    private fun band(c: Canvas, radius: Float, start: Float, end: Float, small: Boolean) {
+    private fun band(c: Canvas, radius: Float, start: Float, end: Float, small: Boolean, opacity: Float = 1f) {
         val angle = if (g.left) start else 180 - start
         val sweep = (end-start)*g.sign
         fun paint(color: Int, dp: Float) {
             stroke.color = color
+            stroke.alpha = (Color.alpha(color) * opacity).roundToInt()
             stroke.strokeWidth = dp*d
             c.drawArc(g.x-radius,g.y-radius,g.x+radius,g.y+radius,angle,sweep,false,stroke)
         }
@@ -420,20 +445,23 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
         if (prefs.line) paint(0xaafffff8.toInt(), 1.2f)
     }
 
-    private fun label(c: Canvas, p: Spot, name: String, small: Boolean) {
+    private fun label(c: Canvas, p: Spot, name: String, small: Boolean, opacity: Float = 1f) {
         val edge = p.x + g.sign * (if (small) 27 else 31) * d
         val room = (if (g.left) g.r - edge else edge - g.l) - 6*d
-        art.label(c, name, edge, p.y, room, !g.left, small)
+        art.label(c, name, edge, p.y, room, !g.left, small, opacity)
     }
 
-    private fun badge(c: Canvas, at: Spot, label: String, half: Float, dark: Boolean, danger: Boolean = false) {
+    private fun badge(c: Canvas, at: Spot, label: String, half: Float, dark: Boolean,
+                      danger: Boolean = false, opacity: Float = 1f) {
         fill.color = if (dark) 0xed24493e.toInt() else 0xfffbf9f1.toInt()
+        fill.alpha = (fill.alpha * opacity).roundToInt()
         c.drawRoundRect(at.x-half, at.y-22*d, at.x+half, at.y+22*d, 22*d, 22*d, fill)
         words.color = when {
             dark -> Color.WHITE
             danger -> 0xffa72f28.toInt()
             else -> 0xff214b3a.toInt()
         }
+        words.alpha = (255 * opacity).roundToInt()
         val text = TextUtils.ellipsize(label, words, 2*half-20*d, TextUtils.TruncateAt.END).toString()
         c.drawText(text, at.x, at.y-(words.descent()+words.ascent())/2, words)
     }
@@ -444,11 +472,7 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
             val pad = if (roots.size == 1) 12f else 0f
             band(c, g.radius, roots.first().angle-pad, roots.last().angle+pad, false)
         }
-        if (folderApps.isNotEmpty()) {
-            val f = fan
-            val pad = if (f.count == 1) 6f else 0f
-            band(c, g.outer, f.start-pad, f.last+pad, true)
-        }
+        val amount = folderAmount
         for (hit in hits) {
             val p = if (hit.role == Role.APP) displayedRoot(hit.index) else hit.at
             val active = hovered == hit || moving == hit.index && moving >= 0
@@ -456,26 +480,24 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
                 Role.APP -> {
                     if (hit.index == slots?.source || hit.index == landing?.index) continue
                     val size = (if (active) 47 else 42)*d
-                    if (hit.index == folder) art.close(c, p.x, p.y, 42*d, prefs.circle)
-                    else {
-                        val entry = pins[hit.index]
-                        val opacity = if (folder >= 0 || !entry.available) .46f else 1f
-                        art.icon(c, entry, p.x, p.y, size, opacity)
-                        if (prefs.names && folder < 0 && pickup == null) label(c, p, entry.label, false)
+                    val entry = pins[hit.index]
+                    val parent = hit.index == folderFrame?.index
+                    val opacity = when {
+                        parent -> 1f - amount
+                        !entry.available -> .46f
+                        else -> 1f - .54f * amount
                     }
+                    art.icon(c, entry, p.x, p.y, size, opacity)
+                    if (parent && amount > 0f) {
+                        val save = c.save()
+                        c.rotate(-35f * (1f - amount) * g.sign, p.x, p.y)
+                        art.close(c, p.x, p.y, (34f + 8f * amount) * d, prefs.circle, amount)
+                        c.restoreToCount(save)
+                    }
+                    if (prefs.names && amount < 1f && pickup == null)
+                        label(c, p, entry.label, false, 1f - amount)
                 }
-                Role.CHILD -> {
-                    val k = hit.index-offset
-                    val alpha = (1-2*max(0f, max(-k, k-fan.count+1))).coerceIn(0f,1f)
-                    val app = folderApps[hit.index]
-                    art.icon(c, app, p.x, p.y, (if (active) 45 else 39)*d, alpha)
-                    if (prefs.names && alpha > .45f) label(c, p, app.label, true)
-                }
-                Role.EARLIER, Role.LATER -> {
-                    val up = hit.role == Role.EARLIER
-                    val angle = if (up) (p.angle + fan.margin/2)*g.sign+180 else (p.angle-fan.margin/2)*g.sign
-                    art.tip(c, p.x, p.y, angle, active)
-                }
+                Role.CHILD, Role.EARLIER, Role.LATER -> Unit // Drawn together with the outer arc.
                 Role.HANDLE -> Unit
                 else -> {
                     if (hit.role == Role.MOVE) c.drawColor(0x650d211c)
@@ -483,6 +505,7 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
                 }
             }
         }
+        folderFrame?.let { if (amount > 0f) drawFolder(c, it, amount) }
         landing?.let { drop ->
             val t = drop.animator.animatedValue as? Float ?: 0f
             val start = drop.start
@@ -490,19 +513,56 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
             art.icon(c, pins[drop.index], start.x + (end.x-start.x)*t, start.y + (end.y-start.y)*t,
                 start.diameter + (42*d-start.diameter)*t, 1f)
         }
-        if (moving >= 0 || (folder >= 0 && folderApps.isEmpty())) {
-            val text = string(if (moving >= 0) R.string.arc_move_help else R.string.arc_empty)
-            badge(c, Spot(g.middle,g.t+31*d),text,min(138*d,g.w*.45f),true)
+        if (moving >= 0)
+            badge(c, Spot(g.middle,g.t+31*d),string(R.string.arc_move_help),min(138*d,g.w*.45f),true)
+    }
+
+    private fun drawFolder(c: Canvas, frame: FolderFrame, amount: Float) {
+        if (frame.apps.isEmpty()) {
+            badge(c, Spot(g.middle,g.t+31*d),string(R.string.arc_empty),min(138*d,g.w*.45f),
+                true, opacity = amount)
+            return
+        }
+        // Grow the whole rail out from the folder. Keep labels upright and measure
+        // them at their final positions so their ellipses don't jump during travel.
+        val f = frame.fan
+        val anchor = roots[frame.index].angle
+        val radius = g.outer - (g.outer - g.radius) * .59f * (1f - amount)
+        fun spread(angle: Float) = angle + (anchor - angle) * .28f * (1f - amount)
+        val pad = if (f.count == 1) 6f else 0f
+        band(c, radius, spread(f.start-pad), spread(f.last+pad), true, amount)
+        for (hit in frame.controls) {
+            if (hit.role != Role.CHILD && hit.role != Role.EARLIER && hit.role != Role.LATER) continue
+            val p = if (amount == 1f) hit.at else g.point(spread(hit.at.angle), radius)
+            val active = hit == hovered
+            if (hit.role == Role.CHILD) {
+                val k = hit.index - frame.offset
+                val fade = (1 - 2 * max(0f, max(-k, k-f.count+1))).coerceIn(0f,1f)
+                val app = frame.apps[hit.index]
+                val size = (if (active) 45 else 39)*d * (.72f + .28f*amount)
+                art.icon(c, app, p.x, p.y, size, fade * amount)
+                if (prefs.names && fade > 0f && amount > .35f) {
+                    val save = c.save()
+                    c.translate(p.x-hit.at.x, p.y-hit.at.y)
+                    label(c, hit.at, app.label, true, fade * ((amount-.35f)/.65f))
+                    c.restoreToCount(save)
+                }
+            } else {
+                val up = hit.role == Role.EARLIER
+                val angle = if (up) (p.angle + f.margin/2)*g.sign+180 else (p.angle-f.margin/2)*g.sign
+                art.tip(c, p.x, p.y, angle, active, amount)
+            }
         }
     }
 
     override fun dispatchDraw(canvas: Canvas) {
         if (expanded) backdrop.draw(canvas, width, height, blurActive)
-        // Keep the handle stationary while the curved row slides in beside it.
+        // The handle responds to touch independently of the sliding arc.
         if (sheet == null) {
             val inset = PanelWindow.TAB_INSET * d
-            if (expanded) art.handle(canvas, handle.x, handle.y)
-            else art.handle(canvas, if (prefs.left) inset else width-inset, height/2f)
+            if (expanded) handleMotion.draw(canvas, art, handle.x, handle.y, g.sign)
+            else handleMotion.draw(canvas, art, if (prefs.left) inset else width-inset,
+                height/2f, if (prefs.left) 1f else -1f)
         }
         super.dispatchDraw(canvas)
         val carried = pickup ?: return
@@ -589,9 +649,44 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
     }
 
     private fun openFolder(index: Int) {
+        val previous = folderFrame?.takeIf { it.index == index }
+        val from = if (previous == null) 0f else folderAmount
         clearModes()
         folder = index
+        if (previous != null) {
+            offset = previous.offset.roundToInt().coerceIn(0, maxOffset).toFloat()
+            pending = offset.toInt()
+        }
         rebuild()
+        animateFolder(from, 1f)
+    }
+
+    private fun animateFolder(from: Float, to: Float) {
+        if (from == to || !ValueAnimator.areAnimatorsEnabled()) {
+            folderAmount = to
+            if (to == 0f) folderFrame = null
+            scene.invalidate()
+            return
+        }
+        folderAmount = from
+        val anim = ValueAnimator.ofFloat(from, to)
+        folderAnim = anim
+        anim.duration = ((if (to > from) 360 else 280) * abs(to-from)).toLong().coerceAtLeast(80L)
+        anim.interpolator = entrance
+        anim.addUpdateListener {
+            folderAmount = it.animatedValue as Float
+            scene.invalidate()
+        }
+        anim.addListener(object : AnimatorListenerAdapter() {
+            override fun onAnimationEnd(animation: Animator) {
+                if (folderAnim !== animation) return
+                folderAnim = null
+                folderAmount = to
+                if (to == 0f) folderFrame = null
+                scene.invalidate()
+            }
+        })
+        anim.start()
     }
 
     private fun edit(index: Int, target: Int?) {
@@ -728,6 +823,7 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
         val f = Finger(event.getPointerId(0),p,hit,mode)
         finger = f
         hovered = hit
+        if (mode == Mode.EDGE || hit?.role == Role.HANDLE) handleMotion.press(holdTime)
         if (mode == Mode.SLIDE) {
             if (hit?.role != Role.LATER && hit?.role != Role.EARLIER && slideAnim != null) {
                 f.stopping = true
@@ -764,6 +860,8 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
         f.current = p
         val dx = p.x-f.origin.x
         val dy = p.y-f.origin.y
+        if (f.mode == Mode.EDGE || f.mode == Mode.HEIGHT || f.mode == Mode.SWEEP ||
+            f.hit?.role == Role.HANDLE) handleMotion.drag(dx * g.sign / d)
         // A thumb resting on the narrow handle can drift a few dp. Keep the
         // original swipe threshold and respect the system long-press duration.
         val tolerance = when {
@@ -835,6 +933,7 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
     }
 
     private fun finish(f: Finger,time: Long) {
+        handleMotion.release()
         finger = null
         removeCallbacks(hold)
         val target = hovered

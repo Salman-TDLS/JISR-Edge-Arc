@@ -122,6 +122,7 @@ private class FolderDraft(
     }
 
     private fun field(hint: Int, action: Int) = EditText(context).apply {
+        trackEditing(store)
         setHint(hint)
         setTextColor(Ui.ink)
         setHintTextColor(Ui.dim)

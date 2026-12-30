@@ -1,7 +1,10 @@
 <resources>
     <string name="service_channel">Edge handle</string>
     <string name="service_active">Edge handle is active. Tap for settings.</string>
-    <string name="service_stop">Stop</string>
+    <string name="tile_label" translatable="false">Edge Arc</string>
+    <string name="tile_add">Add to Quick Settings</string>
+    <string name="tile_manual">Open Quick Settings, tap the pencil or Edit, then drag Edge Arc to the active buttons.</string>
+    <string name="tile_hide_notice">Handle notification settings</string>
     <string name="service_failed">Couldn’t show the handle. Check the permission to display over other apps.</string>
     <string name="service_unavailable">This app can’t be opened.</string>
 </resources>

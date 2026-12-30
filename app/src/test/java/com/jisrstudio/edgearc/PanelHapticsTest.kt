@@ -32,12 +32,12 @@ class PanelHapticsTest {
             haptics.open(view)
             val open = motor.primitiveSegmentsInPrimitiveEffects.single()
             assertEquals(expected, open.id)
-            assertEquals(.32f * weight, open.scale, .001f)
+            assertEquals(.44f * weight, open.scale, .001f)
             assertEquals(0, open.delay)
             haptics.hold(view)
             val hold = motor.primitiveSegmentsInPrimitiveEffects.single()
             assertEquals(expected, hold.id)
-            assertEquals(.52f * weight, hold.scale, .001f)
+            assertEquals(.72f * weight, hold.scale, .001f)
             assertEquals(0, hold.delay)
             val attrs = motor.vibrationAttributesFromLastVibration as VibrationAttributes
             assertEquals(VibrationAttributes.USAGE_TOUCH, attrs.usage)
@@ -52,12 +52,12 @@ class PanelHapticsTest {
         for (adjustable in listOf(true, false)) {
             motor.setHasAmplitudeControl(adjustable)
             haptics.open(view)
-            assertArrayEquals(longArrayOf(9L), motor.pattern)
+            assertArrayEquals(longArrayOf(13L), motor.pattern)
             assertEquals(-1, motor.repeat)
             val attrs = motor.vibrationAttributesFromLastVibration as VibrationAttributes
             assertEquals(VibrationAttributes.USAGE_TOUCH, attrs.usage)
             haptics.hold(view)
-            assertArrayEquals(longArrayOf(15L), motor.pattern)
+            assertArrayEquals(longArrayOf(21L), motor.pattern)
             assertEquals(-1, motor.repeat)
             assertEquals(before, shadowOf(view).lastHapticFeedbackPerformed())
         }
