@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name" translatable="false">JISR Edge Arc</string>
+    <color name="launcher_back">#D4DED3</color>
+    <style name="EdgeTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#F3F0E7</item>
+        <item name="android:colorBackground">#F3F0E7</item>
+        <item name="android:statusBarColor">#F3F0E7</item>
+        <item name="android:navigationBarColor">#F3F0E7</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:colorAccent">#2C5141</item>
+        <item name="android:colorPrimary">#2C5141</item>
+        <item name="android:textColorPrimary">#293C34</item>
+        <item name="android:textColorSecondary">#566052</item>
+        <item name="android:windowSplashScreenBackground">#F3F0E7</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/cat_foreground</item>
+    </style>
+</resources>

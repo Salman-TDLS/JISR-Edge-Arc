@@ -1,0 +1,19 @@
+<resources>
+    <string name="arc_remove_prompt">Remover do arco</string>
+    <string name="arc_undo">Desfazer</string>
+    <string name="arc_prev">Mostrar app anterior</string>
+    <string name="arc_next">Mostrar próximo app</string>
+    <string name="arc_move">Mover</string>
+    <string name="arc_info">Info do app</string>
+    <string name="arc_remove">Remover</string>
+    <string name="arc_close">Fechar pasta</string>
+    <string name="arc_add">Gerenciar apps</string>
+    <string name="arc_move_help">Toque na nova posição</string>
+    <string name="arc_updated">Ordem atualizada</string>
+    <string name="arc_removed">Removido do arco</string>
+    <string name="arc_handle">Alça lateral</string>
+    <string name="arc_quick">Ajustes rápidos</string>
+    <string name="arc_dismiss">Fechar arco</string>
+    <string name="arc_moved">Mover para cá</string>
+    <string name="arc_empty">Nenhum app disponível</string>
+</resources>

@@ -1,0 +1,7 @@
+<resources>
+    <string name="service_channel">Edge handle</string>
+    <string name="service_active">Edge handle is active. Tap for settings.</string>
+    <string name="service_stop">Stop</string>
+    <string name="service_failed">Couldn’t show the handle. Check the permission to display over other apps.</string>
+    <string name="service_unavailable">This app can’t be opened.</string>
+</resources>

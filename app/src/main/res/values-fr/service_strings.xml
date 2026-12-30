@@ -1,0 +1,7 @@
+<resources>
+    <string name="service_channel">Poignée latérale</string>
+    <string name="service_active">Poignée active. Touchez pour ouvrir les réglages.</string>
+    <string name="service_stop">Arrêter</string>
+    <string name="service_failed">Impossible d’afficher la poignée. Vérifiez l’autorisation de superposition aux autres applications.</string>
+    <string name="service_unavailable">Impossible d’ouvrir cette application.</string>
+</resources>

@@ -1,0 +1,7 @@
+<resources>
+    <string name="service_channel">مقبض الحافة</string>
+    <string name="service_active">مقبض الحافة نشط. اضغط لفتح الإعدادات.</string>
+    <string name="service_stop">إيقاف</string>
+    <string name="service_failed">تعذّر عرض المقبض. تحقّق من إذن الظهور فوق التطبيقات الأخرى.</string>
+    <string name="service_unavailable">يتعذّر فتح هذا التطبيق.</string>
+</resources>

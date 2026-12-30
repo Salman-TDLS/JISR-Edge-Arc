@@ -1,0 +1,7 @@
+<resources>
+    <string name="service_channel">Tirador lateral</string>
+    <string name="service_active">Tirador activo. Toca para abrir los ajustes.</string>
+    <string name="service_stop">Detener</string>
+    <string name="service_failed">No se pudo mostrar el tirador. Comprueba el permiso para aparecer sobre otras aplicaciones.</string>
+    <string name="service_unavailable">No se puede abrir esta aplicación.</string>
+</resources>

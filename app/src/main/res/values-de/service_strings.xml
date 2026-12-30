@@ -1,0 +1,7 @@
+<resources>
+    <string name="service_channel">Seitengriff</string>
+    <string name="service_active">Seitengriff aktiv. Für Einstellungen tippen.</string>
+    <string name="service_stop">Beenden</string>
+    <string name="service_failed">Der Griff konnte nicht angezeigt werden. Prüfe die Berechtigung, über anderen Apps eingeblendet zu werden.</string>
+    <string name="service_unavailable">Diese App lässt sich nicht öffnen.</string>
+</resources>

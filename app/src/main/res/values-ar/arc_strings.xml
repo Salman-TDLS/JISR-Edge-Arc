@@ -1,0 +1,19 @@
+<resources>
+    <string name="arc_remove_prompt">إزالة من القوس</string>
+    <string name="arc_undo">تراجع</string>
+    <string name="arc_prev">عرض التطبيق السابق</string>
+    <string name="arc_next">عرض التطبيق التالي</string>
+    <string name="arc_move">نقل</string>
+    <string name="arc_info">معلومات التطبيق</string>
+    <string name="arc_remove">إزالة</string>
+    <string name="arc_close">إغلاق المجلد</string>
+    <string name="arc_add">إدارة التطبيقات</string>
+    <string name="arc_move_help">اختر موضعًا جديدًا</string>
+    <string name="arc_updated">تم تغيير الترتيب</string>
+    <string name="arc_removed">تمت الإزالة من القوس</string>
+    <string name="arc_handle">مقبض الحافة</string>
+    <string name="arc_quick">إعدادات سريعة</string>
+    <string name="arc_dismiss">إغلاق القوس</string>
+    <string name="arc_moved">نقل إلى هنا</string>
+    <string name="arc_empty">لا توجد تطبيقات متاحة</string>
+</resources>

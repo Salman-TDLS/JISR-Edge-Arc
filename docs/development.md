@@ -1,0 +1,35 @@
+# Development notes
+
+The app uses Kotlin and Android Views. The minimum SDK is 31 and the target SDK is 36. The Gradle wrapper uses Gradle 8.13, Android Gradle Plugin 8.11.1 and Kotlin 2.1.21.
+
+## Where to look
+
+- [ArcActivity](../app/src/main/java/com/jisrstudio/edgearc/ArcActivity.kt) handles setup and permissions. [PinEditor](../app/src/main/java/com/jisrstudio/edgearc/PinEditor.kt) manages shortcut selection and replacement.
+- [ArcService](../app/src/main/java/com/jisrstudio/edgearc/ArcService.kt) keeps one overlay window alive. [ArcView](../app/src/main/java/com/jisrstudio/edgearc/ArcView.kt) handles touches as the window grows from the handle to the full panel.
+- [ArcGeometry](../app/src/main/java/com/jisrstudio/edgearc/ArcGeometry.kt) calculates icon positions, scrolling limits and the drop zone above the bin.
+- [AppCatalog](../app/src/main/java/com/jisrstudio/edgearc/AppCatalog.kt) loads labels and icons off the main thread. [Store](../app/src/main/java/com/jisrstudio/edgearc/Store.kt) saves the pin order and settings in private preferences.
+
+## Testing
+
+Run `./gradlew testDebugUnitTest`. The [geometry tests](../app/src/test/java/com/jisrstudio/edgearc/ArcGeometryTest.kt) run on the JVM. The [interaction tests](../app/src/test/java/com/jisrstudio/edgearc/InteractionTest.kt) use Robolectric with Android 12 and 15. The 20-app list used to test scrolling exists only in the test suite.
+
+### On a phone
+
+- [ ] Decline overlay access, edit the pins, then enable the handle. Check both the notification Stop action and the switch in the app.
+- [ ] Launch an app from the arc while another app is open. Try a short pull, a continuous swipe and Tap mode.
+- [ ] Test both edges with gesture navigation. Rotate the phone, lock it, and unlock it. Check that only one handle comes back.
+- [ ] Drag an icon over the bin, pull it away and release. Then remove a shortcut and undo the change.
+- [ ] Scroll to both ends of All apps. Try the triangles, a flick and a direction change. Check that scrolling never launches an app.
+- [ ] Try larger text, Arabic layout and reduced motion. Check that the handle stays on the same physical edge.
+
+Android can hide overlay windows on protected screens. On devices without background blur, the app dims the screen behind the arc.
+
+## Offline build
+
+If you already have the Android SDK, JDK 17, the Kotlin 2.1.21 compiler and `zip`, you can build a test APK without downloading Gradle dependencies. Set `ANDROID_HOME` and `KOTLIN_HOME` to your local installations and run the script from the project root.
+
+```sh
+bash tools/assemble-local.sh
+```
+
+The script writes `build/JISR_Edge_Arc.apk` and keeps the test key in your Android user directory. Keep signing keys out of Git. Switching to a build signed with a different key requires uninstalling the old one first, which clears its settings.

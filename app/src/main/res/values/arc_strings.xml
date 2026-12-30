@@ -1,0 +1,19 @@
+<resources>
+    <string name="arc_remove_prompt">Remove from arc</string>
+    <string name="arc_undo">Undo</string>
+    <string name="arc_prev">Show previous app</string>
+    <string name="arc_next">Show next app</string>
+    <string name="arc_move">Move</string>
+    <string name="arc_info">App info</string>
+    <string name="arc_remove">Remove</string>
+    <string name="arc_close">Close folder</string>
+    <string name="arc_add">Manage apps</string>
+    <string name="arc_move_help">Tap a new position</string>
+    <string name="arc_updated">Order updated</string>
+    <string name="arc_removed">Removed from arc</string>
+    <string name="arc_handle">Edge handle</string>
+    <string name="arc_quick">Quick settings</string>
+    <string name="arc_dismiss">Close arc</string>
+    <string name="arc_moved">Move here</string>
+    <string name="arc_empty">No apps available</string>
+</resources>

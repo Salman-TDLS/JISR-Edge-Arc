@@ -1,0 +1,19 @@
+<resources>
+    <string name="arc_remove_prompt">Vom Bogen entfernen</string>
+    <string name="arc_undo">Rückgängig</string>
+    <string name="arc_prev">Vorherige App anzeigen</string>
+    <string name="arc_next">Nächste App anzeigen</string>
+    <string name="arc_move">Verschieben</string>
+    <string name="arc_info">App-Info</string>
+    <string name="arc_remove">Entfernen</string>
+    <string name="arc_close">Ordner schließen</string>
+    <string name="arc_add">Apps verwalten</string>
+    <string name="arc_move_help">Tippe auf eine neue Position</string>
+    <string name="arc_updated">Reihenfolge geändert</string>
+    <string name="arc_removed">Vom Bogen entfernt</string>
+    <string name="arc_handle">Seitengriff</string>
+    <string name="arc_quick">Schnelleinstellungen</string>
+    <string name="arc_dismiss">Bogen schließen</string>
+    <string name="arc_moved">Hierher verschieben</string>
+    <string name="arc_empty">Keine Apps verfügbar</string>
+</resources>

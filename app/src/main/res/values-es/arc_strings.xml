@@ -1,0 +1,19 @@
+<resources>
+    <string name="arc_remove_prompt">Quitar del arco</string>
+    <string name="arc_undo">Deshacer</string>
+    <string name="arc_prev">Mostrar la app anterior</string>
+    <string name="arc_next">Mostrar la app siguiente</string>
+    <string name="arc_move">Mover</string>
+    <string name="arc_info">Información</string>
+    <string name="arc_remove">Quitar</string>
+    <string name="arc_close">Cerrar carpeta</string>
+    <string name="arc_add">Gestionar apps</string>
+    <string name="arc_move_help">Toca una nueva posición</string>
+    <string name="arc_updated">Orden actualizado</string>
+    <string name="arc_removed">Se quitó del arco</string>
+    <string name="arc_handle">Pestaña lateral</string>
+    <string name="arc_quick">Ajustes rápidos</string>
+    <string name="arc_dismiss">Cerrar el arco</string>
+    <string name="arc_moved">Mover aquí</string>
+    <string name="arc_empty">No hay apps disponibles</string>
+</resources>

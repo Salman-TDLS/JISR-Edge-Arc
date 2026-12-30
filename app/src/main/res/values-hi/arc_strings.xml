@@ -1,0 +1,19 @@
+<resources>
+    <string name="arc_remove_prompt">आर्क से हटाएँ</string>
+    <string name="arc_undo">पहले जैसा करें</string>
+    <string name="arc_prev">पिछला ऐप दिखाएँ</string>
+    <string name="arc_next">अगला ऐप दिखाएँ</string>
+    <string name="arc_move">खिसकाएँ</string>
+    <string name="arc_info">ऐप की जानकारी</string>
+    <string name="arc_remove">हटाएँ</string>
+    <string name="arc_close">फ़ोल्डर बंद करें</string>
+    <string name="arc_add">ऐप मैनेज करें</string>
+    <string name="arc_move_help">नई जगह पर टैप करें</string>
+    <string name="arc_updated">क्रम बदल गया</string>
+    <string name="arc_removed">आर्क से हटा दिया गया</string>
+    <string name="arc_handle">किनारे का हैंडल</string>
+    <string name="arc_quick">झटपट सेटिंग</string>
+    <string name="arc_dismiss">आर्क बंद करें</string>
+    <string name="arc_moved">यहाँ खिसकाएँ</string>
+    <string name="arc_empty">कोई ऐप उपलब्ध नहीं है</string>
+</resources>

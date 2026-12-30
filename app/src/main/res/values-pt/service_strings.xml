@@ -1,0 +1,7 @@
+<resources>
+    <string name="service_channel">Alça lateral</string>
+    <string name="service_active">Alça ativa. Toque para abrir as configurações.</string>
+    <string name="service_stop">Parar</string>
+    <string name="service_failed">Não foi possível mostrar a alça. Verifique a permissão para aparecer sobre outros apps.</string>
+    <string name="service_unavailable">Não foi possível abrir este app.</string>
+</resources>

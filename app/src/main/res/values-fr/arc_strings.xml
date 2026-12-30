@@ -1,0 +1,19 @@
+<resources>
+    <string name="arc_remove_prompt">Retirer de l’arc</string>
+    <string name="arc_undo">Annuler</string>
+    <string name="arc_prev">Afficher l’application précédente</string>
+    <string name="arc_next">Afficher l’application suivante</string>
+    <string name="arc_move">Déplacer</string>
+    <string name="arc_info">Infos</string>
+    <string name="arc_remove">Retirer</string>
+    <string name="arc_close">Fermer le dossier</string>
+    <string name="arc_add">Gérer les apps</string>
+    <string name="arc_move_help">Touchez le nouvel emplacement</string>
+    <string name="arc_updated">Ordre modifié</string>
+    <string name="arc_removed">Retiré de l’arc</string>
+    <string name="arc_handle">Poignée latérale</string>
+    <string name="arc_quick">Réglages rapides</string>
+    <string name="arc_dismiss">Fermer l’arc</string>
+    <string name="arc_moved">Déplacer ici</string>
+    <string name="arc_empty">Aucune application disponible</string>
+</resources>
