@@ -43,7 +43,7 @@ class PanelWindowTest {
             PanelWindow.configure(params, true, enabled)
             assertEquals(Params.TYPE_APPLICATION_OVERLAY, params.type)
             assertEquals(enabled, has(Params.FLAG_BLUR_BEHIND))
-            assertEquals(if (enabled) 82 else 0, params.blurBehindRadius)
+            assertEquals(if (enabled) 98 else 0, params.blurBehindRadius)
             assertTrue(has(Params.FLAG_NOT_TOUCH_MODAL))
             assertFalse(has(Params.FLAG_NOT_FOCUSABLE))
             assertFalse(has(Params.FLAG_DIM_BEHIND))
@@ -72,9 +72,9 @@ class PanelWindowTest {
         view.performClick()
         view.blurActive = true
         val tint = opacity()
-        assertEquals(37, tint)
+        assertEquals(20, tint)
         view.blurActive = false
-        assertEquals(128, opacity())
+        assertEquals(66, opacity())
         view.blurActive = true
         assertEquals(tint, opacity())
         view.reset()
@@ -153,7 +153,7 @@ class PanelWindowTest {
             assertEquals(0xff42464b.toInt(), pixel(0))
             assertTrue(Color.alpha(pixel(0,-36)) > 180)
             assertTrue(Color.alpha(pixel(0,36)) > 180)
-            assertTrue(Color.alpha(pixel(4)) > 180)
+            for (x in 1..4) assertEquals(pixel(0), pixel(x))
             assertEquals(0, Color.alpha(pixel(5)))
             assertEquals(0, Color.alpha(pixel(13)))
             assertTrue(Color.alpha(pixel(4,-40)) < 50)

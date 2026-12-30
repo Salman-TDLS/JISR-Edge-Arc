@@ -15,7 +15,7 @@ import android.util.TypedValue
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
-/** The flat side stays flush with either edge. The fine rim keeps the tab legible on dark apps. */
+/** The flat side stays flush with either edge. */
 internal class EdgeTab {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
 
@@ -29,14 +29,9 @@ internal class EdgeTab {
         // Clip at the safe edge so a cutout or a navigation bar can't expose the other half.
         canvas.clipRect(0f, -half, depth, half)
         canvas.translate(-depth * (1f - reveal), 0f)
-        fun layer(width: Float, height: Float, color: Int) {
-            paint.color = color
-            paint.alpha = (paint.alpha * reveal).roundToInt()
-            canvas.drawRoundRect(-width, -height, width, height, width, width, paint)
-        }
-        layer(depth, half, 0xff93989c.toInt())
-        val rim = depth * .12f
-        layer(depth-rim, half-rim, 0xff42464b.toInt())
+        paint.color = 0xff42464b.toInt()
+        paint.alpha = (255f * reveal).roundToInt()
+        canvas.drawRoundRect(-depth, -half, depth, half, depth, depth, paint)
         canvas.restoreToCount(save)
     }
 }

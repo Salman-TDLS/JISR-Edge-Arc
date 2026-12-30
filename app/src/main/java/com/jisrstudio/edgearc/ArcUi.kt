@@ -8,12 +8,14 @@ import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.view.Gravity
 import android.view.View
+import android.view.WindowManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import java.util.function.Consumer
 import kotlin.math.roundToInt
 
 internal object Ui {
@@ -367,6 +369,22 @@ internal fun settingsPage(
                 setMargins(inset, context.dp(6), inset, inset)
             })
         }
+        addView(context.hintText().apply {
+            setText(R.string.ui_blur_unavailable)
+            val manager = requireNotNull(context.getSystemService(WindowManager::class.java))
+            val update = Consumer<Boolean> { enabled ->
+                visibility = if (enabled) View.GONE else View.VISIBLE
+            }
+            update.accept(manager.isCrossWindowBlurEnabled)
+            addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+                override fun onViewAttachedToWindow(v: View) {
+                    manager.addCrossWindowBlurEnabledListener(context.mainExecutor, update)
+                }
+                override fun onViewDetachedFromWindow(v: View) {
+                    manager.removeCrossWindowBlurEnabledListener(update)
+                }
+            })
+        })
     }
     section(R.string.ui_system) {
         addView(Setting(context, R.string.ui_restart, store, { it.startAfterRestart }) {

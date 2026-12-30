@@ -2,7 +2,7 @@
 
 ## [↓ Download the Android APK](https://github.com/Salman-TDLS/JISR-Edge-Arc/raw/refs/heads/main/downloads/JISR_Edge_Arc.apk)
 
-Android 12 or newer · Test version 0.7.0
+Android 12 or newer · Test version 0.7.1
 
 I wanted to switch apps with one thumb without going back to the home screen. Edge Arc puts six shortcuts along a curve that opens from either side of the phone.
 
@@ -83,7 +83,7 @@ Detection uses known banking and payment apps, including BenefitPay, NBB and BBK
 
 ## What you’ll see on your phone
 
-Edge Arc asks Android to blur the app or wallpaper behind the panel. If your phone turns blur off, you’ll see the same screen with a translucent tint. Text underneath may still be readable. Edge Arc never takes a screenshot.
+Edge Arc asks Android to blur the app or wallpaper behind the panel. If Android reports that blur is unavailable, you’ll see a note under **Appearance** and a light tint behind the panel. Check power saving and, on Samsung phones, **Reduce transparency and blur** in Accessibility. Text underneath may still be readable. Edge Arc never takes a screenshot.
 
 Edge Arc no longer asks for notification access. On Android 13 and newer the handle runs without a card in the notification drawer by default. Android can still list it under **Active apps**.
 

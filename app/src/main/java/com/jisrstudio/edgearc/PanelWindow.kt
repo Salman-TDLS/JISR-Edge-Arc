@@ -11,7 +11,7 @@ internal object PanelWindow {
     const val TAB_LENGTH = 80f
 
     // WindowManager takes physical pixels. Let broad shapes show through the blur.
-    private const val BLUR_PX = 82
+    private const val BLUR_PX = 98
 
     fun configure(params: WindowParams, expanded: Boolean, blurEnabled: Boolean) {
         val blur = expanded && blurEnabled
@@ -33,6 +33,6 @@ internal class PanelBackdrop {
         if (width <= 0 || height <= 0) return
         // The compositor blurs the live windows underneath this translucent tint.
         // When the OS disables blur, keep the real background visible as well.
-        canvas.drawColor(if (blurActive) 0x25102720 else 0x80102720.toInt())
+        canvas.drawColor(if (blurActive) 0x14102720 else 0x42102720)
     }
 }
