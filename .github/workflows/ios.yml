@@ -1,0 +1,45 @@
+name: iPhone app and widget
+on:
+  push:
+    branches: [main]
+    paths: ['ios/**', '.github/workflows/ios.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  iphone:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check launch routes, saved layouts and arc positions
+        run: bash ios/check.sh
+      - name: Build the device app and widget without signing
+        working-directory: ios
+        run: |
+          xcodebuild -quiet -project EdgeArc.xcodeproj -scheme EdgeArc -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          mkdir -p build/Payload
+          ditto build/Build/Products/Release-iphoneos/EdgeArc.app build/Payload/EdgeArc.app
+          test -x build/Payload/EdgeArc.app/PlugIns/EdgeArcWidget.appex/EdgeArcWidget
+          cd build
+          ditto -c -k --keepParent Payload EdgeArc-unsigned.ipa
+      - uses: actions/upload-artifact@v6
+        with:
+          name: EdgeArc-needs-Apple-signing
+          path: ios/build/EdgeArc-unsigned.ipa
+          if-no-files-found: error
+      - name: Open the arc, a folder and the editor in an iPhone simulator
+        run: bash ios/simulator.sh
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: EdgeArc-simulator
+          path: |
+            ios/build/EdgeArc-Simulator.zip
+            ios/build/screens/*.png
+          if-no-files-found: warn
