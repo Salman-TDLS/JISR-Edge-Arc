@@ -48,6 +48,8 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
     private val d = resources.displayMetrics.density
     private val slop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
     private val holdTime = ViewConfiguration.getLongPressTimeout().toLong()
+    private val backdrop = PanelBackdrop()
+    private val haptics = PanelHaptics(context)
     private val art = ArcPaint(context)
     private val ease = PathInterpolator(.2f, .72f, .25f, 1f)
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -151,10 +153,7 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
         expanded = true
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         host.expand()
-        if (signal) {
-            performHapticFeedback(if (finger?.mode == Mode.SWEEP) HapticFeedbackConstants.GESTURE_START
-                else HapticFeedbackConstants.VIRTUAL_KEY)
-        }
+        if (signal) haptics.open(this)
         invalidate()
         if (Build.VERSION.SDK_INT >= 33) {
             findOnBackInvokedDispatcher()?.let { dispatcher ->
@@ -501,7 +500,7 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
     }
 
     override fun dispatchDraw(canvas: Canvas) {
-        if (expanded) canvas.drawColor(if (blurActive) PanelWindow.TINT else PanelWindow.SHADE)
+        if (expanded) backdrop.draw(canvas, width, height, blurActive)
         super.dispatchDraw(canvas)
         val carried = pickup ?: return
         val app = pins.getOrNull(finger?.hit?.index ?: -1) ?: return
@@ -744,14 +743,14 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
         if (f.mode == Mode.EDGE || hit?.role == Role.HANDLE) {
             f.mode = Mode.WAIT
             showQuick()
-            performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+            haptics.hold(this)
         } else if (hit?.role == Role.APP && folder < 0) {
             if (pins[hit.index].children != null) {
-                performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                haptics.hold(this)
                 f.mode = Mode.SWEEP
                 openFolder(hit.index)
             } else if (f.mode == Mode.PRESS) {
-                performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                haptics.hold(this)
                 f.mode = Mode.WAIT
                 showMenu(hit.index)
             }

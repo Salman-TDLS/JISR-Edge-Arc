@@ -26,15 +26,15 @@ internal class ArcGeometry(
     private val verticalFit = if (extent == 72f) (h/2 - 24*d)/.952f else (h/2 - 26*d)/.91f
     val radius = minOf(151*d, verticalFit, w*.52f).coerceAtLeast(60*d)
     val outer = minOf(radius + 72*d, w - 31*d)
-    // Roughly a centimetre of reach at Android's reference density. The
-    // approach extends up to the resting position of the lifted shortcut.
-    private val reach = 64*d
+    // Add roughly 1 cm (63dp) to the original 64dp on every side of the
+    // bin and its hover position. Only a release inside this zone unpins.
+    private val reach = 127*d
     private val lift = 45*d
     private val reorderClearance = 40*d
     // A vertical drag from a middle shortcut can be further inward than
     // the curved path when it reaches the bottom slot. Protect both routes.
-    private val straightLimit = radius + 12*d
-    private val lastRow = y + radius * sin(extent * PI / 180.0).toFloat() + 8*d
+    private val straightLimit = radius + 24*d
+    private val lastRow = y + radius * sin(extent * PI / 180.0).toFloat() + 24*d
     val bin: Spot
     init {
         // Leave a clear path straight down to the bin even in a narrow window.
@@ -79,10 +79,12 @@ internal class ArcGeometry(
         val margin = if (armed) 12*d else 0f
         if (distance <= reach + margin && clearance >= reorderClearance - margin)
             return Pickup(bin.x, dock, 25*d, true)
-        val approach = (reach + 30*d - distance) / (30*d)
+        val approach = (reach + 44*d - distance) / (44*d)
         val awayFromPins = (clearance - 27*d) / (reorderClearance - 27*d)
         val q = min(approach, awayFromPins).coerceIn(0f, 1f)
-        val pull = .65f*q*q*(3-2*q)
+        // Ease most of the way into the dock before the lid opens. The final
+        // snap stays small even though the finger is now much further away.
+        val pull = .9f*q*q*(3-2*q)
         return Pickup(px + (bin.x-px)*pull, py + (dock-py)*pull, (48f-23f*pull)*d, false)
     }
 }

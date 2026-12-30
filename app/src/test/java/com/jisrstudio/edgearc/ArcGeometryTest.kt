@@ -146,11 +146,12 @@ class ArcGeometryTest {
         for (d in densities) {
             val g = geometry(360, 740, d, false, .56f)
             val (x, y) = g.bin
-            var previous = y - 200 * d
+            var previous = y - 221 * d
             var armed = false
-            for (above in 160 downTo 0) {
+            for (above in 220 downTo 0) {
                 val pickup = g.magnet(x, y - above * d, armed)
                 assertTrue(pickup.y + tolerance >= previous)
+                assertTrue("Large jump as the lid opens", pickup.y - previous <= 14*d)
                 if (armed) assertTrue(pickup.armed)
                 previous = pickup.y
                 armed = pickup.armed
@@ -166,12 +167,12 @@ class ArcGeometryTest {
         }
     }
 
-    @Test fun fingerCanStopACentimetreAwayAndStillSeeTheTrash() {
+    @Test fun fingerCanStopTwoCentimetresAwayAndStillSeeTheTrash() {
         for (d in densities) for (left in listOf(true, false)) {
             val g = geometry(360, 732, d, left, .56f)
             val (x, y) = g.bin
             assertEquals(g.middle, x, tolerance)
-            for ((dx, dy) in listOf(-63 to 0, 63 to 0, 44 to -44, 0 to -63, 0 to -108)) {
+            for ((dx, dy) in listOf(-126 to 0, 126 to 0, -89 to -89, 89 to -89, 0 to -126, 0 to -171)) {
                 val px = x + dx*d
                 val py = y + dy*d
                 val slot = g.roots(6).minBy { it.distance(px, py) }
@@ -205,7 +206,7 @@ class ArcGeometryTest {
                     assertEquals(p.x, drag.x, tolerance)
                     assertEquals(p.y, drag.y, tolerance)
                 }
-                for (above in 108 downTo 0 step 4) {
+                for (above in 171 downTo 0 step 3) {
                     val px = g.bin.x
                     val py = g.bin.y - above*d
                     val slot = slots.minBy { it.distance(px, py) }
@@ -214,16 +215,36 @@ class ArcGeometryTest {
             }
     }
 
+    @Test fun straightDragFromTheEdgeOfAnyIconKeepsItsFullTouchArea() {
+        for ((w, h) in screens) for (d in densities) for (left in listOf(true, false)) {
+            val g = geometry(w, h, d, left, .66f)
+            for (count in 2..6) {
+                val slots = g.roots(count)
+                for (start in slots) for (end in slots) {
+                    val px = start.x + g.sign*23*d
+                    val py = end.y + 23*d
+                    val nearest = slots.minBy { it.distance(px, py) }
+                    for (armed in listOf(false, true)) {
+                        val drag = g.magnet(px, py, armed, nearest)
+                        assertFalse("Captured near a reorder slot on ${w}x$h", drag.armed)
+                        assertEquals(px, drag.x, tolerance)
+                        assertEquals(py, drag.y, tolerance)
+                    }
+                }
+            }
+        }
+    }
+
     @Test fun hoveringAtTheBoundaryDoesNotFlickerAndRetreatReleases() {
         val g = geometry(360, 720, 2.625f, true, .56f)
         val (x, y) = g.bin
-        val boundary = x + 70 * g.d
+        val boundary = x + 133 * g.d
         assertFalse(g.magnet(boundary, y, false).armed)
         assertTrue(g.magnet(boundary, y, true).armed)
-        assertFalse(g.magnet(x + 77 * g.d, y, true).armed)
-        val far = g.magnet(x + 100 * g.d, y, true)
+        assertFalse(g.magnet(x + 140 * g.d, y, true).armed)
+        val far = g.magnet(x + 172 * g.d, y, true)
         assertFalse(far.armed)
-        assertEquals(x + 100 * g.d, far.x, tolerance)
+        assertEquals(x + 172 * g.d, far.x, tolerance)
         assertEquals(y, far.y, tolerance)
     }
 

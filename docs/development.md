@@ -18,7 +18,8 @@ On Windows, use `gradlew.bat` in place of `./gradlew`. The debug APK lands in `a
 - [ArcService](../app/src/main/java/com/jisrstudio/edgearc/ArcService.kt) keeps one overlay window alive. [ArcView](../app/src/main/java/com/jisrstudio/edgearc/ArcView.kt) handles touches as the window grows from the handle to the full panel.
 - [ArcGeometry](../app/src/main/java/com/jisrstudio/edgearc/ArcGeometry.kt) calculates icon positions, scrolling limits and the drop zone above the bin.
 - [DragSlots](../app/src/main/java/com/jisrstudio/edgearc/DragSlots.kt) moves a gap between fixed slots. The other icons animate along the arc. Only the final drop changes the saved order.
-- [PanelWindow](../app/src/main/java/com/jisrstudio/edgearc/PanelWindow.kt) sets the handle hit area and the window blur radius in pixels. Android reports changes in blur availability to the service. The view draws a translucent shade behind the controls independently of system dimming.
+- [PanelWindow](../app/src/main/java/com/jisrstudio/edgearc/PanelWindow.kt) sets the handle hit area and requests 150 px of blur behind the expanded overlay. The service rechecks blur availability when opening and listens for changes. If blur is disabled, an opaque gradient covers the app below.
+- [PanelHaptics](../app/src/main/java/com/jisrstudio/edgearc/PanelHaptics.kt) requests a 16 ms pulse when opening and a 26 ms pulse on a long press. Motors with amplitude control also get different strengths. Both use Android’s touch feedback settings.
 - [AppCatalog](../app/src/main/java/com/jisrstudio/edgearc/AppCatalog.kt) loads labels and icons off the main thread. [Store](../app/src/main/java/com/jisrstudio/edgearc/Store.kt) saves the pin order and settings in private preferences.
 - [BootReceiver](../app/src/main/java/com/jisrstudio/edgearc/BootReceiver.kt) checks the last activation, boot count, overlay access and explicit stops before restoring the foreground service.
 - [Protection](../app/src/main/java/com/jisrstudio/edgearc/Protection.kt) hides the overlay directly for banking shortcuts. With Usage Access, it checks recent activity resume events off the UI thread every half second while the screen is unlocked and Edge Arc settings are closed. The first query looks back up to 15 minutes. Subsequent queries overlap briefly to handle delayed events. The only saved visibility state is whether to keep the handle paused for this boot. No app name or event history is saved.
@@ -33,10 +34,10 @@ Run `./gradlew testDebugUnitTest`. The [geometry tests](../app/src/test/java/com
 - [ ] Decline overlay access, edit the pins, then enable the handle. Check both the notification Stop action and the switch in the app.
 - [ ] Launch an app from the arc while another app is open. Try a short pull, a continuous swipe and Tap mode.
 - [ ] Test both edges with gesture navigation. Rotate the phone, lock it, and unlock it. Check that only one handle comes back.
-- [ ] Check for one haptic when tapping or swiping to open, and one when holding the handle for quick settings. Repeat with touch feedback off.
+- [ ] Check for a light pulse when tapping or swiping to open and a stronger pulse when holding the handle for quick settings. A single hold should only buzz once. Repeat with touch feedback off.
 - [ ] Drag a pin straight down, pause between icons, then reverse. Repeat after holding it still until its menu opens. Check that the gap tracks your thumb, cancel with Back, then try a drop and undo it.
-- [ ] Move a pin to about 1 cm above the bin. Check the space above the open lid, pull away and release. Then remove the pin and undo the change. Try this with the handle at its lowest position.
-- [ ] Open the arc over text and toggle Battery Saver. Check that controls stay sharp, the background stays shaded even without blur, and the shade clears when you close the panel.
+- [ ] Move a pin to about 2 cm above the bin. Check the space above the open lid, pull away and release. Then remove the pin and undo the change. Try this with the handle at its lowest position.
+- [ ] Open the arc over text and toggle Battery Saver. Check that the shortcuts stay sharp and the text underneath is unreadable. Look for the opaque background if Android disables blur. Close the panel and check that the app underneath is clear again.
 - [ ] With the panel open, receive a heads-up notification. Tap it, swipe another away and pull down the notification shade. Check the system controls respond and the handle stays available afterward.
 - [ ] On a new install, check both rounded app dialogs. On Android 13 or later, allow or decline the system notification prompt. Re-enable the handle and verify that Edge Arc does not repeat the prompt.
 - [ ] Scroll to both ends of All apps. Try the triangles, a flick and a direction change. Check that scrolling never launches an app.
@@ -47,7 +48,7 @@ Run `./gradlew testDebugUnitTest`. The [geometry tests](../app/src/test/java/com
 - [ ] Grant Usage Access and switch between a banking app, the home screen and a regular app. Try the same with the arc expanded, then lock and unlock the phone. Revoke access and verify monitoring stops.
 - [ ] Check the bank detection delay in full screen and split screen. Android can resume multiple activities at once, so the latest event may not describe every app on screen.
 
-Android can hide overlay windows on protected screens. On devices without background blur, the app dims the screen behind the arc.
+Android can hide overlay windows on protected screens. Robolectric tests cover the requested window flags, fallback pixels and vibration calls. The system blur and physical feel of the motor need a device check.
 
 ## Offline build
 

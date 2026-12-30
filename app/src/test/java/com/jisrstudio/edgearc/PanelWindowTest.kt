@@ -6,7 +6,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.os.Looper
 import android.os.SystemClock
-import android.view.HapticFeedbackConstants
+import android.os.Vibrator
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
@@ -36,31 +36,27 @@ class PanelWindowTest {
         override fun openManager() = error("Unexpected editor")
     }
 
-    @Test fun blurScalesAndOnlyAffectsTheOpenPanel() {
+    @Test fun useFullBlurOnlyWhileOpenAndEnabled() {
         val params = Params(Params.TYPE_APPLICATION_OVERLAY)
         fun has(mask: Int) = params.flags and mask != 0
-        for (density in listOf(1f, 2f, 3f, 5f)) {
-            PanelWindow.configure(params, density, true, true)
+        for (enabled in listOf(true, false, true)) {
+            PanelWindow.configure(params, true, enabled)
             assertEquals(Params.TYPE_APPLICATION_OVERLAY, params.type)
-            assertTrue(has(Params.FLAG_BLUR_BEHIND))
-            assertEquals((26*density).toInt().coerceIn(32, 96), params.blurBehindRadius)
+            assertEquals(enabled, has(Params.FLAG_BLUR_BEHIND))
+            assertEquals(if (enabled) 150 else 0, params.blurBehindRadius)
             assertTrue(has(Params.FLAG_NOT_TOUCH_MODAL))
             assertFalse(has(Params.FLAG_NOT_FOCUSABLE))
-            PanelWindow.configure(params, density, true, false)
-            assertFalse(has(Params.FLAG_BLUR_BEHIND))
-            assertEquals(0, params.blurBehindRadius)
-            assertTrue(has(Params.FLAG_DIM_BEHIND))
-            assertTrue(params.dimAmount > 0f)
-            PanelWindow.configure(params, density, false, true)
+            assertFalse(has(Params.FLAG_DIM_BEHIND))
             assertEquals(0f, params.dimAmount, 0f)
-            assertFalse(has(Params.FLAG_DIM_BEHIND or Params.FLAG_BLUR_BEHIND))
-            assertEquals(0, params.blurBehindRadius)
-            assertTrue(has(Params.FLAG_NOT_FOCUSABLE))
         }
+        PanelWindow.configure(params, false, true)
+        assertFalse(has(Params.FLAG_DIM_BEHIND or Params.FLAG_BLUR_BEHIND))
+        assertEquals(0, params.blurBehindRadius)
+        assertTrue(has(Params.FLAG_NOT_FOCUSABLE))
     }
 
     @Test @Config(sdk = [35]) @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    fun fallbackShadeIsDrawnBehindTheArcAndClearsOnClose() {
+    fun disablingBlurCoversContentsAndClosingRestoresTransparency() {
         Store.get(app).update { Prefs(setup = true, pins = listOf(Store.ALL)) }
         val view = ArcView(app, host)
         fun size(px: Int) = View.MeasureSpec.makeMeasureSpec(px, View.MeasureSpec.EXACTLY)
@@ -76,12 +72,33 @@ class PanelWindowTest {
         view.performClick()
         view.blurActive = true
         val tint = opacity()
-        assertTrue(tint > 0)
+        assertTrue(tint in 1..254)
         view.blurActive = false
-        assertTrue(opacity() > tint)
+        assertEquals(255, opacity())
+        view.blurActive = true
+        assertEquals(tint, opacity())
         view.reset()
         assertEquals(0, opacity())
     }
+
+    @Test @Config(sdk = [35]) @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun noBackgroundDetailLeaksThroughFallbackAtAnyPixel() {
+        val backdrop = PanelBackdrop()
+        for ((w,h) in listOf(360 to 800, 800 to 360, 240 to 360)) {
+            fun render(background: Int): Bitmap {
+                val image = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+                image.eraseColor(background)
+                backdrop.draw(Canvas(image), w, h, false)
+                return image
+            }
+            val dark = render(Color.BLACK)
+            val light = render(Color.WHITE)
+            assertTrue(dark.sameAs(light))
+            assertNotEquals(dark.getPixel(0, 0), dark.getPixel(w/2, h/2))
+        }
+    }
+
+    private val motor get() = shadowOf(requireNotNull(app.getSystemService(Vibrator::class.java)))
 
     private fun View.touch(action: Int, x: Float, y: Float) {
         val now = SystemClock.uptimeMillis()
@@ -98,8 +115,7 @@ class PanelWindowTest {
             if (swipe) v.touch(MotionEvent.ACTION_MOVE, 311f, 448f)
             v.touch(MotionEvent.ACTION_UP, if (swipe) 311f else 336f, 448f)
             assertTrue(host.expanded)
-            val expected = if (swipe) HapticFeedbackConstants.GESTURE_START else HapticFeedbackConstants.VIRTUAL_KEY
-            assertEquals(expected, shadowOf(v).lastHapticFeedbackPerformed())
+            assertArrayEquals(longArrayOf(16L), motor.pattern)
             v.dispose()
         }
     }
@@ -113,7 +129,7 @@ class PanelWindowTest {
         v.touch(MotionEvent.ACTION_MOVE, 351f, 457f)
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ViewConfiguration.getLongPressTimeout()+50L))
         assertTrue(host.expanded)
-        assertEquals(HapticFeedbackConstants.LONG_PRESS, shadowOf(v).lastHapticFeedbackPerformed())
+        assertArrayEquals(longArrayOf(26L), motor.pattern)
         v.touch(MotionEvent.ACTION_UP, 351f, 457f)
         assertTrue(host.expanded)
         v.dispose()

@@ -224,7 +224,7 @@ class ArcService : Service(), ArcHost {
             x = if (expanded) 0 else edge
             y = if (expanded) 0 else top
         }
-        PanelWindow.configure(params, view.resources.displayMetrics.density, expanded, blurEnabled)
+        PanelWindow.configure(params, expanded, blurEnabled)
         view.blurActive = expanded && blurEnabled
         // Exclusions are local to the view. Never reserve the rest of the edge.
         val exclusion = Rect(0, 0, handleWidth, handleHeight)
@@ -249,6 +249,9 @@ class ArcService : Service(), ArcHost {
 
     override fun expand() {
         if (expanded || root == null) return
+        // Recheck before showing the first frame, even if the phone has
+        // delayed a change notification while the handle was idle.
+        blurEnabled = windows.isCrossWindowBlurEnabled
         expanded = true
         acquiredFocus = false
         resize()
