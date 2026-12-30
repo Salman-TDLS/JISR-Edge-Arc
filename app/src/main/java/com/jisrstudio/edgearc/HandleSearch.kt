@@ -20,13 +20,20 @@ internal class HandleSearch {
 
     fun hideHandle(searchActive: Boolean) = keyboard || searchActive
 
-    fun applyTo(view: View, params: WindowParams, exclusion: Rect, expanded: Boolean, searchActive: Boolean) {
+    fun applyTo(view: View, params: WindowParams, exclusion: Rect, expanded: Boolean,
+                searchActive: Boolean, retreating: Boolean = false) {
         // Pair with FLAG_NOT_FOCUSABLE while idle so the keyboard stays above us.
         if (!expanded) params.flags = params.flags or WindowParams.FLAG_ALT_FOCUSABLE_IM
         hidden = !expanded && hideHandle(searchActive)
         // Keep receiving insets while transparent. Only the bank and lock-screen
         // guard controls View.GONE, so dismissing the keyboard cannot unhide it.
-        params.alpha = if (hidden) 0f else 1f
+        // Release touch immediately. Keep the idle window within Android's
+        // pass-through opacity limit until the last frame, then make it transparent.
+        params.alpha = when {
+            expanded -> 1f
+            hidden && !retreating -> 0f
+            else -> .8f
+        }
         if (hidden) params.flags = params.flags or WindowParams.FLAG_NOT_TOUCHABLE
         view.systemGestureExclusionRects = if (hidden) emptyList() else listOf(exclusion)
         view.importantForAccessibility = when {

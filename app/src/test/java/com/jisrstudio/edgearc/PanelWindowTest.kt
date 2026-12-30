@@ -43,7 +43,7 @@ class PanelWindowTest {
             PanelWindow.configure(params, true, enabled)
             assertEquals(Params.TYPE_APPLICATION_OVERLAY, params.type)
             assertEquals(enabled, has(Params.FLAG_BLUR_BEHIND))
-            assertEquals(if (enabled) 63 else 0, params.blurBehindRadius)
+            assertEquals(if (enabled) 82 else 0, params.blurBehindRadius)
             assertTrue(has(Params.FLAG_NOT_TOUCH_MODAL))
             assertFalse(has(Params.FLAG_NOT_FOCUSABLE))
             assertFalse(has(Params.FLAG_DIM_BEHIND))
@@ -115,7 +115,7 @@ class PanelWindowTest {
             if (swipe) v.touch(MotionEvent.ACTION_MOVE, 311f, 448f)
             v.touch(MotionEvent.ACTION_UP, if (swipe) 311f else 336f, 448f)
             assertTrue(host.expanded)
-            assertArrayEquals(longArrayOf(13L), motor.pattern)
+            assertArrayEquals(longArrayOf(21L), motor.pattern)
             v.dispose()
         }
     }
@@ -129,7 +129,7 @@ class PanelWindowTest {
         v.touch(MotionEvent.ACTION_MOVE, 351f, 457f)
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ViewConfiguration.getLongPressTimeout()+50L))
         assertTrue(host.expanded)
-        assertArrayEquals(longArrayOf(21L), motor.pattern)
+        assertArrayEquals(longArrayOf(28L), motor.pattern)
         v.touch(MotionEvent.ACTION_UP, 351f, 457f)
         assertTrue(host.expanded)
         v.dispose()
@@ -137,7 +137,7 @@ class PanelWindowTest {
     }
 
     @Test @Config(sdk = [35]) @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    fun longerTabKeepsItsInsetOnBothEdgesAndArrowsStaySmall() {
+    fun slimGrayTabMeetsBothEdgesAndArrowsStaySmall() {
         val w = PanelWindow.HANDLE_WIDTH.toInt()
         val h = PanelWindow.HANDLE_HEIGHT.toInt()
         for (left in listOf(true, false)) {
@@ -148,11 +148,17 @@ class PanelWindowTest {
             v.layout(0,0,w,h)
             val image = Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888)
             v.draw(Canvas(image))
-            val x = if (left) 13 else w-13
-            assertTrue(Color.alpha(image.getPixel(x,h/2)) > 180)
-            assertTrue(Color.alpha(image.getPixel(x,h/2-36)) > 180)
-            assertTrue(Color.alpha(image.getPixel(x,h/2+36)) > 180)
-            assertTrue(Color.alpha(image.getPixel(if (left) 1 else w-2,h/2)) < 40)
+            fun pixel(inward: Int, dy: Int = 0) =
+                image.getPixel(if (left) inward else w-1-inward, h/2+dy)
+            assertEquals(0xff42464b.toInt(), pixel(0))
+            assertTrue(Color.alpha(pixel(0,-36)) > 180)
+            assertTrue(Color.alpha(pixel(0,36)) > 180)
+            assertTrue(Color.alpha(pixel(4)) > 180)
+            assertEquals(0, Color.alpha(pixel(5)))
+            assertEquals(0, Color.alpha(pixel(13)))
+            assertTrue(Color.alpha(pixel(4,-40)) < 50)
+            assertEquals(34, w)
+            assertEquals(116, h)
             v.dispose()
         }
         val arrow = Bitmap.createBitmap(48,48,Bitmap.Config.ARGB_8888)

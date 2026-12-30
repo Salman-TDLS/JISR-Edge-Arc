@@ -23,6 +23,7 @@ internal class ArcPreview(
     private val welcome: Boolean,
     private val compact: Boolean = false
 ) : View(context) {
+    private val tab = EdgeTab()
     private val brush = Paint(Paint.ANTI_ALIAS_FLAG)
     private val text = TextPaint(Paint.ANTI_ALIAS_FLAG)
     private var sky: Shader? = null
@@ -190,10 +191,7 @@ internal class ArcPreview(
             canvas.drawCircle(arc.x, arc.y, arc.radius, brush)
             brush.style = Paint.Style.FILL
         }
-        brush.color = Ui.card
-        val bar = context.dp(5) / 2f
-        val center = arc.x + arc.sign * context.dp(10)
-        canvas.drawRoundRect(center - bar, y - 11*bar, center + bar, y + 11*bar, bar, bar, brush)
+        tab.draw(canvas, arc.x, y, arc.sign, PanelWindow.TAB_WIDTH*d, PanelWindow.TAB_LENGTH*d)
         val radius = (if (icons.size <= 4) 27f else 23f)*d
         drawIcons(canvas, arc.roots(icons.size), radius, radius + 9*d,
             h * .043f, 12*d, d)
@@ -218,10 +216,7 @@ internal class ArcPreview(
         }
         if (store.prefs.panel) stroke(0x4dffffff, 33f)
         if (store.prefs.line) stroke(0xbdffffff.toInt(), 1.2f)
-        val x = edge + sign * 6*d
-        val y = handle * h
-        brush.color = Ui.card
-        canvas.drawRoundRect(x-1.5f*d, y-16*d, x+1.5f*d, y+16*d, 1.5f*d, 1.5f*d, brush)
+        tab.draw(canvas, edge, handle*h, sign, 2.5f*d, 32*d)
         val spots = List(icons.size) { i ->
             val offset = i - (icons.size - 1) / 2f
             val angle = Math.toRadians(47.0 * offset)

@@ -28,9 +28,9 @@ class HandleSearchTest {
         search.applyTo(view, params, handle, expanded, inAppSearch)
     }
 
-    private fun assertHidden(hidden: Boolean) {
+    private fun assertHidden(hidden: Boolean, expanded: Boolean = false) {
         assertEquals(hidden, search.hidden)
-        assertEquals(if (hidden) 0f else 1f, params.alpha, 0f)
+        assertEquals(if (hidden) 0f else if (expanded) 1f else .8f, params.alpha, 0f)
         assertEquals(hidden, params.flags and Params.FLAG_NOT_TOUCHABLE != 0)
         assertEquals(if (hidden) emptyList<Rect>() else listOf(handle), view.systemGestureExclusionRects)
         assertEquals(hidden, view.importantForAccessibility == View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS)
@@ -53,10 +53,27 @@ class HandleSearchTest {
         assertHidden(false)
     }
 
+    @Test fun touchPassesThroughAsSoonAsRetreatStarts() {
+        render()
+        search.update(keyboard(true))
+        PanelWindow.configure(params, false, true)
+        search.applyTo(view, params, handle, expanded = false, searchActive = false, retreating = true)
+        assertTrue(search.hidden)
+        assertTrue(params.alpha > 0f && params.alpha <= .8f)
+        assertTrue(params.flags and Params.FLAG_NOT_TOUCHABLE != 0)
+        assertTrue(view.systemGestureExclusionRects.isEmpty())
+        assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS, view.importantForAccessibility)
+        render()
+        assertHidden(true)
+        search.update(keyboard(false))
+        render()
+        assertHidden(false)
+    }
+
     @Test fun keepsAnExpandedPanelUsableAndNeverOverridesBankOrLockScreenProtection() {
         search.update(keyboard(true))
         render(expanded = true)
-        assertHidden(false)
+        assertHidden(false, expanded = true)
         assertEquals(0, params.flags and Params.FLAG_NOT_FOCUSABLE)
         render()
         assertHidden(true)

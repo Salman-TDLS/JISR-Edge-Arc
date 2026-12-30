@@ -239,7 +239,12 @@ class ArcService : Service(), ArcHost {
         // Exclusions are local to the view. Never reserve the rest of the edge.
         val exclusion = Rect(0, 0, handleWidth, handleHeight)
         if (expanded) exclusion.offset(edge, top)
-        search.applyTo(view, params, exclusion, expanded, store.searchActive)
+        val retreating = view.hideTab(!expanded && search.hideHandle(store.searchActive)) {
+            // Only the final frame needs another WindowManager call. Never
+            // revive a detached view, or hide a panel that has already reopened.
+            if (root === view && !expanded && search.hidden) resize()
+        }
+        search.applyTo(view, params, exclusion, expanded, store.searchActive, retreating)
     }
 
     private fun refreshHandle(view: ArcView) {

@@ -2,11 +2,11 @@
 
 ## [↓ Download the Android APK](https://github.com/Salman-TDLS/JISR-Edge-Arc/raw/refs/heads/main/downloads/JISR_Edge_Arc.apk)
 
-Android 12 or newer · Test version 0.6.0
+Android 12 or newer · Test version 0.7.0
 
 I wanted to switch apps with one thumb without going back to the home screen. Edge Arc puts six shortcuts along a curve that opens from either side of the phone.
 
-Swipe in from the white handle, slide to an app, and lift your thumb to open it. A short swipe leaves the arc open if you'd rather tap. You can start a little above, below or beside the white line.
+Swipe in from the dark gray tab at the edge of your screen, slide to an app, and lift your thumb to open it. A short swipe leaves the arc open if you'd rather tap. The touch area extends above, below and beside the tab, so you don’t have to hit it exactly.
 
 ## Screenshots
 
@@ -41,7 +41,7 @@ Open **JISR Edge Arc**, tap **Enable Edge Arc**, and allow **Display over other 
 
 Drag the handle up or down until it sits where your thumb naturally rests. Hold the handle and tap **Handle side** to switch between **Left** and **Right**. The same switch is in [settings](docs/screenshots/settings.png).
 
-The handle responds to taps, holds and drags. It gets out of the way while you search in Edge Arc or when Android reports that the on-screen keyboard is open. This also applies while typing in other apps.
+The tab stretches as you pull. It slides out of sight while you search in Edge Arc or type with the on-screen keyboard, then slides back when you finish.
 
 If you already have an earlier build from this page, open the APK and tap **Update**. Your shortcuts and settings carry over.
 
@@ -74,7 +74,7 @@ Detection uses known banking and payment apps, including BenefitPay, NBB and BBK
 
 ## A few useful gestures
 
-- **Hold the handle** to open quick settings. With touch feedback on, you’ll feel a light tick when the arc opens and a slightly stronger one when you hold the handle. Switch between Swipe and Tap, hide the labels, or change the shape of the folder's close button. Tap outside to dismiss.
+- **Hold the handle** to open quick settings. With touch feedback on, you’ll feel a tick when the arc opens and a stronger one when you hold the handle. Switch between Swipe and Tap, hide the labels, or change the shape of the folder's close button. Tap outside to dismiss.
 - **Open a folder** and drag up or down to scroll. The little triangles work as buttons too. Each disappears when you reach that end of the list. Tap the X or press Back to fold the apps back into the main arc.
 - **Drag a shortcut** up or down. The other icons slide out of the way as you move. Lift your thumb when the gap is where you want it.
 - **Unpin a shortcut** by dragging it to within about 2 cm of the bin. Once the lid opens and the icon floats above it, let go. You can pull away to cancel or tap **Undo** afterward. The app stays installed.

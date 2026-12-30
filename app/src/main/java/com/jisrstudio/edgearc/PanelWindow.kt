@@ -7,12 +7,11 @@ internal object PanelWindow {
     // Touch bounds and the visible pull tab are measured in dp from the safe edge.
     const val HANDLE_WIDTH = 34f
     const val HANDLE_HEIGHT = 116f
-    const val TAB_INSET = 13f
-    const val TAB_WIDTH = 6f
+    const val TAB_WIDTH = 5f
     const val TAB_LENGTH = 80f
 
     // WindowManager takes physical pixels. Let broad shapes show through the blur.
-    private const val BLUR_PX = 63
+    private const val BLUR_PX = 82
 
     fun configure(params: WindowParams, expanded: Boolean, blurEnabled: Boolean) {
         val blur = expanded && blurEnabled

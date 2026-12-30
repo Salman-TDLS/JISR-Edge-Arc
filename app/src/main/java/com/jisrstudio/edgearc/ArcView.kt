@@ -124,7 +124,7 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
     private val folderApps get() = pins.getOrNull(folder)?.children.orEmpty()
     private val fan get() = g.fan(roots[folder].angle, folderApps.size)
     private val maxOffset get() = if (folder in roots.indices) (folderApps.size - fan.count).coerceAtLeast(0) else 0
-    private val handle get() = Spot(g.x + PanelWindow.TAB_INSET * d * g.sign, g.y)
+    private val handle get() = Spot(g.x + PanelWindow.HANDLE_WIDTH * .5f * d * g.sign, g.y)
     private val clearNotice = Runnable { notice = 0; rebuild() }
     private val hold = Runnable { longPress() }
     private fun string(id: Int) = context.getString(id)
@@ -184,12 +184,13 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
 
     private fun showQuick() {
         if (!expanded) open(measure = true, signal = false)
-        handleMotion.reset()
+        handleMotion.release()
         clearModes()
         removeTargets()
         scene.visibility = INVISIBLE
         val panel = quickPanel(context, store) { reset(); host.openManager() }
         sheet = panel
+        hideTab(true) {}
         addView(panel, LayoutParams(min(340 * d, g.w - 32 * d).roundToInt(),
             LayoutParams.WRAP_CONTENT, Gravity.CENTER).apply {
             setMargins(g.l.roundToInt(), (g.t+8*d).roundToInt(),
@@ -230,8 +231,11 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
         releaseBack?.invoke()
         releaseBack = null
         routingSheet = false
-        sheet?.let { removeView(it) }
-        sheet = null
+        sheet?.let {
+            removeView(it)
+            sheet = null
+            hideTab(false) {}
+        }
         scene.animate().cancel()
         scene.visibility = VISIBLE
         scene.alpha = 1f
@@ -308,7 +312,15 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
         }
     }
 
-    fun dispose() = reset()
+    internal fun hideTab(hidden: Boolean, onRetreated: () -> Unit): Boolean =
+        handleMotion.setHidden(hidden || sheet != null,
+            (!expanded || sheet != null) && isAttachedToWindow && isShown, onRetreated)
+
+    fun dispose() {
+        reset()
+        handleMotion.setHidden(true, false) {}
+    }
+
     fun refresh() {
         val next = prefs.pins.map(store::entry)
         if (pins != next) {
@@ -558,12 +570,9 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
     override fun dispatchDraw(canvas: Canvas) {
         if (expanded) backdrop.draw(canvas, width, height, blurActive)
         // The handle responds to touch independently of the sliding arc.
-        if (sheet == null) {
-            val inset = PanelWindow.TAB_INSET * d
-            if (expanded) handleMotion.draw(canvas, art, handle.x, handle.y, g.sign)
-            else handleMotion.draw(canvas, art, if (prefs.left) inset else width-inset,
-                height/2f, if (prefs.left) 1f else -1f)
-        }
+        if (expanded) handleMotion.draw(canvas, g.x, g.y, g.sign)
+        else handleMotion.draw(canvas, if (prefs.left) 0f else width.toFloat(),
+            height/2f, if (prefs.left) 1f else -1f)
         super.dispatchDraw(canvas)
         val carried = pickup ?: return
         val app = pins.getOrNull(finger?.hit?.index ?: -1) ?: return
@@ -944,7 +953,7 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
             Mode.HEIGHT -> store.update { it.copy(height = yFraction) }
             Mode.SWEEP -> {
                 if (target != null) activate(target)
-                else if (abs(f.current.x-g.x) < (PanelWindow.TAB_INSET + 4)*d || (f.aimed && folder < 0)) reset()
+                else if (abs(f.current.x-g.x) < PanelWindow.HANDLE_WIDTH*.5f*d || (f.aimed && folder < 0)) reset()
             }
             Mode.PRESS -> if (!f.moved && (f.hit?.role != Role.HANDLE || !prefs.swipe)) activate(f.hit)
             Mode.PULL -> dropShortcut()

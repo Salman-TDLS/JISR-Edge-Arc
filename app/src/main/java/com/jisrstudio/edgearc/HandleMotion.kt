@@ -6,10 +6,16 @@ import android.animation.ValueAnimator
 import android.graphics.Canvas
 import android.view.View
 import android.view.animation.DecelerateInterpolator
+import android.view.animation.PathInterpolator
+import kotlin.math.abs
 
-/** Only the painted pill moves. The touch surface and gesture coordinates stay put. */
+/** Only the painted tab moves. The touch surface and gesture coordinates stay put. */
 internal class HandleMotion(private val view: View) {
     private val density = view.resources.displayMetrics.density
+    private val tab = EdgeTab()
+    private var reveal = 1f
+    private var target = 1f
+    private var slide: ValueAnimator? = null
     private var pressure = 0f
     private var pull = 0f
     private var down = false
@@ -88,13 +94,45 @@ internal class HandleMotion(private val view: View) {
         view.invalidate()
     }
 
-    fun draw(canvas: Canvas, art: ArcPaint, x: Float, y: Float, sign: Float) {
+    // Independent from touch feedback. Repeated IME insets never restart an
+    // animation, and reversing mid-slide continues from the current frame.
+    fun setHidden(hidden: Boolean, animate: Boolean, onRetreated: () -> Unit): Boolean {
+        val end = if (hidden) 0f else 1f
+        val smooth = animate && ValueAnimator.areAnimatorsEnabled()
+        if (target == end && (slide == null || smooth)) return hidden && slide != null
+        val previous = slide
+        slide = null
+        previous?.cancel()
+        target = end
+        if (!smooth || reveal == end) {
+            reveal = end
+            view.invalidate()
+            return false
+        }
+        val motion = ValueAnimator.ofFloat(reveal, end)
+        slide = motion
+        motion.duration = ((if (hidden) 220 else 280) * abs(end - reveal)).toLong().coerceAtLeast(60L)
+        motion.interpolator = PathInterpolator(.33f, 0f, .2f, 1f)
+        motion.addUpdateListener {
+            reveal = it.animatedValue as Float
+            view.invalidate()
+        }
+        motion.addListener(object : AnimatorListenerAdapter() {
+            override fun onAnimationEnd(animation: Animator) {
+                if (slide !== animation) return
+                slide = null
+                reveal = end
+                view.invalidate()
+                if (hidden) onRetreated()
+            }
+        })
+        motion.start()
+        return hidden && slide != null
+    }
+
+    fun draw(canvas: Canvas, edge: Float, y: Float, sign: Float) {
         val t = amount
-        if (t == 0f) return art.handle(canvas, x, y)
-        val save = canvas.save()
-        canvas.translate(sign * 6f * density * t, 0f)
-        canvas.scale(1f + .32f * t, 1f + .2f * t, x, y)
-        art.handle(canvas, x, y)
-        canvas.restoreToCount(save)
+        tab.draw(canvas, edge, y, sign, (PanelWindow.TAB_WIDTH + 6f*t) * density,
+            PanelWindow.TAB_LENGTH * density * (1f + .2f*t), reveal)
     }
 }

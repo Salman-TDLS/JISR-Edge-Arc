@@ -19,7 +19,7 @@ class PanelHapticsTest {
     private val app get() = RuntimeEnvironment.getApplication()
     private val motor get() = shadowOf(requireNotNull(app.getSystemService(Vibrator::class.java)))
 
-    @Test fun prefersOneSoftTickAndUsesMoreStrengthOnlyForHolds() {
+    @Test fun openingUsesPreviousHoldTickAndHoldingGivesOneStrongerTick() {
         val view = View(app)
         val low = Composition.PRIMITIVE_LOW_TICK
         val tick = Composition.PRIMITIVE_TICK
@@ -32,12 +32,12 @@ class PanelHapticsTest {
             haptics.open(view)
             val open = motor.primitiveSegmentsInPrimitiveEffects.single()
             assertEquals(expected, open.id)
-            assertEquals(.44f * weight, open.scale, .001f)
+            assertEquals(.72f * weight, open.scale, .001f)
             assertEquals(0, open.delay)
             haptics.hold(view)
             val hold = motor.primitiveSegmentsInPrimitiveEffects.single()
             assertEquals(expected, hold.id)
-            assertEquals(.72f * weight, hold.scale, .001f)
+            assertEquals(.95f * weight, hold.scale, .001f)
             assertEquals(0, hold.delay)
             val attrs = motor.vibrationAttributesFromLastVibration as VibrationAttributes
             assertEquals(VibrationAttributes.USAGE_TOUCH, attrs.usage)
@@ -52,12 +52,12 @@ class PanelHapticsTest {
         for (adjustable in listOf(true, false)) {
             motor.setHasAmplitudeControl(adjustable)
             haptics.open(view)
-            assertArrayEquals(longArrayOf(13L), motor.pattern)
+            assertArrayEquals(longArrayOf(21L), motor.pattern)
             assertEquals(-1, motor.repeat)
             val attrs = motor.vibrationAttributesFromLastVibration as VibrationAttributes
             assertEquals(VibrationAttributes.USAGE_TOUCH, attrs.usage)
             haptics.hold(view)
-            assertArrayEquals(longArrayOf(21L), motor.pattern)
+            assertArrayEquals(longArrayOf(28L), motor.pattern)
             assertEquals(-1, motor.repeat)
             assertEquals(before, shadowOf(view).lastHapticFeedbackPerformed())
         }

@@ -15,14 +15,36 @@ import android.util.TypedValue
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
+/** The flat side stays flush with either edge. The fine rim keeps the tab legible on dark apps. */
+internal class EdgeTab {
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+    fun draw(canvas: Canvas, edge: Float, y: Float, sign: Float, depth: Float, length: Float,
+             reveal: Float = 1f) {
+        if (reveal <= 0f) return
+        val save = canvas.save()
+        canvas.translate(edge, y)
+        canvas.scale(sign, 1f)
+        val half = length * (.32f + .18f * reveal)
+        // Clip at the safe edge so a cutout or a navigation bar can't expose the other half.
+        canvas.clipRect(0f, -half, depth, half)
+        canvas.translate(-depth * (1f - reveal), 0f)
+        fun layer(width: Float, height: Float, color: Int) {
+            paint.color = color
+            paint.alpha = (paint.alpha * reveal).roundToInt()
+            canvas.drawRoundRect(-width, -height, width, height, width, width, paint)
+        }
+        layer(depth, half, 0xff93989c.toInt())
+        val rim = depth * .12f
+        layer(depth-rim, half-rim, 0xff42464b.toInt())
+        canvas.restoreToCount(save)
+    }
+}
+
 /** Drawing primitives for the overlay. Positions, icon sides and text widths are in pixels. */
 class ArcPaint(val context: Context) {
     private val density = context.resources.displayMetrics.density
     private val bounds = RectF()
-    private val pill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0xe6ffffff.toInt()
-        setShadowLayer(3f * density, 0f, density * .5f, 0x85203530.toInt())
-    }
     private val art = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val cream = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = 0xfffcfaf4.toInt()
@@ -47,12 +69,6 @@ class ArcPaint(val context: Context) {
         lineTo(halfSide, -inradius)
         lineTo(0f, 2f * inradius)
         close()
-    }
-
-    fun handle(c: Canvas, x: Float, y: Float) {
-        val r = PanelWindow.TAB_WIDTH * density / 2
-        val h = PanelWindow.TAB_LENGTH * density / 2
-        c.drawRoundRect(x - r, y - h, x + r, y + h, r, r, pill)
     }
 
     // The catalog rasterizes every launcher and folder icon on its worker thread.
