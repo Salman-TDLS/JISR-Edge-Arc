@@ -1,14 +1,23 @@
 # JISR Edge Arc
 
-## [↓ Download the Android APK](https://github.com/Salman-TDLS/JISR-Edge-Arc/raw/refs/heads/main/downloads/JISR_Edge_Arc.apk)
+| Android 12+ · 0.7.1 | iPhone · iOS 17+ · 0.1.0 |
+| --- | --- |
+| **[Download Android APK](https://github.com/Salman-TDLS/JISR-Edge-Arc/raw/refs/heads/main/downloads/JISR_Edge_Arc.apk)** | **[Download iOS Xcode project](https://github.com/Salman-TDLS/JISR-Edge-Arc/raw/refs/heads/main/downloads/JISR_Edge_Arc_Xcode.zip)** |
+| Open the APK and tap **Install** or **Update**. | Open on a Mac. iPhone installation requires Apple signing. |
 
-Android 12 or newer · Test version 0.7.1
+I wanted to put my six most-used shortcuts within reach of one thumb. On Android, I pull them out from the side of the screen. On iPhone, I tap a Home Screen widget.
 
-I wanted to switch apps with one thumb without going back to the home screen. Edge Arc puts six shortcuts along a curve that opens from either side of the phone.
+## iPhone
+
+The small widget opens the arc. Medium and large widgets let you tap a shortcut directly. Tapping a folder opens a second arc inside the app. Swipe up or down to see more shortcuts, then tap the X to go back.
+
+**The iPhone build is for testing.** This ZIP contains the app and widget source. It won’t install from Safari. The [iPhone setup guide](docs/iphone.md) covers running it in Xcode, signing it for your phone and adding the widget. There’s no TestFlight invite yet.
+
+## Android
 
 Swipe in from the dark gray tab at the edge of your screen, slide to an app, and lift your thumb to open it. A short swipe leaves the arc open if you'd rather tap. The touch area extends above, below and beside the tab, so you don’t have to hit it exactly.
 
-## Screenshots
+### Screenshots
 
 <table>
   <tr>
@@ -35,7 +44,7 @@ Swipe in from the dark gray tab at the edge of your screen, slide to an app, and
 
 These Android 15 screens were rendered with Robolectric using sample apps. The top row shows the overlay on a sample wallpaper with system blur turned off.
 
-## First use
+### First use
 
 Open **JISR Edge Arc**, tap **Enable Edge Arc**, and allow **Display over other apps**. In **Manage apps**, pick up to six shortcuts. You can use one slot for **All apps**.
 
@@ -45,13 +54,13 @@ The tab stretches as you pull. It slides out of sight while you search in Edge A
 
 If you already have an earlier build from this page, open the APK and tap **Update**. Your shortcuts and settings carry over.
 
-## Add Edge Arc to Quick Settings
+### Add Edge Arc to Quick Settings
 
 Open the app, tap **Add to Quick Settings** under **Manage apps**, then confirm **Add**. On Android 12, open the Quick Settings panel, tap the pencil or **Edit** and drag **Edge Arc** into place.
 
 Tap the tile to turn the handle on or off. Hold the tile to open settings. Removing the tile leaves the handle as you set it.
 
-## Folders
+### Folders
 
 In **Manage apps**, tap **New folder**, name it, and select apps in the order you want them to appear. Tap **Save** to pin it. If all six slots are full, tap the shortcut you want to replace.
 
@@ -59,12 +68,12 @@ Edge Arc can suggest **Google**, **Ad blockers** and **Social media** when it fi
 
 These folders live in Edge Arc. They don’t sync with Samsung One UI Home. Removing a folder from the arc leaves it in **Manage apps**, where you can pin it again.
 
-## Keep the handle available
+### Keep the handle available
 
 - Turn on **Start after restart** to bring the handle back after you restart and unlock your phone. If you switch it off from the tile or the app, it stays off.
 - If your phone keeps closing the panel, tap **Battery settings**. You can allow background activity there. Some phones delay startup when battery use is restricted.
 
-## Banking apps
+### Banking apps
 
 **Hide in banking apps** is on by default. If you open a recognized banking app from the arc, the handle disappears immediately.
 
@@ -72,7 +81,7 @@ Allow **Usage Access** if you also want Edge Arc to detect banking apps you open
 
 Detection uses known banking and payment apps, including BenefitPay, NBB and BBK, plus names in several languages. It can be delayed or miss an app. Android can also block overlays on protected screens.
 
-## A few useful gestures
+### A few useful gestures
 
 - **Hold the handle** to open quick settings. With touch feedback on, you’ll feel a tick when the arc opens and a stronger one when you hold the handle. Switch between Swipe and Tap, hide the labels, or change the shape of the folder's close button. Tap outside to dismiss.
 - **Open a folder** and drag up or down to scroll. The little triangles work as buttons too. Each disappears when you reach that end of the list. Tap the X or press Back to fold the apps back into the main arc.
@@ -81,7 +90,7 @@ Detection uses known banking and payment apps, including BenefitPay, NBB and BBK
 
 **All apps** always shows the apps you can launch in your current Android profile.
 
-## What you’ll see on your phone
+### What you’ll see on your phone
 
 Edge Arc asks Android to blur the app or wallpaper behind the panel. If Android reports that blur is unavailable, you’ll see a note under **Appearance** and a light tint behind the panel. Check power saving and, on Samsung phones, **Reduce transparency and blur** in Accessibility. Text underneath may still be readable. Edge Arc never takes a screenshot.
 
@@ -89,7 +98,7 @@ Edge Arc no longer asks for notification access. On Android 13 and newer the han
 
 If you still see a card, open **Handle notification settings** under **Startup and battery** and turn off notifications for Edge Arc. This shortcut appears only when notifications are enabled, including on Android 12.
 
-## Privacy
+### Privacy
 
 Your shortcuts, folders and preferences stay on the phone. Edge Arc uses the vibration permission for touch feedback. With Usage Access, Edge Arc checks which app is open while the handle is enabled and the screen is unlocked. It never saves or sends your app activity. Edge Arc works offline and requests no internet or accessibility access. A foreground service keeps the handle available. You can turn it off in the app at any time.
 
