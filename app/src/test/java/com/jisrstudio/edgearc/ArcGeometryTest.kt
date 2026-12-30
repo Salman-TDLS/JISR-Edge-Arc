@@ -166,15 +166,64 @@ class ArcGeometryTest {
         }
     }
 
+    @Test fun fingerCanStopACentimetreAwayAndStillSeeTheTrash() {
+        for (d in densities) for (left in listOf(true, false)) {
+            val g = geometry(360, 732, d, left, .56f)
+            val (x, y) = g.bin
+            assertEquals(g.middle, x, tolerance)
+            for ((dx, dy) in listOf(-63 to 0, 63 to 0, 44 to -44, 0 to -63, 0 to -108)) {
+                val px = x + dx*d
+                val py = y + dy*d
+                val slot = g.roots(6).minBy { it.distance(px, py) }
+                val drag = g.magnet(px, py, false, slot)
+                assertTrue("Missed at $dx, $dy", drag.armed)
+                assertEquals(x, drag.x, tolerance)
+                assertEquals(y - 45*d, drag.y, tolerance)
+            }
+        }
+    }
+
+    @Test fun compactWindowsKeepReorderAndTrashApproachesSeparate() {
+        for ((w, h) in screens + listOf(240 to 240, 280 to 300, 320 to 360))
+            for (d in densities) for (left in listOf(true, false)) {
+                val g = geometry(w, h, d, left, .66f)
+                val slots = g.roots(6)
+                checkCenter(g, g.bin)
+                for (origin in slots) {
+                    val bottom = slots.last().y
+                    val slot = slots.minBy { it.distance(origin.x, bottom) }
+                    val drag = g.magnet(origin.x, bottom, false, slot)
+                    assertFalse("Captured during a straight drag on $w × $h", drag.armed)
+                    assertEquals(origin.x, drag.x, tolerance)
+                    assertEquals(bottom, drag.y, tolerance)
+                }
+                for (angle in 0..slots.last().angle.toInt()) {
+                    val p = g.point(angle.toFloat(), g.radius + 24*d)
+                    val slot = slots.minBy { it.distance(p.x, p.y) }
+                    val drag = g.magnet(p.x, p.y, true, slot)
+                    assertFalse("Captured during reorder on $w × $h", drag.armed)
+                    assertEquals(p.x, drag.x, tolerance)
+                    assertEquals(p.y, drag.y, tolerance)
+                }
+                for (above in 108 downTo 0 step 4) {
+                    val px = g.bin.x
+                    val py = g.bin.y - above*d
+                    val slot = slots.minBy { it.distance(px, py) }
+                    assertTrue("Blocked trash approach on $w × $h", g.magnet(px, py, false, slot).armed)
+                }
+            }
+    }
+
     @Test fun hoveringAtTheBoundaryDoesNotFlickerAndRetreatReleases() {
         val g = geometry(360, 720, 2.625f, true, .56f)
         val (x, y) = g.bin
-        val boundary = x + 36 * g.d
+        val boundary = x + 70 * g.d
         assertFalse(g.magnet(boundary, y, false).armed)
         assertTrue(g.magnet(boundary, y, true).armed)
-        val far = g.magnet(x + 80 * g.d, y, true)
+        assertFalse(g.magnet(x + 77 * g.d, y, true).armed)
+        val far = g.magnet(x + 100 * g.d, y, true)
         assertFalse(far.armed)
-        assertEquals(x + 80 * g.d, far.x, tolerance)
+        assertEquals(x + 100 * g.d, far.x, tolerance)
         assertEquals(y, far.y, tolerance)
     }
 

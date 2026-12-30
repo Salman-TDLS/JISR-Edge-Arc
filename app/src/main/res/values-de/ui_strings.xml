@@ -1,6 +1,5 @@
 <resources>
     <string name="ui_add">Apps hinzufügen</string>
-    <string name="ui_allow">Zulassen</string>
     <string name="ui_appearance">Darstellung</string>
     <string name="ui_cancel">Abbrechen</string>
     <string name="ui_circle">Kreis</string>
@@ -20,8 +19,6 @@
     <string name="ui_line">Bogenlinie</string>
     <string name="ui_manage">Apps verwalten</string>
     <string name="ui_names">App-Namen</string>
-    <string name="ui_notice">Kurzbefehl zum Beenden anzeigen?</string>
-    <string name="ui_notice_reason">Erlaube Benachrichtigungen, um Edge Arc über die Benachrichtigungsleiste zu beenden. Du kannst es auch hier jederzeit deaktivieren.</string>
     <string name="ui_open">Öffnen mit</string>
     <string name="ui_open_settings">Einstellungen öffnen</string>
     <string name="ui_panel">Bogenfläche</string>

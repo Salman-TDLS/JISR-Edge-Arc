@@ -26,7 +26,28 @@ internal class ArcGeometry(
     private val verticalFit = if (extent == 72f) (h/2 - 24*d)/.952f else (h/2 - 26*d)/.91f
     val radius = minOf(151*d, verticalFit, w*.52f).coerceAtLeast(60*d)
     val outer = minOf(radius + 72*d, w - 31*d)
-    val bin = Spot(middle, b - 46*d)
+    // Roughly a centimetre of reach at Android's reference density. The
+    // approach extends up to the resting position of the lifted shortcut.
+    private val reach = 64*d
+    private val lift = 45*d
+    private val reorderClearance = 40*d
+    // A vertical drag from a middle shortcut can be further inward than
+    // the curved path when it reaches the bottom slot. Protect both routes.
+    private val straightLimit = radius + 12*d
+    private val lastRow = y + radius * sin(extent * PI / 180.0).toFloat() + 8*d
+    val bin: Spot
+    init {
+        // Leave a clear path straight down to the bin even in a narrow window.
+        // On a normal phone the arc is far enough away to keep the bin centered.
+        val binY = b - 46*d
+        val dy = (binY - lift - reach - y).coerceAtLeast(0f)
+        val keepOut = radius + reorderClearance + d
+        val minX = sqrt((keepOut * keepOut - dy * dy).coerceAtLeast(0f))
+        val straight = if (binY - lift - reach <= lastRow) straightLimit + d else 0f
+        val inset = max(w / 2f, min(max(minX, straight), w - 24*d))
+        bin = Spot(x + sign * inset, binY)
+    }
+
     fun point(angle: Float, radius: Float = this.radius): Spot {
         val a = angle * PI / 180.0
         return Spot(x + sign * radius * cos(a).toFloat(), y + radius * sin(a).toFloat(), angle)
@@ -46,14 +67,23 @@ internal class ArcGeometry(
     private fun degrees(radians: Float) = radians * (180f / PI.toFloat())
 
     fun magnet(px: Float, py: Float, armed: Boolean, slot: Spot? = null): Pickup {
-        // Near the bottom of a compact display the bin approach can intersect a reorder target.
-        if (slot != null && slot.distance(px,py) <= 24*d) return Pickup(px,py,48*d,false)
-        val dy = py - py.coerceIn(bin.y - 36*d, bin.y)
+        // Protect the path *between* slots too. A live reorder can otherwise
+        // open the lid while the finger is still following the bottom of the arc.
+        if (slot != null && py <= lastRow && abs(px - x) <= straightLimit)
+            return Pickup(px, py, 48*d, false)
+        val clearance = if (slot == null) Float.MAX_VALUE
+            else min(slot.distance(px, py), hypot(px - x, py - y) - radius)
+        val dock = bin.y - lift
+        val dy = py - py.coerceIn(dock, bin.y)
         val distance = hypot(px - bin.x, dy)
-        val captured = distance <= (if(armed) 39f else 33f)*d
-        val q = (1 - (distance - 33*d)/(20*d)).coerceIn(0f, 1f)
-        val pull = if(captured) 1f else .35f*q*q*(3-2*q)
-        return Pickup(px + (bin.x-px)*pull,py + (bin.y - 45*d - py)*pull,(48f-23f*pull)*d,captured)
+        val margin = if (armed) 12*d else 0f
+        if (distance <= reach + margin && clearance >= reorderClearance - margin)
+            return Pickup(bin.x, dock, 25*d, true)
+        val approach = (reach + 30*d - distance) / (30*d)
+        val awayFromPins = (clearance - 27*d) / (reorderClearance - 27*d)
+        val q = min(approach, awayFromPins).coerceIn(0f, 1f)
+        val pull = .65f*q*q*(3-2*q)
+        return Pickup(px + (bin.x-px)*pull, py + (dock-py)*pull, (48f-23f*pull)*d, false)
     }
 }
 

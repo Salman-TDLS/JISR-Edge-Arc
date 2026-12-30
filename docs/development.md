@@ -17,6 +17,8 @@ On Windows, use `gradlew.bat` in place of `./gradlew`. The debug APK lands in `a
 - [ArcActivity](../app/src/main/java/com/jisrstudio/edgearc/ArcActivity.kt) handles setup and permissions. [PinEditor](../app/src/main/java/com/jisrstudio/edgearc/PinEditor.kt) manages shortcut selection and replacement.
 - [ArcService](../app/src/main/java/com/jisrstudio/edgearc/ArcService.kt) keeps one overlay window alive. [ArcView](../app/src/main/java/com/jisrstudio/edgearc/ArcView.kt) handles touches as the window grows from the handle to the full panel.
 - [ArcGeometry](../app/src/main/java/com/jisrstudio/edgearc/ArcGeometry.kt) calculates icon positions, scrolling limits and the drop zone above the bin.
+- [DragSlots](../app/src/main/java/com/jisrstudio/edgearc/DragSlots.kt) moves a gap between fixed slots. The other icons animate along the arc. Only the final drop changes the saved order.
+- [PanelWindow](../app/src/main/java/com/jisrstudio/edgearc/PanelWindow.kt) sets the handle hit area and the window blur radius in pixels. Android reports changes in blur availability to the service. The view draws a translucent shade behind the controls independently of system dimming.
 - [AppCatalog](../app/src/main/java/com/jisrstudio/edgearc/AppCatalog.kt) loads labels and icons off the main thread. [Store](../app/src/main/java/com/jisrstudio/edgearc/Store.kt) saves the pin order and settings in private preferences.
 - [BootReceiver](../app/src/main/java/com/jisrstudio/edgearc/BootReceiver.kt) checks the last activation, boot count, overlay access and explicit stops before restoring the foreground service.
 - [Protection](../app/src/main/java/com/jisrstudio/edgearc/Protection.kt) hides the overlay directly for banking shortcuts. With Usage Access, it checks recent activity resume events off the UI thread every half second while the screen is unlocked and Edge Arc settings are closed. The first query looks back up to 15 minutes. Subsequent queries overlap briefly to handle delayed events. The only saved visibility state is whether to keep the handle paused for this boot. No app name or event history is saved.
@@ -31,7 +33,12 @@ Run `./gradlew testDebugUnitTest`. The [geometry tests](../app/src/test/java/com
 - [ ] Decline overlay access, edit the pins, then enable the handle. Check both the notification Stop action and the switch in the app.
 - [ ] Launch an app from the arc while another app is open. Try a short pull, a continuous swipe and Tap mode.
 - [ ] Test both edges with gesture navigation. Rotate the phone, lock it, and unlock it. Check that only one handle comes back.
-- [ ] Drag an icon over the bin, pull it away and release. Then remove a shortcut and undo the change.
+- [ ] Check for one haptic when tapping or swiping to open, and one when holding the handle for quick settings. Repeat with touch feedback off.
+- [ ] Drag a pin straight down, pause between icons, then reverse. Repeat after holding it still until its menu opens. Check that the gap tracks your thumb, cancel with Back, then try a drop and undo it.
+- [ ] Move a pin to about 1 cm above the bin. Check the space above the open lid, pull away and release. Then remove the pin and undo the change. Try this with the handle at its lowest position.
+- [ ] Open the arc over text and toggle Battery Saver. Check that controls stay sharp, the background stays shaded even without blur, and the shade clears when you close the panel.
+- [ ] With the panel open, receive a heads-up notification. Tap it, swipe another away and pull down the notification shade. Check the system controls respond and the handle stays available afterward.
+- [ ] On a new install, check both rounded app dialogs. On Android 13 or later, allow or decline the system notification prompt. Re-enable the handle and verify that Edge Arc does not repeat the prompt.
 - [ ] Scroll to both ends of All apps. Try the triangles, a flick and a direction change. Check that scrolling never launches an app.
 - [ ] Try larger text, Arabic layout and reduced motion. Check that the handle stays on the same physical edge.
 - [ ] Reboot with **Start after restart** on, then off. Confirm the panel comes back only after unlock and only if previously enabled. Repeat after pressing **Stop** and after revoking overlay access.

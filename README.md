@@ -2,11 +2,11 @@
 
 ## [↓ Download the Android APK](https://github.com/Salman-TDLS/JISR-Edge-Arc/raw/refs/heads/main/downloads/JISR_Edge_Arc.apk)
 
-Android 12 or newer · Test version 0.2.0
+Android 12 or newer · Test version 0.3.0
 
 I wanted to switch apps with one thumb without going back to the home screen. Edge Arc puts six shortcuts along a curve that opens from either side of the phone.
 
-Swipe in from the white handle, slide to an app, and lift your thumb to open it. A short swipe leaves the arc open if you'd rather tap.
+Swipe in from the white handle, slide to an app, and lift your thumb to open it. A short swipe leaves the arc open if you'd rather tap. You can start a little above, below or beside the white line.
 
 ## Screenshots
 
@@ -41,6 +41,8 @@ Open **JISR Edge Arc**, tap **Enable Edge Arc**, and allow **Display over other 
 
 Drag the handle up or down until it sits where your thumb naturally rests. If another edge panel gets in the way, change **Handle side** in [settings](docs/screenshots/settings.png).
 
+If you're updating from 0.2.0, open the APK and tap **Update**. Your shortcuts and settings carry over.
+
 ## Keep the handle available
 
 - Turn on **Start after restart** to bring the handle back after you restart and unlock your phone. If you turn off Edge Arc or press **Stop**, it stays off.
@@ -56,14 +58,21 @@ Detection uses known banking and payment apps, including BenefitPay, NBB and BBK
 
 ## A few useful gestures
 
-- **Hold the handle** to open quick settings. Switch between Swipe and Tap, hide the labels, or change the shape of the folder's close button. Tap outside to dismiss.
+- **Hold the handle** to open quick settings. If touch feedback is on, you’ll feel a small tap when the panel opens or a hold registers. Switch between Swipe and Tap, hide the labels, or change the shape of the folder's close button. Tap outside to dismiss.
 - **Open All apps** and drag up or down to scroll. The little triangles work as buttons too. Each disappears when you reach that end of the list.
-- **Drag a shortcut** onto another slot to reorder it. Drop it in the bin to unpin it. The app stays installed, and you can undo the change.
+- **Drag a shortcut** up or down. The other icons slide out of the way as you move. Lift your thumb when the gap is where you want it.
+- **Unpin a shortcut** by dragging it close to the bin. Once the lid opens and the icon floats above it, let go. You can pull away to cancel or tap **Undo** afterward. The app stays installed.
 
 All apps shows the apps you can launch in your current Android profile. Folders you made on your home screen stay in your launcher.
 
+## What you’ll see on your phone
+
+Edge Arc shades the screen behind the panel and uses Android’s background blur when available. If your phone turns off blur, for example in Battery Saver, the shade gets darker so you can still read the labels.
+
+The **Stop** button comes with the service notification. On Android 13 and newer, your phone may ask once for permission to show notifications. You can still use Edge Arc if you decline. To change your choice later, open the app’s notification settings on your phone.
+
 ## Privacy
 
-Your shortcuts and preferences stay on the phone. With Usage Access, Edge Arc checks which app is open while the handle is enabled and the screen is unlocked. It never saves or sends your app activity. Edge Arc works offline and requests no internet or accessibility access. A foreground service keeps the handle available. Turn it off in the app, or allow notifications to get a **Stop** button in the notification shade.
+Your shortcuts and preferences stay on the phone. With Usage Access, Edge Arc checks which app is open while the handle is enabled and the screen is unlocked. It never saves or sends your app activity. Edge Arc works offline and requests no internet or accessibility access. A foreground service keeps the handle available. You can turn it off in the app at any time.
 
 [Build instructions and device tests](docs/development.md)

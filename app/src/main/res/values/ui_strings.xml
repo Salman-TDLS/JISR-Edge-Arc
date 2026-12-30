@@ -1,6 +1,5 @@
 <resources>
     <string name="ui_add">Add apps</string>
-    <string name="ui_allow">Allow</string>
     <string name="ui_appearance">Appearance</string>
     <string name="ui_cancel">Cancel</string>
     <string name="ui_circle">Circle</string>
@@ -20,8 +19,6 @@
     <string name="ui_line">Arc line</string>
     <string name="ui_manage">Manage apps</string>
     <string name="ui_names">App names</string>
-    <string name="ui_notice">Show a stop shortcut?</string>
-    <string name="ui_notice_reason">Allow notifications to stop Edge Arc from the notification shade. You can also turn it off here at any time.</string>
     <string name="ui_open">Open with</string>
     <string name="ui_open_settings">Open settings</string>
     <string name="ui_panel">Arc panel</string>

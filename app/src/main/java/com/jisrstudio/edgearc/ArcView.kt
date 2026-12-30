@@ -78,6 +78,17 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
     private var finger: Finger? = null
     private var hovered: Hit? = null
     private var pickup: Pickup? = null
+    private var slots: DragSlots? = null
+    private class Landing(val index: Int, val start: Pickup) {
+        val animator = ValueAnimator.ofFloat(0f, 1f)
+    }
+    private var landing: Landing? = null
+    internal var blurActive = false
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidate()
+        }
     private var expanded = false
     private lateinit var g: ArcGeometry
     private var displayHeight = 1f
@@ -134,12 +145,17 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
         yFraction = prefs.height
     }
 
-    private fun open(measure: Boolean = false) {
+    private fun open(measure: Boolean = false, signal: Boolean = true) {
         if (expanded) return
         if (measure || !::g.isInitialized) measureScreen()
         expanded = true
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         host.expand()
+        if (signal) {
+            performHapticFeedback(if (finger?.mode == Mode.SWEEP) HapticFeedbackConstants.GESTURE_START
+                else HapticFeedbackConstants.VIRTUAL_KEY)
+        }
+        invalidate()
         if (Build.VERSION.SDK_INT >= 33) {
             findOnBackInvokedDispatcher()?.let { dispatcher ->
                 val cb = OnBackInvokedCallback { back() }
@@ -157,7 +173,7 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
     }
 
     private fun showQuick() {
-        if (!expanded) open(true)
+        if (!expanded) open(measure = true, signal = false)
         clearModes()
         removeTargets()
         scene.visibility = INVISIBLE
@@ -178,6 +194,7 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
         slideAnim = null
         previous?.cancel()
         finishTravel()
+        finishLanding()
         offset = 0f
         pending = 0
         hovered = null
@@ -229,6 +246,51 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
         }
     }
 
+    private fun displayedRoot(index: Int): Spot {
+        val target = roots[slots?.position(index) ?: index]
+        if (progress >= 1f) return target
+        val from = oldAngles[pins[index].id] ?: return target
+        return g.point(from + (target.angle - from) * progress)
+    }
+
+    private fun previewDestination(drag: DragSlots, target: Int) {
+        if (drag.gap == target) return
+        // Sample the current frame before changing the destination. Reversing
+        // midway through a shift must never snap the neighbors to either end.
+        // The lifted pin lands independently. It must never pick up a
+        // neighbor's remaining travel time when its own animation ends.
+        val before = pins.indices.filter { it != drag.source }
+            .associate { pins[it].id to displayedRoot(it).angle }
+        finishTravel()
+        drag.moveTo(target)
+        animateLayout(before)
+    }
+
+    private fun finishLanding() {
+        val drop = landing ?: return
+        landing = null
+        drop.animator.cancel()
+        scene.invalidate()
+    }
+
+    private fun settle(index: Int, carried: Pickup) {
+        if (!ValueAnimator.areAnimatorsEnabled()) return
+        val drop = Landing(index, carried)
+        landing = drop
+        drop.animator.apply {
+            duration = 150
+            interpolator = ease
+            addUpdateListener { scene.invalidate() }
+            addListener(object : AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: Animator) {
+                    if (landing === drop) landing = null
+                    scene.invalidate()
+                }
+            })
+            start()
+        }
+    }
+
     fun dispose() = reset()
     fun refresh() {
         val next = prefs.pins.map(store::entry)
@@ -273,8 +335,10 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
         removeTargets()
         for (hit in hits) {
             val half = max(24*d, hit.halfWidth)
-            val x = if (hit.role == Role.HANDLE) g.x + g.sign*11*d else hit.at.x
-            val w = if (hit.role == Role.HANDLE) 22*d else 2*half
+            val isHandle = hit.role == Role.HANDLE
+            val w = if (isHandle) PanelWindow.HANDLE_WIDTH * d else 2*half
+            val h = if (isHandle) PanelWindow.HANDLE_HEIGHT * d else 48*d
+            val x = if (isHandle) g.x + g.sign*w/2 else hit.at.x
             val target = View(context).apply {
                 isFocusable = true
                 contentDescription = hit.label
@@ -285,9 +349,9 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
                     setBackgroundColor(if (focused && !isInTouchMode) 0x32ffffff else Color.TRANSPARENT)
                 }
             }
-            addView(target, LayoutParams(w.roundToInt(), (48*d).roundToInt(), Gravity.TOP or Gravity.LEFT).apply {
+            addView(target, LayoutParams(w.roundToInt(), h.roundToInt(), Gravity.TOP or Gravity.LEFT).apply {
                 leftMargin = (x - w/2).roundToInt()
-                topMargin = (hit.at.y - 24*d).roundToInt()
+                topMargin = (hit.at.y - h/2).roundToInt()
             })
         }
     }
@@ -390,20 +454,11 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
             band(c, g.outer, f.start-pad, f.last+pad, true)
         }
         for (hit in hits) {
-            val from = if (hit.role == Role.APP && progress < 1f) oldAngles[pins[hit.index].id] else null
-            val p = if (from == null) hit.at else g.point(from + (hit.at.angle-from)*progress)
+            val p = if (hit.role == Role.APP) displayedRoot(hit.index) else hit.at
             val active = hovered == hit || moving == hit.index && moving >= 0
             when (hit.role) {
                 Role.APP -> {
-                    if (pickup != null && finger?.hit?.index == hit.index) continue
-                    if (pickup != null && active) {
-                        val cue = g.point(p.angle + (if (hit.index > (finger?.hit?.index ?: 0)) 1 else -1) * 10f)
-                        stroke.strokeWidth = 2.5f*d
-                        stroke.color = Color.WHITE
-                        val x = (cue.x-g.x)*.09f
-                        val y = (cue.y-g.y)*.09f
-                        c.drawLine(cue.x-x,cue.y-y,cue.x+x,cue.y+y,stroke)
-                    }
+                    if (hit.index == slots?.source || hit.index == landing?.index) continue
                     val size = (if (active) 47 else 42)*d
                     if (hit.index == folder) art.close(c, p.x, p.y, 42*d, prefs.circle)
                     else {
@@ -432,6 +487,13 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
                 }
             }
         }
+        landing?.let { drop ->
+            val t = drop.animator.animatedValue as? Float ?: 0f
+            val start = drop.start
+            val end = roots[drop.index]
+            art.icon(c, pins[drop.index], start.x + (end.x-start.x)*t, start.y + (end.y-start.y)*t,
+                start.diameter + (42*d-start.diameter)*t, 1f)
+        }
         if (moving >= 0 || (folder >= 0 && folderApps.isEmpty())) {
             val text = string(if (moving >= 0) R.string.arc_move_help else R.string.arc_empty)
             badge(c, Spot(g.middle,g.t+31*d),text,min(138*d,g.w*.45f),true)
@@ -439,6 +501,7 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
     }
 
     override fun dispatchDraw(canvas: Canvas) {
+        if (expanded) canvas.drawColor(if (blurActive) PanelWindow.TINT else PanelWindow.SHADE)
         super.dispatchDraw(canvas)
         val carried = pickup ?: return
         val app = pins.getOrNull(finger?.hit?.index ?: -1) ?: return
@@ -452,6 +515,7 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
     }
 
     private fun clearPickup() {
+        slots = null
         pickup = null
         lidAnim?.cancel()
         lidAnim = null
@@ -464,10 +528,12 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
     private fun drag(f: Finger) {
         val p = f.current
         val armed = pickup?.armed == true
-        val target = hitAt(p)?.takeIf { it.role == Role.APP }
-        val next = g.magnet(p.x,p.y,armed,target?.at)
+        val drag = slots ?: return
+        val nearest = roots.minByOrNull { it.distance(p.x, p.y) }
+        val next = g.magnet(p.x,p.y,armed,nearest)
         pickup = next
-        hovered = if (next.armed) null else target
+        hovered = null
+        previewDestination(drag, if (next.armed) drag.source else drag.destination(g, roots, p))
         if (armed != next.armed) {
             if (next.armed) performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
             scene.setRenderEffect(if (next.armed)
@@ -491,9 +557,14 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
                 if (abs(pos.x-hit.at.x) < hit.halfWidth && abs(pos.y-hit.at.y) <= 24*d) return hit
                 continue
             }
-            if (hit.role == Role.HANDLE && abs(pos.x-g.x) < 21*d && abs(pos.y-g.y) <= 38*d) return hit
+            if (hit.role == Role.HANDLE) {
+                if (abs(pos.x-g.x) <= PanelWindow.HANDLE_WIDTH*d &&
+                    abs(pos.y-g.y) <= PanelWindow.HANDLE_HEIGHT*d/2) return hit
+                continue
+            }
             val gap = hit.at.distance(pos.x, pos.y)
-            if (gap < distance && gap <= 26*d) {
+            val reach = if (hit.role == Role.EARLIER || hit.role == Role.LATER) 30*d else 26*d
+            if (gap < distance && gap <= reach) {
                 best = hit
                 distance = gap
             }
@@ -505,8 +576,8 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
         if (folder < 0) return false
         val f = fan
         val angle = Math.toDegrees(atan2((p.y-g.y).toDouble(), ((p.x-g.x)*g.sign).toDouble())).toFloat()
-        return abs(hypot(p.x-g.x,p.y-g.y)-g.outer) <= 32*d &&
-            angle in f.start-f.margin-6..f.last+f.margin+6
+        return abs(hypot(p.x-g.x,p.y-g.y)-g.outer) <= 39*d &&
+            angle in f.start-f.margin-8..f.last+f.margin+8
     }
 
     private fun showMenu(index: Int) {
@@ -524,11 +595,33 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
     private fun edit(index: Int, target: Int?) {
         clearModes()
         if (target == null) store.remove(index) else store.move(index,target)
-        if (target != index && store.canUndo) {
-            notice = if (target == null) R.string.arc_removed else R.string.arc_updated
-            postDelayed(clearNotice,4200)
+        if (target != index) showUndo(target == null)
+        rebuild()
+    }
+
+    private fun showUndo(removed: Boolean) {
+        if (!store.canUndo) return
+        notice = if (removed) R.string.arc_removed else R.string.arc_updated
+        postDelayed(clearNotice,4200)
+    }
+
+    private fun dropShortcut() {
+        val drag = slots ?: return
+        val carried = pickup ?: return
+        clearPickup()
+        if (carried.armed) {
+            edit(drag.source, null)
+            return
+        }
+        if (drag.gap != drag.source) {
+            // Match the preview before the synchronous store notification. The
+            // existing shift animation is keyed by pin ID and can run to its end.
+            pins = pins.indices.sortedBy { drag.position(it) }.map { pins[it] }
+            store.move(drag.source, drag.gap)
+            showUndo(false)
         }
         rebuild()
+        settle(drag.gap, carried)
     }
 
     private fun launch(entry: Entry) {
@@ -620,6 +713,7 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
     private fun begin(p: Spot, event: MotionEvent) {
         if (finger != null) cancelFinger()
         if (travel != null) finishTravel()
+        finishLanding()
         if (!expanded) measureScreen()
         val hit = if (expanded && sheet == null) hitAt(p) else null
         val mode = when {
@@ -649,8 +743,8 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
         val hit = if (f.mode == Mode.SWEEP) hovered else f.hit
         if (f.mode == Mode.EDGE || hit?.role == Role.HANDLE) {
             f.mode = Mode.WAIT
-            performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
             showQuick()
+            performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
         } else if (hit?.role == Role.APP && folder < 0) {
             if (pins[hit.index].children != null) {
                 performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
@@ -668,7 +762,14 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
         f.current = p
         val dx = p.x-f.origin.x
         val dy = p.y-f.origin.y
-        if (!f.moved && hypot(dx,dy) > slop) {
+        // A thumb resting on the narrow handle can drift a few dp. Keep the
+        // original swipe threshold and respect the system long-press duration.
+        val tolerance = when {
+            f.mode == Mode.EDGE || f.hit?.role == Role.HANDLE -> max(slop, 12*d)
+            f.hit?.role == Role.APP -> max(slop, 10*d)
+            else -> slop
+        }
+        if (!f.moved && hypot(dx,dy) > tolerance) {
             f.moved = true
             if (f.mode != Mode.SWEEP) removeCallbacks(hold)
         }
@@ -679,10 +780,20 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
                 open()
             }
         }
-        if (f.mode == Mode.PRESS && f.moved && f.hit?.role == Role.APP &&
-            moving < 0 && folder < 0) {
+        // The same finger can keep moving after a hold opens the menu or folder.
+        // A sweep that originated on the handle still selects folder contents.
+        if (f.moved && f.hit?.role == Role.APP && moving < 0 &&
+            ((f.mode == Mode.PRESS && folder < 0) ||
+                (f.mode == Mode.WAIT && menu == f.hit.index) ||
+                (f.mode == Mode.SWEEP && folder == f.hit.index))) {
+            if (f.mode == Mode.PRESS) {
+                performHapticFeedback(if (Build.VERSION.SDK_INT >= 34) HapticFeedbackConstants.DRAG_START
+                    else HapticFeedbackConstants.GESTURE_START)
+            }
             clearModes()
             f.mode = Mode.PULL
+            slots = DragSlots(f.hit.index)
+            removeTargets()
             rebuild(false)
         }
         when (f.mode) {
@@ -735,16 +846,7 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
                 else if (abs(f.current.x-g.x) < 11*d || (f.aimed && folder < 0)) reset()
             }
             Mode.PRESS -> if (!f.moved && (f.hit?.role != Role.HANDLE || !prefs.swipe)) activate(f.hit)
-            Mode.PULL -> {
-                val remove = pickup?.armed == true
-                clearPickup()
-                val from = f.hit!!.index
-                when {
-                    remove -> edit(from,null)
-                    target?.role == Role.APP -> edit(from,target.index)
-                    else -> rebuild()
-                }
-            }
+            Mode.PULL -> dropShortcut()
             Mode.SLIDE -> {
                 val slide = f.slide ?: return
                 if (slide.moved || f.stopping) scrollToIndex(slide.target(time))

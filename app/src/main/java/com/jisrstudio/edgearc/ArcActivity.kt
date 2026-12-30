@@ -165,7 +165,7 @@ class ArcActivity : Activity() {
     }
 
     private fun ask(title: Int, message: Int, action: Int, proceed: () -> Unit, defer: () -> Unit) {
-        dialog = AlertDialog.Builder(this)
+        dialog = AlertDialog.Builder(this, R.style.EdgePrompt)
             .setTitle(title).setMessage(message)
             .setPositiveButton(action) { _, _ -> proceed() }
             .setNegativeButton(R.string.ui_later) { _, _ -> defer() }
@@ -203,15 +203,15 @@ class ArcActivity : Activity() {
                 if (Build.VERSION.SDK_INT >= 33 &&
                     checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
                     !getPreferences(MODE_PRIVATE).getBoolean("notifications_explained", false)) {
-                    if (dialog?.isShowing == true) return
-                    ask(R.string.ui_notice, R.string.ui_notice_reason, R.string.ui_allow, {
-                        getPreferences(MODE_PRIVATE).edit().putBoolean("notifications_explained", true).apply()
-                        permissionStep = Step.REQUEST
+                    // Keep the original preference so upgrading respects a previous "Not now".
+                    getPreferences(MODE_PRIVATE).edit().putBoolean("notifications_explained", true).apply()
+                    permissionStep = Step.REQUEST
+                    try {
                         requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 71)
-                    }, {
-                        getPreferences(MODE_PRIVATE).edit().putBoolean("notifications_explained", true).apply()
+                    } catch (_: SecurityException) {
+                        // Notification access is optional even on a managed device.
                         requested()
-                    })
+                    }
                 } else requested()
             }
             Step.START -> {

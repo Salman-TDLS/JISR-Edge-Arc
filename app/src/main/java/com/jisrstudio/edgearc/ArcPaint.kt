@@ -13,6 +13,7 @@ import android.text.TextPaint
 import android.text.TextUtils
 import android.util.TypedValue
 import kotlin.math.roundToInt
+import kotlin.math.sqrt
 
 /** Drawing primitives for the overlay. Positions, icon sides and text widths are in pixels. */
 class ArcPaint(val context: Context) {
@@ -39,9 +40,12 @@ class ArcPaint(val context: Context) {
         setShadowLayer(2f * density, 0f, density, 0xa8102e24.toInt())
     }
     private val triangle = Path().apply {
-        moveTo(-7f * density, -3.25f * density)
-        lineTo(7f * density, -3.25f * density)
-        lineTo(0f, 3.25f * density)
+        // Rotate the equilateral triangle around its centroid at the tap point.
+        val halfSide = 7f * density
+        val inradius = halfSide / sqrt(3f)
+        moveTo(-halfSide, -inradius)
+        lineTo(halfSide, -inradius)
+        lineTo(0f, 2f * inradius)
         close()
     }
 

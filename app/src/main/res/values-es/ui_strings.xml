@@ -1,6 +1,5 @@
 <resources>
     <string name="ui_add">Añadir apps</string>
-    <string name="ui_allow">Permitir</string>
     <string name="ui_appearance">Apariencia</string>
     <string name="ui_cancel">Cancelar</string>
     <string name="ui_circle">Círculo</string>
@@ -20,8 +19,6 @@
     <string name="ui_line">Línea del arco</string>
     <string name="ui_manage">Gestionar apps</string>
     <string name="ui_names">Nombres de apps</string>
-    <string name="ui_notice">¿Mostrar un acceso para detener Edge Arc?</string>
-    <string name="ui_notice_reason">Permite las notificaciones para detener Edge Arc desde el panel de notificaciones. También puedes desactivarlo aquí cuando quieras.</string>
     <string name="ui_open">Abrir con</string>
     <string name="ui_open_settings">Abrir ajustes</string>
     <string name="ui_panel">Panel del arco</string>

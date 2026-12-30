@@ -1,6 +1,5 @@
 <resources>
     <string name="ui_add">Ajouter des apps</string>
-    <string name="ui_allow">Autoriser</string>
     <string name="ui_appearance">Apparence</string>
     <string name="ui_cancel">Annuler</string>
     <string name="ui_circle">Cercle</string>
@@ -20,8 +19,6 @@
     <string name="ui_line">Trait de l’arc</string>
     <string name="ui_manage">Gérer les apps</string>
     <string name="ui_names">Noms des apps</string>
-    <string name="ui_notice">Afficher un raccourci pour arrêter Edge Arc ?</string>
-    <string name="ui_notice_reason">Autorisez les notifications pour arrêter Edge Arc depuis le volet des notifications. Vous pouvez aussi le désactiver ici à tout moment.</string>
     <string name="ui_open">Ouvrir avec</string>
     <string name="ui_open_settings">Ouvrir les paramètres</string>
     <string name="ui_panel">Fond de l’arc</string>

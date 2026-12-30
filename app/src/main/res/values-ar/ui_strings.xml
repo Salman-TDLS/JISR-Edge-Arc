@@ -1,6 +1,5 @@
 <resources>
     <string name="ui_add">إضافة تطبيقات</string>
-    <string name="ui_allow">سماح</string>
     <string name="ui_appearance">المظهر</string>
     <string name="ui_cancel">إلغاء</string>
     <string name="ui_circle">دائرة</string>
@@ -20,8 +19,6 @@
     <string name="ui_line">خط القوس</string>
     <string name="ui_manage">إدارة التطبيقات</string>
     <string name="ui_names">أسماء التطبيقات</string>
-    <string name="ui_notice">إظهار اختصار للإيقاف؟</string>
-    <string name="ui_notice_reason">اسمح بالإشعارات لإيقاف Edge Arc من لوحة الإشعارات. يمكنك أيضًا إيقافه من هنا في أي وقت.</string>
     <string name="ui_open">طريقة الفتح</string>
     <string name="ui_open_settings">فتح الإعدادات</string>
     <string name="ui_panel">خلفية القوس</string>

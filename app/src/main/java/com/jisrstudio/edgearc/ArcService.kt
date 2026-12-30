@@ -141,7 +141,6 @@ class ArcService : Service(), ArcHost {
             .setContentText(getString(if (manualResume) R.string.ui_bank_paused else R.string.service_active))
             .setContentIntent(settings)
             .setCategory(Notification.CATEGORY_SERVICE)
-            .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
             .addAction(Notification.Action.Builder(
@@ -208,8 +207,8 @@ class ArcService : Service(), ArcHost {
         )
         safe.set(bars.left, bars.top, metrics.bounds.width() - bars.right, screenHeight - bars.bottom)
         val density = view.resources.displayMetrics.density
-        handleWidth = (20 * density).roundToInt()
-        handleHeight = (76 * density).roundToInt()
+        handleWidth = (PanelWindow.HANDLE_WIDTH * density).roundToInt()
+        handleHeight = (PanelWindow.HANDLE_HEIGHT * density).roundToInt()
         arcMargin = minOf(safe.height() / 2, (192 * density).roundToInt())
     }
 
@@ -219,26 +218,14 @@ class ArcService : Service(), ArcHost {
         val centerY = (fraction.coerceIn(.38f, .66f) * screenHeight).roundToInt()
             .coerceIn(safe.top + arcMargin, safe.bottom - arcMargin)
         val top = centerY - handleHeight / 2
-        val blur = expanded && blurEnabled
         params.apply {
             width = if (expanded) MATCH_PARENT else handleWidth
             height = if (expanded) MATCH_PARENT else handleHeight
             x = if (expanded) 0 else edge
             y = if (expanded) 0 else top
-            flags = WindowParams.FLAG_LAYOUT_IN_SCREEN or WindowParams.FLAG_HARDWARE_ACCELERATED
-            flags = flags or if (expanded) {
-                WindowParams.FLAG_DIM_BEHIND or WindowParams.FLAG_ALT_FOCUSABLE_IM
-            } else {
-                WindowParams.FLAG_NOT_FOCUSABLE or WindowParams.FLAG_NOT_TOUCH_MODAL
-            }
-            if (blur) flags = flags or WindowParams.FLAG_BLUR_BEHIND
-            setBlurBehindRadius(if (blur) 20 else 0)
-            dimAmount = when {
-                !expanded -> 0f
-                blur -> .13f
-                else -> .32f
-            }
         }
+        PanelWindow.configure(params, view.resources.displayMetrics.density, expanded, blurEnabled)
+        view.blurActive = expanded && blurEnabled
         // Exclusions are local to the view. Never reserve the rest of the edge.
         val exclusion = Rect(0, 0, handleWidth, handleHeight)
         if (expanded) exclusion.offset(edge, top)
