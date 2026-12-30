@@ -3,6 +3,7 @@ package com.jisrstudio.edgearc
 import android.app.Application
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Rect
 import android.os.Looper
 import android.os.SystemClock
 import android.view.MotionEvent
@@ -45,6 +46,37 @@ class InteractionTest {
         root.findText("Manage apps").clickParent()
         assertTrue(root.walk().any { (it as? android.widget.EditText)?.hint == "Search apps" })
         activity.pause().stop().destroy()
+    }
+
+    @Test fun appearancePreviewSitsBesideItsSwitches() {
+        state.update { Prefs(setup=true,pins=listOf(Store.ALL)) }
+        val page = settingsPage(app,state,{},{},{}) as ViewGroup
+        draw(page)
+        fun bounds(v: View) = Rect().also {
+            v.getDrawingRect(it)
+            page.offsetDescendantRectToMyCoords(v,it)
+        }
+        val preview = bounds(page.walk().filterIsInstance<ArcPreview>().single())
+        val rows = listOf("Arc panel","Arc line","App names").map { label ->
+            bounds(page.walk().single { it.contentDescription == label })
+        }
+        assertFalse(preview.isEmpty)
+        assertTrue(rows.all { !it.isEmpty && it.right <= preview.left })
+        val middle = (rows.first().top + rows.last().bottom)/2f
+        assertEquals(middle,preview.exactCenterY(),app.dp(4).toFloat())
+    }
+
+    @Test fun appearanceControlsAndPreviewChangePreferences() {
+        state.update { Prefs(setup=true,pins=listOf(Store.ALL)) }
+        val page = settingsPage(app,state,{},{},{})
+        page.findText("Arc panel").clickParent()
+        assertFalse(state.prefs.panel)
+        page.findText("Arc line").clickParent()
+        assertFalse(state.prefs.line)
+        page.findText("App names").clickParent()
+        assertFalse(state.prefs.names)
+        assertTrue(page.walk().filterIsInstance<ArcPreview>().single().performClick())
+        assertTrue(state.prefs.left)
     }
 
     private class Host : ArcHost {

@@ -327,19 +327,30 @@ internal fun settingsPage(
         })
     }
     section(R.string.ui_appearance) {
-        appearance(store)
+        // Keep the preview beside the switches unless the labels need the full width.
+        val config = resources.configuration
+        val inline = config.screenWidthDp >= 340 && config.fontScale <= 1.3f
         val inset = context.dp(12)
         val preview = FrameLayout(context).apply {
-            addView(ArcPreview(context, store, false), Ui.match, Ui.match)
+            addView(ArcPreview(context, store, false, compact = inline), Ui.match, Ui.match)
             val add = context.button(R.string.ui_add, true, onManage)
             addView(add, FrameLayout.LayoutParams(Ui.wrap, Ui.wrap, Gravity.CENTER))
             bindStore(store) {
                 add.visibility = if (store.prefs.pins.isEmpty()) View.VISIBLE else View.GONE
             }
         }
-        addView(preview, LinearLayout.LayoutParams(Ui.match, context.dp(216)).apply {
-            setMargins(inset, context.dp(6), inset, inset)
-        })
+        if (inline) {
+            addView(context.row().apply {
+                setPaddingRelative(0, context.dp(7), inset, context.dp(7))
+                fill(context.column().apply { appearance(store) })
+                addView(preview, context.dp(110), context.dp(138))
+            }, Ui.match, Ui.wrap)
+        } else {
+            appearance(store)
+            addView(preview, LinearLayout.LayoutParams(Ui.match, context.dp(216)).apply {
+                setMargins(inset, context.dp(6), inset, inset)
+            })
+        }
     }
 }
 

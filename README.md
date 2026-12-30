@@ -1,35 +1,45 @@
 # JISR Edge Arc
 
-I wanted to switch apps with one thumb without going back to the home screen. Edge Arc puts six shortcuts along a curve that opens from either side of your Android phone.
+## [↓ Download the Android APK](https://github.com/Salman-TDLS/JISR-Edge-Arc/raw/refs/heads/main/downloads/JISR_Edge_Arc.apk)
 
-Swipe in from the small white handle, slide to an app, and lift your thumb to open it. A short swipe leaves the arc open if you'd rather tap.
+Android 12 or newer · Test version 0.1.1
+
+I wanted to switch apps with one thumb without going back to the home screen. Edge Arc puts six shortcuts along a curve that opens from either side of the phone.
+
+Swipe in from the white handle, slide to an app, and lift your thumb to open it. A short swipe leaves the arc open if you'd rather tap.
 
 ## Screenshots
 
-| Pinned apps | All apps | Quick settings |
-| :---: | :---: | :---: |
-| [![Six shortcuts on the right edge](docs/screenshots/arc.png)](docs/screenshots/arc.png) | [![An open folder with a second arc of apps and scrolling controls](docs/screenshots/all-apps.png)](docs/screenshots/all-apps.png) | [![Quick settings with the opening gesture and folder button controls](docs/screenshots/quick-settings.png)](docs/screenshots/quick-settings.png) |
+<table>
+  <tr>
+    <th width="33%" align="center">Pinned apps</th>
+    <th width="33%" align="center">All apps</th>
+    <th width="33%" align="center">Quick settings</th>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/screenshots/arc.png"><img src="docs/screenshots/arc.png" width="240" alt="Six shortcuts on the right edge"></a></td>
+    <td align="center"><a href="docs/screenshots/all-apps.png"><img src="docs/screenshots/all-apps.png" width="240" alt="An open folder with both scroll arrows visible"></a></td>
+    <td align="center"><a href="docs/screenshots/quick-settings.png"><img src="docs/screenshots/quick-settings.png" width="240" alt="Quick settings over the wallpaper"></a></td>
+  </tr>
+  <tr>
+    <th align="center">First launch</th>
+    <th align="center">Manage apps</th>
+    <th align="center">Appearance</th>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/screenshots/welcome.png"><img src="docs/screenshots/welcome.png" width="240" alt="The three gestures shown on first launch"></a></td>
+    <td align="center"><a href="docs/screenshots/manage-apps.png"><img src="docs/screenshots/manage-apps.png" width="240" alt="Six pins and a searchable app list"></a></td>
+    <td align="center"><a href="docs/screenshots/settings.png"><img src="docs/screenshots/settings.png" width="240" alt="The arc preview beside the three Appearance switches"></a></td>
+  </tr>
+</table>
 
-<details>
-<summary>Setup, app picker and handle placement</summary>
+These are the Android 15 app screens rendered with Robolectric, using sample apps and wallpaper.
 
-| First launch | Manage apps | Settings |
-| :---: | :---: | :---: |
-| [![First launch with the three basic gestures](docs/screenshots/welcome.png)](docs/screenshots/welcome.png) | [![App picker with six pins and a searchable list](docs/screenshots/manage-apps.png)](docs/screenshots/manage-apps.png) | [![Settings with a preview of the handle position](docs/screenshots/settings.png)](docs/screenshots/settings.png) |
+## First use
 
-</details>
+Open **JISR Edge Arc**, tap **Enable Edge Arc**, and allow **Display over other apps**. In **Manage apps**, pick up to six shortcuts. You can use one slot for **All apps**.
 
-The screenshots show the app's native views rendered with Robolectric on Android 15, using sample apps and a test wallpaper.
-
-## Get started
-
-Edge Arc runs on **Android 12 and newer**. This is an early test build.
-
-1. Open **JISR Edge Arc** and tap **Enable Edge Arc**.
-2. Allow **Display over other apps** so the handle can stay visible while you're using another app.
-3. Go to **Manage apps** and pick your shortcuts. You can pin up to six, including **All apps**.
-
-Drag the handle up or down until it sits where your thumb naturally rests. If another edge panel gets in the way, switch sides in [settings](docs/screenshots/settings.png).
+Drag the handle up or down until it sits where your thumb naturally rests. If another edge panel gets in the way, change **Handle side** in [settings](docs/screenshots/settings.png).
 
 ## A few useful gestures
 
@@ -37,20 +47,10 @@ Drag the handle up or down until it sits where your thumb naturally rests. If an
 - **Open All apps** and drag up or down to scroll. The little triangles work as buttons too. Each disappears when you reach that end of the list.
 - **Drag a shortcut** onto another slot to reorder it. Drop it in the bin to unpin it. The app stays installed, and you can undo the change.
 
-All apps follows the launchable apps in your current Android profile. Edge Arc can't import folders from your home screen.
-
-## Build and test
-
-Open the project in Android Studio with JDK 17, Android SDK Platform 36 and Build Tools 36.0.0. You can also run the following from the project root.
-
-```sh
-./gradlew testDebugUnitTest assembleDebug
-```
-
-On Windows, use `gradlew.bat` in place of `./gradlew`. The debug APK lands in `app/build/outputs/apk/debug/`.
-
-The tests cover the arc layout, gestures, settings and shortcut management. The overlay still needs testing on a physical phone. See the [development notes](docs/development.md) for the device checklist and an offline build option.
+All apps shows the apps you can launch in your current Android profile. Folders you made on your home screen stay in your launcher.
 
 ## Privacy
 
 Your shortcuts and preferences stay on the phone. Edge Arc works offline and requests no internet or accessibility access. A foreground service keeps the handle available. Turn it off in the app, or allow notifications to get a **Stop** button in the notification shade.
+
+[Build instructions and device tests](docs/development.md)

@@ -2,6 +2,16 @@
 
 The app uses Kotlin and Android Views. The minimum SDK is 31 and the target SDK is 36. The Gradle wrapper uses Gradle 8.13, Android Gradle Plugin 8.11.1 and Kotlin 2.1.21.
 
+## Build from source
+
+Open the project in Android Studio with JDK 17, Android SDK Platform 36 and Build Tools 36.0.0. From the project root, run the following command.
+
+```sh
+./gradlew testDebugUnitTest assembleDebug
+```
+
+On Windows, use `gradlew.bat` in place of `./gradlew`. The debug APK lands in `app/build/outputs/apk/debug/`. The overlay still needs testing on a physical phone.
+
 ## Where to look
 
 - [ArcActivity](../app/src/main/java/com/jisrstudio/edgearc/ArcActivity.kt) handles setup and permissions. [PinEditor](../app/src/main/java/com/jisrstudio/edgearc/PinEditor.kt) manages shortcut selection and replacement.

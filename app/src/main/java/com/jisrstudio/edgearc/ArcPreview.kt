@@ -20,7 +20,8 @@ import kotlin.math.roundToInt
 internal class ArcPreview(
     context: Context,
     private val store: Store,
-    private val welcome: Boolean
+    private val welcome: Boolean,
+    private val compact: Boolean = false
 ) : View(context) {
     private val brush = Paint(Paint.ANTI_ALIAS_FLAG)
     private val text = TextPaint(Paint.ANTI_ALIAS_FLAG)
@@ -45,7 +46,8 @@ internal class ArcPreview(
             if (!dragging) syncPosition()
             val entries = if (welcome) store.choices.take(4)
                 else store.prefs.pins.map(store::entry)
-            icons = entries.map { entry ->
+            val visible = if (compact) entries.take(3) else entries
+            icons = visible.map { entry ->
                 entry.label to (entry.icon.constantState?.newDrawable(resources) ?: entry.icon)
             }
             invalidate()
@@ -132,7 +134,12 @@ internal class ArcPreview(
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        if (h > 0) sky = LinearGradient(0f, 0f, 0f, h.toFloat(),
+        if (w <= 0 || h <= 0) return
+        sky = if (compact) LinearGradient(0f, 0f, w * .86f, h * 1.1f,
+            intArrayOf(0xff2c5141.toInt(), 0xff809c8f.toInt(), 0xffdba88e.toInt(),
+                0xff668774.toInt(), 0xff293c34.toInt()),
+            floatArrayOf(0f, .32f, .48f, .65f, 1f), Shader.TileMode.CLAMP)
+        else LinearGradient(0f, 0f, 0f, h.toFloat(),
             intArrayOf(0xff789b90.toInt(), 0xfff5c893.toInt(), 0xffbc8466.toInt()),
             floatArrayOf(0f, .61f, 1f), Shader.TileMode.CLAMP)
     }
@@ -143,8 +150,15 @@ internal class ArcPreview(
         if (w <= 0 || h <= 0) return
         val prefs = store.prefs
         brush.shader = sky
-        canvas.drawPaint(brush)
+        if (compact) {
+            val corner = context.dp(14).toFloat()
+            canvas.drawRoundRect(0f, 0f, w, h, corner, corner, brush)
+        } else canvas.drawPaint(brush)
         brush.shader = null
+        if (compact) {
+            drawMiniature(canvas, w, h)
+            return
+        }
         brush.color = 0xffffebbb.toInt()
         canvas.drawCircle(if (leftEdge) w*.73f else w*.27f, h*.4f, h*.107f, brush)
         // Layered hills keep the preview independent of wallpaper permissions.
@@ -180,9 +194,46 @@ internal class ArcPreview(
         val bar = context.dp(2).toFloat()
         val center = arc.x + arc.sign * 3*bar
         canvas.drawRoundRect(center - bar, y - 10*bar, center + bar, y + 10*bar, bar, bar, brush)
-        val spots = arc.roots(icons.size)
         val radius = (if (icons.size <= 4) 27f else 23f)*d
-        text.textSize = h * .043f
+        drawIcons(canvas, arc.roots(icons.size), radius, radius + 9*d,
+            h * .043f, 12*d, d)
+    }
+
+    // Same 110 × 138 composition as the simulator, using the user's first three pins.
+    private fun drawMiniature(canvas: Canvas, w: Float, h: Float) {
+        val d = w / 110f
+        val cy = h / 2
+        val sign = if (leftEdge) 1f else -1f
+        val edge = if (leftEdge) 0f else w
+        val cx = edge - sign * 19*d
+        val radius = 60*d
+        val start = if (leftEdge) -47f else 133f
+        fun stroke(color: Int, thickness: Float) {
+            brush.style = Paint.Style.STROKE
+            brush.strokeCap = Paint.Cap.ROUND
+            brush.color = color
+            brush.strokeWidth = thickness*d
+            canvas.drawArc(cx-radius, cy-radius, cx+radius, cy+radius, start, 94f, false, brush)
+            brush.style = Paint.Style.FILL
+        }
+        if (store.prefs.panel) stroke(0x4dffffff, 33f)
+        if (store.prefs.line) stroke(0xbdffffff.toInt(), 1.2f)
+        val x = edge + sign * 3*d
+        val y = handle * h
+        brush.color = Ui.card
+        canvas.drawRoundRect(x-d, y-11*d, x+d, y+11*d, d, d, brush)
+        val spots = List(icons.size) { i ->
+            val offset = i - (icons.size - 1) / 2f
+            val angle = Math.toRadians(47.0 * offset)
+            Spot(cx + sign * radius * kotlin.math.cos(angle).toFloat(),
+                cy + radius * kotlin.math.sin(angle).toFloat())
+        }
+        drawIcons(canvas, spots, 11.5f*d, 16*d, 7.6f*d, 5*d, d)
+    }
+
+    private fun drawIcons(canvas: Canvas, spots: List<Spot>, radius: Float,
+                          margin: Float, labelSize: Float, inset: Float, d: Float) {
+        text.textSize = labelSize
         text.color = Ui.card
         text.textAlign = if (leftEdge) Paint.Align.LEFT else Paint.Align.RIGHT
         text.setShadowLayer(3*d, 0f, d, 0xff152b23.toInt())
@@ -191,11 +242,11 @@ internal class ArcPreview(
             icon.setBounds((x-radius).roundToInt(), (y-radius).roundToInt(),
                 (x+radius).roundToInt(), (y+radius).roundToInt())
             icon.draw(canvas)
-            if (prefs.names) {
-                val margin = radius + 9*d
-                val space = (w - arc.radius - margin - 12*d).coerceAtLeast(0f)
+            if (store.prefs.names) {
+                val space = ((if (leftEdge) width-x else x) - margin - inset).coerceAtLeast(0f)
                 val label = TextUtils.ellipsize(title, text, space, TextUtils.TruncateAt.END)
-                canvas.drawText(label.toString(), x + arc.sign*margin, y - (text.descent()+text.ascent())/2f, text)
+                val tx = if (leftEdge) x + margin else x - margin
+                canvas.drawText(label.toString(), tx, y - (text.descent()+text.ascent())/2f, text)
             }
         }
     }
