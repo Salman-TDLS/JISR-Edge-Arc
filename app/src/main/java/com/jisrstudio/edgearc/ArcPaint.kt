@@ -29,7 +29,7 @@ internal class EdgeTab {
         // Clip at the safe edge so a cutout or a navigation bar can't expose the other half.
         canvas.clipRect(0f, -half, depth, half)
         canvas.translate(-depth * (1f - reveal), 0f)
-        paint.color = 0xff42464b.toInt()
+        paint.color = 0xff586568.toInt()
         paint.alpha = (255f * reveal).roundToInt()
         canvas.drawRoundRect(-depth, -half, depth, half, depth, depth, paint)
         canvas.restoreToCount(save)

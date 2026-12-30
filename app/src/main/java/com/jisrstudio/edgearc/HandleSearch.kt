@@ -11,6 +11,10 @@ internal class HandleSearch {
     var hidden = false
         private set
 
+    // A GONE overlay can miss the keyboard closing while the screen is locked.
+    // The next layout restores alpha and touch flags before fresh insets arrive.
+    fun clearKeyboard() { keyboard = false }
+
     fun update(insets: WindowInsets): Boolean {
         val visible = insets.isVisible(WindowInsets.Type.ime())
         if (visible == keyboard) return false
@@ -27,12 +31,13 @@ internal class HandleSearch {
         hidden = !expanded && hideHandle(searchActive)
         // Keep receiving insets while transparent. Only the bank and lock-screen
         // guard controls View.GONE, so dismissing the keyboard cannot unhide it.
-        // Release touch immediately. Keep the idle window within Android's
+        // Release touch immediately. Keep the retreating window within Android's
         // pass-through opacity limit until the last frame, then make it transparent.
         params.alpha = when {
             expanded -> 1f
             hidden && !retreating -> 0f
-            else -> .8f
+            hidden -> .8f
+            else -> 1f
         }
         if (hidden) params.flags = params.flags or WindowParams.FLAG_NOT_TOUCHABLE
         view.systemGestureExclusionRects = if (hidden) emptyList() else listOf(exclusion)

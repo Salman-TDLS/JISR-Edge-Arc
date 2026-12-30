@@ -48,7 +48,6 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
     private val d = resources.displayMetrics.density
     private val slop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
     private val holdTime = ViewConfiguration.getLongPressTimeout().toLong()
-    private val backdrop = PanelBackdrop()
     private val haptics = PanelHaptics(context)
     private val art = ArcPaint(context)
     private val handleMotion = HandleMotion(this)
@@ -87,12 +86,6 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
         val animator = ValueAnimator.ofFloat(0f, 1f)
     }
     private var landing: Landing? = null
-    internal var blurActive = false
-        set(value) {
-            if (field == value) return
-            field = value
-            invalidate()
-        }
     private var expanded = false
     private lateinit var g: ArcGeometry
     private var displayHeight = 1f
@@ -568,7 +561,6 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
     }
 
     override fun dispatchDraw(canvas: Canvas) {
-        if (expanded) backdrop.draw(canvas, width, height, blurActive)
         // The handle responds to touch independently of the sliding arc.
         if (expanded) handleMotion.draw(canvas, g.x, g.y, g.sign)
         else handleMotion.draw(canvas, if (prefs.left) 0f else width.toFloat(),

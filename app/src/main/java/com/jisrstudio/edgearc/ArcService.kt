@@ -78,6 +78,8 @@ class ArcService : Service(), ArcHost {
     private val keyguard by lazy { requireNotNull(getSystemService(KeyguardManager::class.java)) }
     private lateinit var windows: WindowManager
     private lateinit var params: WindowParams
+    private var surface: PanelSurface? = null
+    private var shortEdge = 0
     private var root: ArcView? = null
     private var guard: BankGuard? = null
     private var manualResume = false
@@ -91,6 +93,8 @@ class ArcService : Service(), ArcHost {
     private var handleHeight = 0
     private val safe = Rect()
     private val search = HandleSearch()
+    private var displayState = Display.STATE_UNKNOWN
+    private val unlock = HandleUnlock(main, ::unlocked, ::updateProtection)
 
     override fun onBind(intent: Intent): IBinder? = null
 
@@ -148,6 +152,14 @@ class ArcService : Service(), ArcHost {
         val view = root ?: return
         val visibility = if (hidden) View.GONE else View.VISIBLE
         if (view.visibility != visibility) {
+            // BankGuard alone decides when the overlay may reappear. While it was
+            // GONE we might have missed rotation, keyboard dismissal, or both.
+            if (!hidden && view.isAttachedToWindow) {
+                displays.getDisplay(Display.DEFAULT_DISPLAY)?.let { readBounds(view, it) }
+                search.clearKeyboard()
+                refreshHandle(view)
+            }
+            surface?.root?.visibility = visibility
             view.visibility = visibility
             if (hidden) view.reset()
             else if (view.isAttachedToWindow) view.requestApplyInsets()
@@ -176,21 +188,26 @@ class ArcService : Service(), ArcHost {
         }
         val view = ArcView(context, this)
         root = view
+        displayState = display.state
         readBounds(view, display)
         view.visibility = View.GONE
-        guard = BankGuard(this, store, ::applyVisibility).also { it.update(unlocked()) }
+        val layer = PanelSurface.create(view, blurEnabled)
+        surface = layer
+        layer.root.visibility = View.GONE
+        guard = BankGuard(this, store, ::applyVisibility)
         configure(view, store.prefs.left, store.prefs.height)
         view.setOnApplyWindowInsetsListener { _, insets ->
             // Do not resize the window from inside an insets/layout callback.
-            if (search.update(insets)) main.post {
-                if (root === view && !expanded && search.hideHandle(store.searchActive) != search.hidden) {
+            if (view.visibility == View.VISIBLE && search.update(insets)) main.post {
+                if (root === view && view.visibility == View.VISIBLE && !expanded &&
+                    search.hideHandle(store.searchActive) != search.hidden) {
                     refreshHandle(view)
                 }
             }
             insets
         }
         view.viewTreeObserver.addOnWindowFocusChangeListener(focusChanges)
-        windows.addView(view, params)
+        windows.addView(layer.root, params)
 
         windows.addCrossWindowBlurEnabledListener(mainExecutor, blurChanges)
         displays.registerDisplayListener(displayChanges, main)
@@ -204,6 +221,8 @@ class ArcService : Service(), ArcHost {
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(screenChanges, actions, RECEIVER_NOT_EXPORTED)
         else registerReceiver(screenChanges, actions)
         store.observe(storeChanges)
+        if (displayState == Display.STATE_ON || power.isInteractive) unlock.wake()
+        else unlock.sleep()
     }
 
     private fun readBounds(view: ArcView, display: Display) {
@@ -211,6 +230,7 @@ class ArcService : Service(), ArcHost {
         val metrics = windows.currentWindowMetrics
         search.update(metrics.windowInsets)
         screenHeight = metrics.bounds.height()
+        shortEdge = minOf(metrics.bounds.width(), screenHeight)
         val bars = metrics.windowInsets.getInsetsIgnoringVisibility(
             WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or
                 WindowInsets.Type.mandatorySystemGestures()
@@ -234,8 +254,7 @@ class ArcService : Service(), ArcHost {
             x = if (expanded) 0 else edge
             y = if (expanded) 0 else top
         }
-        PanelWindow.configure(params, expanded, blurEnabled)
-        view.blurActive = expanded && blurEnabled
+        PanelWindow.configure(params, expanded, blurEnabled, shortEdge, surface)
         // Exclusions are local to the view. Never reserve the rest of the edge.
         val exclusion = Rect(0, 0, handleWidth, handleHeight)
         if (expanded) exclusion.offset(edge, top)
@@ -257,7 +276,7 @@ class ArcService : Service(), ArcHost {
         val view = root ?: return
         try {
             configure(view, left, height)
-            windows.updateViewLayout(view, params)
+            windows.updateViewLayout(surface?.root ?: view, params)
         } catch (error: RuntimeException) {
             // Unwind the current input event before detaching the root.
             main.post { if (root === view) fail(error) }
@@ -285,7 +304,17 @@ class ArcService : Service(), ArcHost {
         resize()
     }
 
-    private fun unlocked() = power.isInteractive && !keyguard.isKeyguardLocked
+    private fun unlocked() = power.isInteractive && !keyguard.isKeyguardLocked &&
+        displays.getDisplay(Display.DEFAULT_DISPLAY)?.state == Display.STATE_ON
+
+    private fun updateProtection(active: Boolean) {
+        if (root == null) return
+        if (!store.prefs.enabled || (active && !Settings.canDrawOverlays(this))) {
+            disable()
+            return
+        }
+        guard?.update(active)
+    }
 
     private fun selected(action: () -> Boolean) {
         if (root?.visibility != View.VISIBLE || !unlocked()) return
@@ -336,7 +365,7 @@ class ArcService : Service(), ArcHost {
     private val storeChanges: () -> Unit = {
         if (!store.prefs.enabled) disable()
         else {
-            guard?.update(unlocked())
+            unlock.refresh()
             root?.refresh()
             if (!expanded) root?.let(::refreshHandle)
         }
@@ -345,26 +374,34 @@ class ArcService : Service(), ArcHost {
     private val accessChanges = AppOpsManager.OnOpChangedListener { _, changedPackage ->
         if (changedPackage == packageName) main.post {
             if (root == null) return@post
-            if (!Settings.canDrawOverlays(this)) disable() else guard?.update(unlocked())
+            unlock.refresh()
         }
     }
 
     private val screenChanges = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            if (!Settings.canDrawOverlays(context)) disable()
-            else guard?.update(intent.action != Intent.ACTION_SCREEN_OFF && unlocked())
+            if (root == null) return
+            if (intent.action == Intent.ACTION_SCREEN_OFF) unlock.sleep() else unlock.wake()
         }
     }
 
     private val displayChanges = object : DisplayManager.DisplayListener {
-        override fun onDisplayAdded(displayId: Int) = Unit
+        override fun onDisplayAdded(displayId: Int) = onDisplayChanged(displayId)
         override fun onDisplayRemoved(displayId: Int) {
-            if (displayId == Display.DEFAULT_DISPLAY && root != null) disable()
+            if (displayId == Display.DEFAULT_DISPLAY && root != null) {
+                displayState = Display.STATE_UNKNOWN
+                unlock.sleep()
+            }
         }
         override fun onDisplayChanged(displayId: Int) {
-            if (displayId == Display.DEFAULT_DISPLAY && displays.getDisplay(displayId)?.rotation != rotation) {
-                updateDisplay()
+            if (displayId != Display.DEFAULT_DISPLAY || root == null) return
+            val display = displays.getDisplay(displayId) ?: return
+            val state = display.state
+            if (state != displayState) {
+                displayState = state
+                if (state == Display.STATE_ON) unlock.wake() else unlock.sleep()
             }
+            if (display.rotation != rotation) updateDisplay()
         }
     }
 
@@ -375,8 +412,10 @@ class ArcService : Service(), ArcHost {
 
     private fun updateDisplay() {
         val view = root ?: return
+        if (!unlock.active || view.visibility != View.VISIBLE) return
+        val display = displays.getDisplay(Display.DEFAULT_DISPLAY) ?: return
         try {
-            readBounds(view, requireNotNull(displays.getDisplay(Display.DEFAULT_DISPLAY)))
+            readBounds(view, display)
             view.reset()
             view.refresh()
             resize()
@@ -401,6 +440,7 @@ class ArcService : Service(), ArcHost {
     private fun detach() {
         running = false
         starting = false
+        unlock.cancel()
         guard?.close()
         guard = null
         manualResume = false
@@ -417,7 +457,8 @@ class ArcService : Service(), ArcHost {
         view.setOnApplyWindowInsetsListener(null)
         runCatching { view.viewTreeObserver.removeOnWindowFocusChangeListener(focusChanges) }
         runCatching { view.dispose() }
-        runCatching { windows.removeViewImmediate(view) }
+        runCatching { windows.removeViewImmediate(surface?.root ?: view) }
+        surface = null
     }
 
     override fun onDestroy() {

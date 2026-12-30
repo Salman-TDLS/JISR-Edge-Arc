@@ -1,6 +1,6 @@
 # JISR Edge Arc
 
-| Android 12+ · 0.7.1 | iPhone · iOS 17+ · 0.1.0 |
+| Android 12+ · 0.7.2 | iPhone · iOS 17+ · 0.1.0 |
 | --- | --- |
 | **[Download Android APK](https://github.com/Salman-TDLS/JISR-Edge-Arc/raw/refs/heads/main/downloads/JISR_Edge_Arc.apk)** | **[Download iOS Xcode project](https://github.com/Salman-TDLS/JISR-Edge-Arc/raw/refs/heads/main/downloads/JISR_Edge_Arc_Xcode.zip)** |
 | Open the APK and tap **Install** or **Update**. | Open on a Mac. iPhone installation requires Apple signing. |
@@ -15,7 +15,7 @@ The small widget opens the arc. Medium and large widgets let you tap a shortcut 
 
 ## Android
 
-Swipe in from the dark gray tab at the edge of your screen, slide to an app, and lift your thumb to open it. A short swipe leaves the arc open if you'd rather tap. The touch area extends above, below and beside the tab, so you don’t have to hit it exactly.
+Swipe in from the slate gray tab at the edge of your screen, slide to an app, and lift your thumb to open it. A short swipe leaves the arc open if you'd rather tap. The touch area extends above, below and beside the tab, so you don’t have to hit it exactly.
 
 ### Screenshots
 
@@ -70,6 +70,7 @@ These folders live in Edge Arc. They don’t sync with Samsung One UI Home. Remo
 
 ### Keep the handle available
 
+- Locking the screen hides the handle. After you unlock, it checks again until the lock screen clears. The usual keyboard and banking protections still apply.
 - Turn on **Start after restart** to bring the handle back after you restart and unlock your phone. If you switch it off from the tile or the app, it stays off.
 - If your phone keeps closing the panel, tap **Battery settings**. You can allow background activity there. Some phones delay startup when battery use is restricted.
 
@@ -92,7 +93,7 @@ Detection uses known banking and payment apps, including BenefitPay, NBB and BBK
 
 ### What you’ll see on your phone
 
-Edge Arc asks Android to blur the app or wallpaper behind the panel. If Android reports that blur is unavailable, you’ll see a note under **Appearance** and a light tint behind the panel. Check power saving and, on Samsung phones, **Reduce transparency and blur** in Accessibility. Text underneath may still be readable. Edge Arc never takes a screenshot.
+Edge Arc asks Android to soften the details of the app or wallpaper behind the panel while keeping the colors visible. If the background stays sharp, check **Appearance** for a note about system blur. Check power saving and, on Samsung phones, **Settings → Accessibility → Vision enhancements → Reduce transparency and blur**. When Android turns blur off, the background stays clear. Edge Arc never takes a screenshot.
 
 Edge Arc no longer asks for notification access. On Android 13 and newer the handle runs without a card in the notification drawer by default. Android can still list it under **Active apps**.
 

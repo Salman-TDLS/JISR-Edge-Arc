@@ -30,7 +30,7 @@ class HandleSearchTest {
 
     private fun assertHidden(hidden: Boolean, expanded: Boolean = false) {
         assertEquals(hidden, search.hidden)
-        assertEquals(if (hidden) 0f else if (expanded) 1f else .8f, params.alpha, 0f)
+        assertEquals(if (hidden) 0f else 1f, params.alpha, 0f)
         assertEquals(hidden, params.flags and Params.FLAG_NOT_TOUCHABLE != 0)
         assertEquals(if (hidden) emptyList<Rect>() else listOf(handle), view.systemGestureExclusionRects)
         assertEquals(hidden, view.importantForAccessibility == View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS)

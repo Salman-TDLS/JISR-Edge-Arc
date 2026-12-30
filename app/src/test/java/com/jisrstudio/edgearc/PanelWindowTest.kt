@@ -40,10 +40,10 @@ class PanelWindowTest {
         val params = Params(Params.TYPE_APPLICATION_OVERLAY)
         fun has(mask: Int) = params.flags and mask != 0
         for (enabled in listOf(true, false, true)) {
-            PanelWindow.configure(params, true, enabled)
+            PanelWindow.configure(params, true, enabled, 1080)
             assertEquals(Params.TYPE_APPLICATION_OVERLAY, params.type)
             assertEquals(enabled, has(Params.FLAG_BLUR_BEHIND))
-            assertEquals(if (enabled) 98 else 0, params.blurBehindRadius)
+            assertEquals(if (enabled) 48 else 0, params.blurBehindRadius)
             assertTrue(has(Params.FLAG_NOT_TOUCH_MODAL))
             assertFalse(has(Params.FLAG_NOT_FOCUSABLE))
             assertFalse(has(Params.FLAG_DIM_BEHIND))
@@ -56,7 +56,7 @@ class PanelWindowTest {
     }
 
     @Test @Config(sdk = [35]) @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    fun lighterBlurAndFallbackUseTranslucentTintsOnlyWhileOpen() {
+    fun panelNeverPaintsAFullScreenShade() {
         Store.get(app).update { Prefs(setup = true, pins = listOf(Store.ALL)) }
         val view = ArcView(app, host)
         fun size(px: Int) = View.MeasureSpec.makeMeasureSpec(px, View.MeasureSpec.EXACTLY)
@@ -70,32 +70,32 @@ class PanelWindowTest {
         }
         assertEquals(0, opacity())
         view.performClick()
-        view.blurActive = true
-        val tint = opacity()
-        assertEquals(20, tint)
-        view.blurActive = false
-        assertEquals(66, opacity())
-        view.blurActive = true
-        assertEquals(tint, opacity())
+        assertEquals(0, opacity())
         view.reset()
         assertEquals(0, opacity())
     }
 
-    @Test @Config(sdk = [35]) @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    fun fallbackUsesTheUnderlyingWindowsInBothOrientations() {
-        val backdrop = PanelBackdrop()
-        for ((w,h) in listOf(360 to 800, 800 to 360, 240 to 360)) {
-            fun render(background: Int): Bitmap {
-                val image = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-                image.eraseColor(background)
-                backdrop.draw(Canvas(image), w, h, false)
-                return image
-            }
-            val dark = render(Color.BLACK)
-            val light = render(Color.WHITE)
-            assertFalse(dark.sameAs(light))
-            assertEquals(dark.getPixel(0, 0), dark.getPixel(w/2, h/2))
-        }
+    @Test fun blurScalesWithTheDisplayAndDoesNotStack() {
+        assertEquals(34, PanelWindow.radius(768))
+        assertEquals(48, PanelWindow.radius(1080))
+        assertEquals(65, PanelWindow.radius(1440))
+        assertEquals(150, PanelWindow.radius(4000))
+        val content = View(app)
+        val plain = PanelSurface.create(content, false)
+        assertSame(content, plain.root)
+        val params = Params(Params.TYPE_APPLICATION_OVERLAY)
+        PanelWindow.configure(params, true, true, 1080, plain)
+        assertEquals(48, params.blurBehindRadius)
+        val glass = PanelSurface.create(content, true)
+        assertNotSame(content, glass.root)
+        assertSame(glass.root, content.rootView)
+        PanelWindow.configure(params, true, true, 1080, glass)
+        assertEquals(0, params.blurBehindRadius)
+        assertEquals(0, params.flags and (Params.FLAG_DIM_BEHIND or Params.FLAG_BLUR_BEHIND))
+        PanelWindow.configure(params, false, true, 1080, glass)
+        assertEquals(0, params.blurBehindRadius)
+        PanelWindow.configure(params, true, false, 1080, glass)
+        assertEquals(0, params.blurBehindRadius)
     }
 
     private val motor get() = shadowOf(requireNotNull(app.getSystemService(Vibrator::class.java)))
@@ -150,7 +150,7 @@ class PanelWindowTest {
             v.draw(Canvas(image))
             fun pixel(inward: Int, dy: Int = 0) =
                 image.getPixel(if (left) inward else w-1-inward, h/2+dy)
-            assertEquals(0xff42464b.toInt(), pixel(0))
+            assertEquals(0xff586568.toInt(), pixel(0))
             assertTrue(Color.alpha(pixel(0,-36)) > 180)
             assertTrue(Color.alpha(pixel(0,36)) > 180)
             for (x in 1..4) assertEquals(pixel(0), pixel(x))
