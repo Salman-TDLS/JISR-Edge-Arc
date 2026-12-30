@@ -207,11 +207,58 @@ class InteractionTest {
         draw(v)
         assertTrue(host.active)
         assertFalse(v.walk().any { (it as? TextView)?.text == "Done" })
+        v.findText("Handle side").clickParent()
+        v.findText("Left")
+        assertTrue(state.prefs.left)
         v.findText("Folder close button").clickParent()
         v.findText("Square")
         assertFalse(state.prefs.circle)
         v.tap(2f,6f)
         assertFalse(host.active)
+        val page = settingsPage(app,state,{},{},{})
+        page.findText("Left")
+        page.findText("Handle side").clickParent()
+        assertFalse(state.prefs.left)
+        controller.pause().stop().destroy()
+    }
+
+    @Test fun folderCreatedFromManageAppsPinsAndOpensWithItsOwnContents() {
+        val controller = Robolectric.buildActivity(android.app.Activity::class.java).setup()
+        val activity = controller.get()
+        val icon = state.entry(Store.ALL).icon
+        val members = listOf("com.android.chrome", "com.whatsapp", "example.maps").mapIndexed { i,pkg ->
+            Entry("$pkg/$pkg.Main","Item $i",icon)
+        }
+        state.update { Prefs(setup=true, pins=listOf(Store.ALL)) }
+        state.publishCatalog(listOf(AppCatalog(app).allApps(members)) + members)
+        val editor = PinEditor(activity,state,"") {}
+        activity.setContentView(editor)
+        draw(editor)
+        editor.findText("Google")
+        editor.findText("Social media")
+        editor.findText("New folder").clickParent()
+        val dialog = requireNotNull(org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog())
+        val inputs = requireNotNull(dialog.window).decorView.walk()
+        inputs.filterIsInstance<android.widget.EditText>().first { it.hint == "Folder name" }.setText("Travel")
+        val list = inputs.filterIsInstance<android.widget.ListView>().single()
+        assertTrue(list.performItemClick(list.adapter.getView(2,null,list),2,2L))
+        dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick()
+        assertEquals(2, state.prefs.pins.size)
+        val id = state.prefs.pins.last()
+        assertEquals("Travel", state.entry(id).label)
+        assertEquals(listOf(members.last()), state.entry(id).children)
+        val host = Host()
+        val arc = ArcView(activity,host)
+        activity.setContentView(arc)
+        arc.performClick()
+        draw(arc)
+        arc.walk().single { it.contentDescription == "Travel" }.performClick()
+        draw(arc)
+        val labels = arc.walk().mapNotNull { it.contentDescription }
+        assertTrue(labels.contains("Item 2"))
+        assertFalse(labels.contains("Item 0"))
+        arc.walk().single { it.contentDescription == "Item 2" }.performClick()
+        assertEquals(members.last().id, host.opened)
         controller.pause().stop().destroy()
     }
 }

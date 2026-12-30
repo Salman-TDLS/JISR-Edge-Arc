@@ -5,19 +5,38 @@ import android.media.AudioAttributes
 import android.os.Build
 import android.os.VibrationAttributes
 import android.os.VibrationEffect
+import android.os.VibrationEffect.Composition
 import android.os.Vibrator
 import android.os.VibratorManager
 import android.provider.Settings
 import android.view.HapticFeedbackConstants
 import android.view.View
 
-/** Short, single pulses for the overlay, including when the handle lacks window focus. */
+/** Prefer a short, device-tuned tick over a sustained buzz. */
 internal class PanelHaptics(private val context: Context) {
-    fun open(view: View) = pulse(view, 16L, 110, HapticFeedbackConstants.VIRTUAL_KEY)
-    fun hold(view: View) = pulse(view, 26L, 168, HapticFeedbackConstants.LONG_PRESS)
+    fun open(view: View) = pulse(view, .32f, 9L, 64, HapticFeedbackConstants.CLOCK_TICK)
+    fun hold(view: View) = pulse(view, .52f, 15L, 96, HapticFeedbackConstants.KEYBOARD_TAP)
+
+    private fun effect(motor: Vibrator, scale: Float, duration: Long, strength: Int): VibrationEffect {
+        // Unsupported primitives can silently drop a whole composition. Choose
+        // one supported by the motor. A click has more weight, so scale it down.
+        val primitive = when {
+            motor.areAllPrimitivesSupported(Composition.PRIMITIVE_LOW_TICK) -> Composition.PRIMITIVE_LOW_TICK
+            motor.areAllPrimitivesSupported(Composition.PRIMITIVE_TICK) -> Composition.PRIMITIVE_TICK
+            motor.areAllPrimitivesSupported(Composition.PRIMITIVE_CLICK) -> Composition.PRIMITIVE_CLICK
+            else -> null
+        }
+        if (primitive != null) {
+            val intensity = if (primitive == Composition.PRIMITIVE_CLICK) scale * .7f else scale
+            return VibrationEffect.startComposition().addPrimitive(primitive, intensity).compose()
+        }
+        // Fixed-strength motors distinguish the two gestures by duration.
+        val amplitude = if (motor.hasAmplitudeControl()) strength else VibrationEffect.DEFAULT_AMPLITUDE
+        return VibrationEffect.createOneShot(duration, amplitude)
+    }
 
     @Suppress("DEPRECATION")
-    private fun pulse(view: View, duration: Long, strength: Int, fallback: Int) {
+    private fun pulse(view: View, scale: Float, duration: Long, strength: Int, fallback: Int) {
         if (!view.isHapticFeedbackEnabled) return
         try {
             // Android 13 and newer apply the user's intensity and on/off settings
@@ -27,9 +46,7 @@ internal class PanelHaptics(private val context: Context) {
             val motor = context.getSystemService(VibratorManager::class.java)?.defaultVibrator
                 ?: context.getSystemService(Vibrator::class.java)
             if (motor == null || !motor.hasVibrator()) return
-            // On fixed-strength motors the longer hold pulse still feels distinct.
-            val amplitude = if (motor.hasAmplitudeControl()) strength else VibrationEffect.DEFAULT_AMPLITUDE
-            val effect = VibrationEffect.createOneShot(duration, amplitude)
+            val effect = effect(motor, scale, duration, strength)
             if (Build.VERSION.SDK_INT >= 33) {
                 motor.vibrate(effect, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_TOUCH))
             } else {

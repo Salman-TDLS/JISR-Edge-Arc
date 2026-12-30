@@ -1,5 +1,6 @@
 package com.jisrstudio.edgearc
 
+import android.app.AlertDialog
 import android.content.Context
 import android.graphics.drawable.ColorDrawable
 import android.text.Editable
@@ -38,6 +39,7 @@ internal class PinEditor(
     }
     private val cancel = context.button(R.string.ui_cancel) { cancelReplacement() }
     private val rows = Choices()
+    private var folderDialog: AlertDialog? = null
     private var pending: String? = null
     val query: String get() = search.text.toString()
 
@@ -103,6 +105,13 @@ internal class PinEditor(
                 hint.setPadding(0, context.dp(8), 0, 0)
                 addView(hint)
             })
+            addView(context.row().apply {
+                setPaddingRelative(context.dp(10), context.dp(6), 0, 0)
+                fill(context.caption(R.string.ui_folders, 15, Ui.dim, true).apply {
+                    isAccessibilityHeading = true
+                })
+                addView(context.button(R.string.folder_new) { editFolder(null) })
+            })
             addView(empty.apply {
                 gravity = Gravity.CENTER
                 setPadding(0, gutter, 0, gutter)
@@ -122,6 +131,25 @@ internal class PinEditor(
         }
         addView(list, LayoutParams(Ui.match, 0, 1f))
         bindStore(store) { render() }
+    }
+
+    override fun onDetachedFromWindow() {
+        folderDialog?.dismiss()
+        folderDialog = null
+        super.onDetachedFromWindow()
+    }
+
+    private fun editFolder(id: String?) {
+        if (folderDialog?.isShowing == true) return
+        hideKeyboard()
+        cancelReplacement()
+        folderDialog = showFolderEditor(context, store, id) { saved ->
+            search.text.clear()
+            // A new folder uses a free slot, or asks which slot to replace.
+            // Renaming a folder never changes its existing pin state.
+            if (id == null) choose(saved)
+            list.setSelection(0)
+        }
     }
 
     private fun hideKeyboard() {
@@ -176,7 +204,8 @@ internal class PinEditor(
         else context.getString(R.string.ui_replace_with, replacement.label)
         cancel.visibility = if (replacement == null) GONE else VISIBLE
         undo.visibility = if (store.canUndo && replacement == null) VISIBLE else GONE
-        hint.setText(if (replacement == null) R.string.ui_folders else R.string.ui_pick)
+        hint.setText(R.string.ui_pick)
+        hint.visibility = if (replacement == null) GONE else VISIBLE
         pins.removeAllViews()
         val side = context.dp(48)
         repeat(PinOrder.LIMIT) { index ->
@@ -212,7 +241,7 @@ internal class PinEditor(
         val phrase = query.trim()
         rows.items = store.choices.filter {
             it.label.contains(phrase, ignoreCase = true) ||
-                it.id.substringBefore('/').contains(phrase, ignoreCase = true)
+                (it.children == null && it.id.substringBefore('/').contains(phrase, ignoreCase = true))
         }
         empty.visibility = if (rows.items.isEmpty()) VISIBLE else GONE
         rows.notifyDataSetChanged()
@@ -238,8 +267,17 @@ internal class PinEditor(
                 minimumHeight = context.dp(61)
                 setPadding(pad, pad, pad, pad)
                 addView(ImageView(context), iconSize, iconSize)
-                fill(context.caption(size = 16).apply {
-                    setPadding(context.dp(13), 0, context.dp(12), 0)
+                fill(context.column().apply {
+                    setPaddingRelative(context.dp(13), 0, context.dp(6), 0)
+                    addView(context.caption(size = 16).apply {
+                        maxLines = 2
+                        ellipsize = android.text.TextUtils.TruncateAt.END
+                    })
+                    addView(context.caption(R.string.folder_suggested, 12, Ui.dim))
+                })
+                addView(context.button(R.string.folder_change) {}.apply {
+                    minWidth = context.dp(48)
+                    textSize = 14f
                 })
                 val badge = context.dp(34)
                 addView(context.caption(size = 20).apply {
@@ -248,7 +286,16 @@ internal class PinEditor(
                 }, badge, badge)
             }
             (row.getChildAt(0) as ImageView).bindIcon(item)
-            (row.getChildAt(1) as TextView).text = item.label
+            val labels = row.getChildAt(1) as LinearLayout
+            (labels.getChildAt(0) as TextView).text = item.label
+            val suggested = store.isSuggestedFolder(item.id)
+            labels.getChildAt(1).visibility = if (suggested) VISIBLE else GONE
+            val edit = row.getChildAt(2)
+            edit.visibility = if (store.isEditableFolder(item.id)) VISIBLE else GONE
+            edit.contentDescription = context.getString(R.string.folder_edit) + " " + item.label
+            edit.setOnClickListener { editFolder(item.id) }
+            // Keep the rest of the row tappable even with a focusable Edit button.
+            row.setOnClickListener { choose(item.id) }
             val pinned = item.id in store.prefs.pins
             val remove = pinned && pending == null
             val selected = item.id == pending
@@ -259,7 +306,8 @@ internal class PinEditor(
                 else -> R.string.ui_pin
             }
             row.contentDescription = context.getString(action) + " " + item.label
-            (row.getChildAt(2) as TextView).apply {
+            row.stateDescription = if (suggested) context.getString(R.string.folder_suggested) else null
+            (row.getChildAt(3) as TextView).apply {
                 text = when {
                     selected -> "×"
                     remove -> "−"

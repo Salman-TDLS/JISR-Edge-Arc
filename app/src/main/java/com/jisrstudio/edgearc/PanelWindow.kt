@@ -8,12 +8,15 @@ import android.graphics.Shader
 import android.view.WindowManager.LayoutParams as WindowParams
 
 internal object PanelWindow {
-    const val HANDLE_WIDTH = 26f
-    const val HANDLE_HEIGHT = 96f
+    // Touch bounds and the visible pull tab are measured in dp from the safe edge.
+    const val HANDLE_WIDTH = 34f
+    const val HANDLE_HEIGHT = 116f
+    const val TAB_INSET = 13f
+    const val TAB_WIDTH = 6f
+    const val TAB_LENGTH = 80f
 
-    // WindowManager accepts physical pixels. Use Android's recommended upper
-    // limit even on low-density displays and only while the panel is open.
-    private const val BLUR_PX = 150
+    // WindowManager takes physical pixels. Let broad shapes show through the blur.
+    private const val BLUR_PX = 105
 
     fun configure(params: WindowParams, expanded: Boolean, blurEnabled: Boolean) {
         val blur = expanded && blurEnabled
@@ -41,7 +44,7 @@ internal class PanelBackdrop {
         if (blurActive) {
             // A translucent tint for white labels. The system blurs the actual
             // windows below us without capturing or copying their contents.
-            canvas.drawColor(0x50102720)
+            canvas.drawColor(0x3d102720)
             return
         }
         // With cross-window blur unavailable, an opaque base prevents even

@@ -19,7 +19,7 @@ import java.util.concurrent.Executors
 
 internal fun Context.arcPreferences() = getSharedPreferences("edge_arc", Context.MODE_PRIVATE)
 
-/** Null children denote an app. Only the live launcher catalog has a child list. */
+/** Null children denote an app. An empty list denotes a folder with no available apps. */
 data class Entry(
     val id: String,
     val label: String,
@@ -49,6 +49,7 @@ class Store private constructor(private val app: Context) {
     private val handler = Handler(Looper.getMainLooper())
     private val listeners = linkedSetOf<() -> Unit>()
     private val catalog = AppCatalog(app)
+    private val folders = FolderStore(disk, ::isApp)
     private val worker = Executors.newSingleThreadExecutor { work ->
         Thread(work, "EdgeArc-apps").apply { isDaemon = true }
     }
@@ -109,8 +110,10 @@ class Store private constructor(private val app: Context) {
         )
     }
 
-    private fun isPin(id: String): Boolean {
-        if (id == ALL) return true
+    private fun isPin(id: String) = id == ALL || folders.knows(id) || isApp(id)
+
+    private fun isApp(id: String): Boolean {
+        if (id.startsWith("@")) return false
         val component = ComponentName.unflattenFromString(id) ?: return false
         return component.packageName.isNotBlank() && component.packageName != app.packageName &&
             component.className.isNotBlank() && component.flattenToString() == id
@@ -155,6 +158,62 @@ class Store private constructor(private val app: Context) {
         commit(prefs.copy(pins = pins), remember = false)
     }
 
+    fun isEditableFolder(id: String) = folders.knows(id) && id in byId
+    fun isSuggestedFolder(id: String) = folders.suggested(id) && id in byId
+
+    fun folderMembers(id: String): List<String> =
+        folders.members(id) ?: byId[id]?.children.orEmpty().map { it.id }
+
+    fun saveFolder(id: String?, name: String, members: List<String>): String? {
+        if (id != null && !isEditableFolder(id)) return null
+        val key = folders.save(id, name, members) ?: return null
+        val edit = disk.edit()
+        folders.writeTo(edit)
+        edit.apply()
+        rebuildChoices(choices.first())
+        notifyListeners()
+        return key
+    }
+
+    fun deleteFolder(id: String) {
+        if (!isEditableFolder(id)) return
+        folders.delete(id)
+        // Persist removal and unpinning together. Undo must not resurrect a deleted folder.
+        if (id in previous.orEmpty() || id in prefs.pins) previous = null
+        val edit = disk.edit()
+        if (id in prefs.pins) {
+            prefs = prefs.copy(pins = Collections.unmodifiableList(prefs.pins - id))
+            edit.putString("pins", JSONArray(prefs.pins).toString())
+        }
+        folders.writeTo(edit)
+        edit.apply()
+        rebuildChoices(choices.first())
+        notifyListeners()
+    }
+
+    // The worker returns All apps plus launchable entries. Merge the latest folder edits
+    // only after the result reaches the main thread, so scanning cannot overwrite an edit.
+    internal fun publishCatalog(loaded: List<Entry>) {
+        val all = loaded.first()
+        if (choices.first() === all) return
+        rebuildChoices(all)
+        notifyListeners()
+    }
+
+    private fun rebuildChoices(all: Entry) {
+        val apps = all.children.orEmpty()
+        val installed = apps.associateBy { it.id }
+        val retained = (prefs.pins + previous.orEmpty()).toSet()
+        val groups = folders.visible(app, apps, retained).map { folder ->
+            val children = folder.members.mapNotNull(installed::get)
+            // Preserve unchanged icons to avoid resetting unrelated open folders.
+            byId[folder.id]?.takeIf { it.label == folder.name && it.children == children }
+                ?: catalog.folder(folder.id, folder.name, children)
+        }
+        choices = Collections.unmodifiableList(listOf(all) + groups + apps)
+        byId = choices.associateBy { it.id }
+    }
+
     /** Coalesce bursts from package replacement. Never publish a stale in-flight scan. */
     fun refresh() {
         if (refreshing) {
@@ -172,10 +231,8 @@ class Store private constructor(private val app: Context) {
                     refreshAgain = false
                     if (loaded == null) dirty.addAll(invalidated)
                     refresh()
-                } else if (loaded != null && loaded != choices) {
-                    choices = loaded
-                    byId = loaded.associateBy { it.id }
-                    notifyListeners()
+                } else if (loaded != null) {
+                    publishCatalog(loaded)
                 }
             }
         }
@@ -226,6 +283,7 @@ class Store private constructor(private val app: Context) {
     }
 
     init {
+        rebuildChoices(choices.first())
         subscribe(IntentFilter().apply {
             addAction(Intent.ACTION_PACKAGE_ADDED)
             addAction(Intent.ACTION_PACKAGE_CHANGED)

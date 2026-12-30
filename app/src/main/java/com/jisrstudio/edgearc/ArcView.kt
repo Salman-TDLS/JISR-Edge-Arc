@@ -51,6 +51,7 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
     private val backdrop = PanelBackdrop()
     private val haptics = PanelHaptics(context)
     private val art = ArcPaint(context)
+    private val entrance = PathInterpolator(.23f, .42f, .26f, 1f)
     private val ease = PathInterpolator(.2f, .72f, .25f, 1f)
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -116,7 +117,7 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
     private val folderApps get() = pins.getOrNull(folder)?.children.orEmpty()
     private val fan get() = g.fan(roots[folder].angle, folderApps.size)
     private val maxOffset get() = if (folder in roots.indices) (folderApps.size - fan.count).coerceAtLeast(0) else 0
-    private val handle get() = Spot(g.x + 5 * d * g.sign, g.y)
+    private val handle get() = Spot(g.x + PanelWindow.TAB_INSET * d * g.sign, g.y)
     private val clearNotice = Runnable { notice = 0; rebuild() }
     private val hold = Runnable { longPress() }
     private fun string(id: Int) = context.getString(id)
@@ -165,9 +166,9 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
         rebuild()
         // Leave the display list intact across ACTION_UP. Only the window entry starts this animation.
         if (ValueAnimator.areAnimatorsEnabled()) {
-            scene.translationX = -g.sign * 40 * d
+            scene.translationX = -g.sign * 32 * d
             scene.alpha = .16f
-            scene.animate().alpha(1f).translationX(0f).setDuration(350).setInterpolator(ease).start()
+            scene.animate().alpha(1f).translationX(0f).setDuration(430).setInterpolator(entrance).start()
         }
     }
 
@@ -438,11 +439,7 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
     }
 
     private fun drawScene(c: Canvas) {
-        if (!expanded) {
-            art.handle(c, if (prefs.left) 5*d else width-5*d, height/2f)
-            return
-        }
-        art.handle(c, handle.x, handle.y)
+        if (!expanded) return
         if (roots.isNotEmpty()) {
             val pad = if (roots.size == 1) 12f else 0f
             band(c, g.radius, roots.first().angle-pad, roots.last().angle+pad, false)
@@ -501,6 +498,12 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
 
     override fun dispatchDraw(canvas: Canvas) {
         if (expanded) backdrop.draw(canvas, width, height, blurActive)
+        // Keep the handle stationary while the curved row slides in beside it.
+        if (sheet == null) {
+            val inset = PanelWindow.TAB_INSET * d
+            if (expanded) art.handle(canvas, handle.x, handle.y)
+            else art.handle(canvas, if (prefs.left) inset else width-inset, height/2f)
+        }
         super.dispatchDraw(canvas)
         val carried = pickup ?: return
         val app = pins.getOrNull(finger?.hit?.index ?: -1) ?: return
@@ -842,7 +845,7 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
             Mode.HEIGHT -> store.update { it.copy(height = yFraction) }
             Mode.SWEEP -> {
                 if (target != null) activate(target)
-                else if (abs(f.current.x-g.x) < 11*d || (f.aimed && folder < 0)) reset()
+                else if (abs(f.current.x-g.x) < (PanelWindow.TAB_INSET + 4)*d || (f.aimed && folder < 0)) reset()
             }
             Mode.PRESS -> if (!f.moved && (f.hit?.role != Role.HANDLE || !prefs.swipe)) activate(f.hit)
             Mode.PULL -> dropShortcut()

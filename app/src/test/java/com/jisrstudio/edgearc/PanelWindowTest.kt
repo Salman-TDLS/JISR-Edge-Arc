@@ -36,14 +36,14 @@ class PanelWindowTest {
         override fun openManager() = error("Unexpected editor")
     }
 
-    @Test fun useFullBlurOnlyWhileOpenAndEnabled() {
+    @Test fun useModerateBlurOnlyWhileOpenAndEnabled() {
         val params = Params(Params.TYPE_APPLICATION_OVERLAY)
         fun has(mask: Int) = params.flags and mask != 0
         for (enabled in listOf(true, false, true)) {
             PanelWindow.configure(params, true, enabled)
             assertEquals(Params.TYPE_APPLICATION_OVERLAY, params.type)
             assertEquals(enabled, has(Params.FLAG_BLUR_BEHIND))
-            assertEquals(if (enabled) 150 else 0, params.blurBehindRadius)
+            assertEquals(if (enabled) 105 else 0, params.blurBehindRadius)
             assertTrue(has(Params.FLAG_NOT_TOUCH_MODAL))
             assertFalse(has(Params.FLAG_NOT_FOCUSABLE))
             assertFalse(has(Params.FLAG_DIM_BEHIND))
@@ -115,7 +115,7 @@ class PanelWindowTest {
             if (swipe) v.touch(MotionEvent.ACTION_MOVE, 311f, 448f)
             v.touch(MotionEvent.ACTION_UP, if (swipe) 311f else 336f, 448f)
             assertTrue(host.expanded)
-            assertArrayEquals(longArrayOf(16L), motor.pattern)
+            assertArrayEquals(longArrayOf(9L), motor.pattern)
             v.dispose()
         }
     }
@@ -129,10 +129,35 @@ class PanelWindowTest {
         v.touch(MotionEvent.ACTION_MOVE, 351f, 457f)
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ViewConfiguration.getLongPressTimeout()+50L))
         assertTrue(host.expanded)
-        assertArrayEquals(longArrayOf(26L), motor.pattern)
+        assertArrayEquals(longArrayOf(15L), motor.pattern)
         v.touch(MotionEvent.ACTION_UP, 351f, 457f)
         assertTrue(host.expanded)
         v.dispose()
         controller.pause().stop().destroy()
+    }
+
+    @Test @Config(sdk = [35]) @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun longerTabKeepsItsInsetOnBothEdgesAndArrowsStaySmall() {
+        val w = PanelWindow.HANDLE_WIDTH.toInt()
+        val h = PanelWindow.HANDLE_HEIGHT.toInt()
+        for (left in listOf(true, false)) {
+            Store.get(app).update { Prefs(setup=true, left=left) }
+            val v = ArcView(app, host)
+            fun size(px: Int) = View.MeasureSpec.makeMeasureSpec(px, View.MeasureSpec.EXACTLY)
+            v.measure(size(w), size(h))
+            v.layout(0,0,w,h)
+            val image = Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888)
+            v.draw(Canvas(image))
+            val x = if (left) 13 else w-13
+            assertTrue(Color.alpha(image.getPixel(x,h/2)) > 180)
+            assertTrue(Color.alpha(image.getPixel(x,h/2-36)) > 180)
+            assertTrue(Color.alpha(image.getPixel(x,h/2+36)) > 180)
+            assertTrue(Color.alpha(image.getPixel(if (left) 1 else w-2,h/2)) < 40)
+            v.dispose()
+        }
+        val arrow = Bitmap.createBitmap(48,48,Bitmap.Config.ARGB_8888)
+        ArcPaint(app).tip(Canvas(arrow),24f,24f,0f,false)
+        val occupied = (0..47).filter { x -> (0..47).any { y -> Color.alpha(arrow.getPixel(x,y)) >= 150 } }
+        assertTrue(occupied.size in 9..12)
     }
 }

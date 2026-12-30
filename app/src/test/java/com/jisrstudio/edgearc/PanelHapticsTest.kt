@@ -1,6 +1,7 @@
 package com.jisrstudio.edgearc
 
 import android.os.VibrationAttributes
+import android.os.VibrationEffect.Composition
 import android.os.Vibrator
 import android.provider.Settings
 import android.view.View
@@ -18,19 +19,45 @@ class PanelHapticsTest {
     private val app get() = RuntimeEnvironment.getApplication()
     private val motor get() = shadowOf(requireNotNull(app.getSystemService(Vibrator::class.java)))
 
-    @Test fun openAndHoldUseDistinctTouchPulsesOnBothKindsOfMotor() {
+    @Test fun prefersOneSoftTickAndUsesMoreStrengthOnlyForHolds() {
+        val view = View(app)
+        val low = Composition.PRIMITIVE_LOW_TICK
+        val tick = Composition.PRIMITIVE_TICK
+        val click = Composition.PRIMITIVE_CLICK
+        for (available in listOf(listOf(low, tick, click), listOf(tick, click), listOf(click))) {
+            motor.setSupportedPrimitives(available)
+            val haptics = PanelHaptics(app)
+            val expected = available.first()
+            val weight = if (expected == click) .7f else 1f
+            haptics.open(view)
+            val open = motor.primitiveSegmentsInPrimitiveEffects.single()
+            assertEquals(expected, open.id)
+            assertEquals(.32f * weight, open.scale, .001f)
+            assertEquals(0, open.delay)
+            haptics.hold(view)
+            val hold = motor.primitiveSegmentsInPrimitiveEffects.single()
+            assertEquals(expected, hold.id)
+            assertEquals(.52f * weight, hold.scale, .001f)
+            assertEquals(0, hold.delay)
+            val attrs = motor.vibrationAttributesFromLastVibration as VibrationAttributes
+            assertEquals(VibrationAttributes.USAGE_TOUCH, attrs.usage)
+        }
+    }
+
+    @Test fun unsupportedPrimitivesFallBackToDistinctShortPulsesOnBothKindsOfMotor() {
         val view = View(app)
         val haptics = PanelHaptics(app)
         val before = shadowOf(view).lastHapticFeedbackPerformed()
+        motor.setSupportedPrimitives(emptyList())
         for (adjustable in listOf(true, false)) {
             motor.setHasAmplitudeControl(adjustable)
             haptics.open(view)
-            assertArrayEquals(longArrayOf(16L), motor.pattern)
+            assertArrayEquals(longArrayOf(9L), motor.pattern)
             assertEquals(-1, motor.repeat)
             val attrs = motor.vibrationAttributesFromLastVibration as VibrationAttributes
             assertEquals(VibrationAttributes.USAGE_TOUCH, attrs.usage)
             haptics.hold(view)
-            assertArrayEquals(longArrayOf(26L), motor.pattern)
+            assertArrayEquals(longArrayOf(15L), motor.pattern)
             assertEquals(-1, motor.repeat)
             assertEquals(before, shadowOf(view).lastHapticFeedbackPerformed())
         }

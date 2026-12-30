@@ -114,7 +114,10 @@ internal class AppCatalog(private val app: Context) {
         return result
     }
 
-    fun allApps(entries: List<Entry>): Entry {
+    fun allApps(entries: List<Entry>) =
+        folder(Store.ALL, app.getString(R.string.data_all_apps), entries)
+
+    fun folder(id: String, name: String, entries: List<Entry>): Entry {
         val side = iconSize
         val artwork = raster(side) { canvas ->
             val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
@@ -130,7 +133,7 @@ internal class AppCatalog(private val app: Context) {
                 canvas.drawBitmap(icon, null, Rect(x, y, x + w, y + w), paint)
             }
         }
-        return Entry(Store.ALL, app.getString(R.string.data_all_apps), artwork, entries)
+        return Entry(id, name, artwork, Collections.unmodifiableList(entries))
     }
 
     private val missingIcon by lazy {

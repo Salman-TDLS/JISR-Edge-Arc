@@ -220,6 +220,11 @@ private fun LinearLayout.controls(store: Store) {
         R.string.ui_circle, R.string.ui_square) {
         store.update { it.copy(circle = !it.circle) }
     })
+    divider()
+    addView(Setting(context, R.string.ui_side, store, { !it.left },
+        R.string.ui_right, R.string.ui_left) {
+        store.update { it.copy(left = !it.left) }
+    })
 }
 
 private fun LinearLayout.appearance(store: Store) {
@@ -322,11 +327,6 @@ internal fun settingsPage(
     }
     section(R.string.ui_controls) {
         controls(store)
-        divider()
-        addView(Setting(context, R.string.ui_side, store, { !it.left },
-            R.string.ui_right, R.string.ui_left) {
-            store.update { it.copy(left = !it.left) }
-        })
     }
     section(R.string.ui_appearance) {
         // Keep the preview beside the switches unless the labels need the full width.

@@ -2,7 +2,7 @@
 
 ## [↓ Download the Android APK](https://github.com/Salman-TDLS/JISR-Edge-Arc/raw/refs/heads/main/downloads/JISR_Edge_Arc.apk)
 
-Android 12 or newer · Test version 0.4.0
+Android 12 or newer · Test version 0.5.0
 
 I wanted to switch apps with one thumb without going back to the home screen. Edge Arc puts six shortcuts along a curve that opens from either side of the phone.
 
@@ -39,9 +39,17 @@ These Android 15 screens were rendered with Robolectric using sample apps. The t
 
 Open **JISR Edge Arc**, tap **Enable Edge Arc**, and allow **Display over other apps**. In **Manage apps**, pick up to six shortcuts. You can use one slot for **All apps**.
 
-Drag the handle up or down until it sits where your thumb naturally rests. If another edge panel gets in the way, change **Handle side** in [settings](docs/screenshots/settings.png).
+Drag the handle up or down until it sits where your thumb naturally rests. Hold the handle and tap **Handle side** to switch between **Left** and **Right**. The same switch is in [settings](docs/screenshots/settings.png).
 
 If you already have an earlier build from this page, open the APK and tap **Update**. Your shortcuts and settings carry over.
+
+## Folders
+
+In **Manage apps**, tap **New folder**, name it, and select apps in the order you want them to appear. Tap **Save** to pin it. If all six slots are full, tap the shortcut you want to replace.
+
+Edge Arc can suggest **Google**, **Ad blockers** and **Social media** when it finds matching apps. Tap **+** to pin a suggestion or **Edit** to change its name and contents. Once you save an edit, you control which apps belong to that folder.
+
+These folders live in Edge Arc. They don’t sync with Samsung One UI Home. Removing a folder from the arc leaves it in **Manage apps**, where you can pin it again.
 
 ## Keep the handle available
 
@@ -58,12 +66,12 @@ Detection uses known banking and payment apps, including BenefitPay, NBB and BBK
 
 ## A few useful gestures
 
-- **Hold the handle** to open quick settings. With touch feedback on, opening the arc gives you a light buzz. Holding the handle gives you a slightly stronger one. Switch between Swipe and Tap, hide the labels, or change the shape of the folder's close button. Tap outside to dismiss.
-- **Open All apps** and drag up or down to scroll. The little triangles work as buttons too. Each disappears when you reach that end of the list.
+- **Hold the handle** to open quick settings. With touch feedback on, you’ll feel a light tick when the arc opens and a slightly stronger one when you hold the handle. Switch between Swipe and Tap, hide the labels, or change the shape of the folder's close button. Tap outside to dismiss.
+- **Open a folder** and drag up or down to scroll. The little triangles work as buttons too. Each disappears when you reach that end of the list.
 - **Drag a shortcut** up or down. The other icons slide out of the way as you move. Lift your thumb when the gap is where you want it.
 - **Unpin a shortcut** by dragging it to within about 2 cm of the bin. Once the lid opens and the icon floats above it, let go. You can pull away to cancel or tap **Undo** afterward. The app stays installed.
 
-All apps shows the apps you can launch in your current Android profile. Folders you made on your home screen stay in your launcher.
+**All apps** always shows the apps you can launch in your current Android profile.
 
 ## What you’ll see on your phone
 
@@ -73,6 +81,6 @@ The **Stop** button comes with the service notification. On Android 13 and newer
 
 ## Privacy
 
-Your shortcuts and preferences stay on the phone. Edge Arc uses the vibration permission for touch feedback. With Usage Access, Edge Arc checks which app is open while the handle is enabled and the screen is unlocked. It never saves or sends your app activity. Edge Arc works offline and requests no internet or accessibility access. A foreground service keeps the handle available. You can turn it off in the app at any time.
+Your shortcuts, folders and preferences stay on the phone. Edge Arc uses the vibration permission for touch feedback. With Usage Access, Edge Arc checks which app is open while the handle is enabled and the screen is unlocked. It never saves or sends your app activity. Edge Arc works offline and requests no internet or accessibility access. A foreground service keeps the handle available. You can turn it off in the app at any time.
 
 [Build instructions and device tests](docs/development.md)

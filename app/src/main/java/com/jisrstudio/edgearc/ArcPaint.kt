@@ -20,8 +20,8 @@ class ArcPaint(val context: Context) {
     private val density = context.resources.displayMetrics.density
     private val bounds = RectF()
     private val pill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.WHITE
-        setShadowLayer(3f * density, 0f, 0f, 0x802a3853.toInt())
+        color = 0xe6ffffff.toInt()
+        setShadowLayer(3f * density, 0f, density * .5f, 0x85203530.toInt())
     }
     private val art = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val cream = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -50,8 +50,8 @@ class ArcPaint(val context: Context) {
     }
 
     fun handle(c: Canvas, x: Float, y: Float) {
-        val r = 1.5f * density
-        val h = 24f * density
+        val r = PanelWindow.TAB_WIDTH * density / 2
+        val h = PanelWindow.TAB_LENGTH * density / 2
         c.drawRoundRect(x - r, y - h, x + r, y + h, r, r, pill)
     }
 
@@ -134,7 +134,9 @@ class ArcPaint(val context: Context) {
         val save = c.save()
         c.translate(x, y)
         c.rotate(rotation)
-        if (pressed) c.scale(.9f, .9f)
+        // Scale the whole symbol (including the stroke), leaving the tap target unchanged.
+        val scale = if (pressed) .63f else .70f
+        c.scale(scale, scale)
         c.drawPath(triangle, arrow)
         c.restoreToCount(save)
     }
