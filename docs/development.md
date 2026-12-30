@@ -18,10 +18,13 @@ On Windows, use `gradlew.bat` in place of `./gradlew`. The debug APK lands in `a
 - [ArcService](../app/src/main/java/com/jisrstudio/edgearc/ArcService.kt) keeps one overlay window alive. [ArcView](../app/src/main/java/com/jisrstudio/edgearc/ArcView.kt) handles touches as the window grows from the handle to the full panel.
 - [ArcGeometry](../app/src/main/java/com/jisrstudio/edgearc/ArcGeometry.kt) calculates icon positions, scrolling limits and the drop zone above the bin.
 - [AppCatalog](../app/src/main/java/com/jisrstudio/edgearc/AppCatalog.kt) loads labels and icons off the main thread. [Store](../app/src/main/java/com/jisrstudio/edgearc/Store.kt) saves the pin order and settings in private preferences.
+- [BootReceiver](../app/src/main/java/com/jisrstudio/edgearc/BootReceiver.kt) checks the last activation, boot count, overlay access and explicit stops before restoring the foreground service.
+- [Protection](../app/src/main/java/com/jisrstudio/edgearc/Protection.kt) hides the overlay directly for banking shortcuts. With Usage Access, it checks recent activity resume events off the UI thread every half second while the screen is unlocked and Edge Arc settings are closed. The first query looks back up to 15 minutes. Subsequent queries overlap briefly to handle delayed events. The only saved visibility state is whether to keep the handle paused for this boot. No app name or event history is saved.
+- [BankApps](../app/src/main/java/com/jisrstudio/edgearc/BankApps.kt) recognizes packages and localized names. A match only controls visibility. It does not verify the identity or safety of the app.
 
 ## Testing
 
-Run `./gradlew testDebugUnitTest`. The [geometry tests](../app/src/test/java/com/jisrstudio/edgearc/ArcGeometryTest.kt) run on the JVM. The [interaction tests](../app/src/test/java/com/jisrstudio/edgearc/InteractionTest.kt) use Robolectric with Android 12 and 15. The 20-app list used to test scrolling exists only in the test suite.
+Run `./gradlew testDebugUnitTest`. The [geometry tests](../app/src/test/java/com/jisrstudio/edgearc/ArcGeometryTest.kt) run on the JVM. The [interaction tests](../app/src/test/java/com/jisrstudio/edgearc/InteractionTest.kt) use Robolectric with Android 12 and 15. The 20-app list used to test scrolling exists only in the test suite. Boot and protection tests cover explicit stops, missing permissions, stale events, bank recognition and restoring the handle.
 
 ### On a phone
 
@@ -31,6 +34,11 @@ Run `./gradlew testDebugUnitTest`. The [geometry tests](../app/src/test/java/com
 - [ ] Drag an icon over the bin, pull it away and release. Then remove a shortcut and undo the change.
 - [ ] Scroll to both ends of All apps. Try the triangles, a flick and a direction change. Check that scrolling never launches an app.
 - [ ] Try larger text, Arabic layout and reduced motion. Check that the handle stays on the same physical edge.
+- [ ] Reboot with **Start after restart** on, then off. Confirm the panel comes back only after unlock and only if previously enabled. Repeat after pressing **Stop** and after revoking overlay access.
+- [ ] Open **Battery settings** and check that returning refreshes the status. Try both an unrestricted and a restricted phone.
+- [ ] Leave Usage Access off. Open a recognized bank shortcut and confirm that the panel stays hidden until Edge Arc is reopened. Verify a failed launch restores the handle.
+- [ ] Grant Usage Access and switch between a banking app, the home screen and a regular app. Try the same with the arc expanded, then lock and unlock the phone. Revoke access and verify monitoring stops.
+- [ ] Check the bank detection delay in full screen and split screen. Android can resume multiple activities at once, so the latest event may not describe every app on screen.
 
 Android can hide overlay windows on protected screens. On devices without background blur, the app dims the screen behind the arc.
 

@@ -28,7 +28,7 @@ class ArcActivity : Activity() {
     private var dialog: AlertDialog? = null
     private var resumed = false
 
-    private enum class Step { NONE, EXPLAIN, OVERLAY, NOTICES, REQUEST, START }
+    private enum class Step { NONE, EXPLAIN, OVERLAY, NOTICES, REQUEST, START, USAGE }
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
@@ -85,11 +85,12 @@ class ArcActivity : Activity() {
     override fun onResume() {
         super.onResume()
         resumed = true
-        // A stale preference after a reboot or an explicit system Stop is not
-        // permission to restart the service from the launcher.
-        if (store.prefs.enabled && (!Settings.canDrawOverlays(this) ||
-                (!ArcService.running && !ArcService.starting))) {
-            disable()
+        store.settingsVisibility(true)
+        if (store.prefs.enabled) {
+            if (!Settings.canDrawOverlays(this)) disable()
+            else if (!ArcService.running && !ArcService.starting) {
+                if (HandleRecovery.canResume(this)) ArcService.start(this) else disable()
+            }
         }
         store.refresh()
         proceed()
@@ -97,6 +98,7 @@ class ArcActivity : Activity() {
 
     override fun onPause() {
         resumed = false
+        store.settingsVisibility(false)
         editor?.cancelReplacement()
         super.onPause()
     }
@@ -131,7 +133,7 @@ class ArcActivity : Activity() {
         } else {
             display(settingsPage(this, store, {
                 if (store.prefs.enabled) disable() else beginEnable()
-            }, { edit() }, { finish() }))
+            }, { edit() }, { finish() }, ::batterySettings, ::requestUsage))
         }
     }
 
@@ -217,8 +219,44 @@ class ArcActivity : Activity() {
                 if (!Settings.canDrawOverlays(this)) return
                 store.update { it.copy(enabled = true) }
                 ArcService.start(this)
+                if (store.prefs.hideBanking && !hasUsageAccess() &&
+                    !getPreferences(MODE_PRIVATE).getBoolean("usage_explained", false)) {
+                    requestUsage()
+                }
+            }
+            Step.USAGE -> {
+                if (dialog?.isShowing == true) return
+                ask(R.string.ui_usage_title, R.string.ui_usage_reason, R.string.ui_usage_open, {
+                    finishUsagePrompt()
+                    val intent = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
+                    if (!openSettings(intent.setData(Uri.fromParts("package", packageName, null))) &&
+                        !openSettings(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))) unavailable()
+                }, ::finishUsagePrompt)
             }
         }
+    }
+
+    private fun requestUsage() {
+        if (permissionStep != Step.NONE || hasUsageAccess()) return
+        permissionStep = Step.USAGE
+        root.post { if (!isDestroyed) proceed() }
+    }
+
+    private fun finishUsagePrompt() {
+        getPreferences(MODE_PRIVATE).edit().putBoolean("usage_explained", true).apply()
+        permissionStep = Step.NONE
+    }
+
+    private fun batterySettings() {
+        val app = Uri.fromParts("package", packageName, null)
+        // Some phones provide an app-specific power page. Always leave the choice to the user.
+        if (!openSettings(Intent("android.settings.VIEW_ADVANCED_POWER_USAGE_DETAIL", app)) &&
+            !openSettings(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) &&
+            !openSettings(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app))) unavailable()
+    }
+
+    private fun unavailable() {
+        Toast.makeText(this, R.string.ui_settings_missing, Toast.LENGTH_LONG).show()
     }
 
     private fun openSettings(target: Intent) = try {

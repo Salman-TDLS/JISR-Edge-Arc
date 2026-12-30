@@ -17,6 +17,8 @@ import org.json.JSONArray
 import java.util.Collections
 import java.util.concurrent.Executors
 
+internal fun Context.arcPreferences() = getSharedPreferences("edge_arc", Context.MODE_PRIVATE)
+
 /** Null children denote an app. Only the live launcher catalog has a child list. */
 data class Entry(
     val id: String,
@@ -28,7 +30,7 @@ data class Entry(
 
 /**
  * One main-thread state owner shared by the activity and overlay. Inventory, labels and
- * icons stay in memory. Only user choices and ordered component IDs are written to disk.
+ * icons stay in memory. Preferences include the last explicit activation time and boot.
  */
 class Store private constructor(private val app: Context) {
     companion object {
@@ -36,11 +38,14 @@ class Store private constructor(private val app: Context) {
         private var instance: Store? = null
 
         @Synchronized
-        fun get(context: Context): Store =
-            instance ?: Store(context.applicationContext).also { instance = it }
+        fun get(context: Context): Store {
+            val application = context.applicationContext
+            return instance?.takeIf { it.app === application }
+                ?: Store(application).also { instance = it }
+        }
     }
 
-    private val disk = app.getSharedPreferences("edge_arc", Context.MODE_PRIVATE)
+    private val disk = app.arcPreferences()
     private val handler = Handler(Looper.getMainLooper())
     private val listeners = linkedSetOf<() -> Unit>()
     private val catalog = AppCatalog(app)
@@ -65,6 +70,15 @@ class Store private constructor(private val app: Context) {
     fun observe(listener: () -> Unit) { listeners.add(listener) }
     fun unobserve(listener: () -> Unit) { listeners.remove(listener) }
 
+    // Recheck Android settings after returning from a system permission panel.
+    var settingsVisible = false
+        private set
+
+    fun settingsVisibility(visible: Boolean) {
+        settingsVisible = visible
+        notifyListeners()
+    }
+
     private fun notifyListeners() {
         for (callback in listeners.toList()) if (callback in listeners) callback()
     }
@@ -82,6 +96,8 @@ class Store private constructor(private val app: Context) {
         return Prefs(
             setup = flag("setup", false),
             enabled = flag("enabled", false),
+            startAfterRestart = flag("startAfterRestart", false),
+            hideBanking = flag("hideBanking", true),
             swipe = flag("swipe", true),
             circle = flag("circle", true),
             panel = flag("panel", true),
@@ -110,13 +126,22 @@ class Store private constructor(private val app: Context) {
         )
         if (next == prefs) return
         if (next.pins != prefs.pins) previous = if (remember) prefs.pins else null
-        disk.edit().putInt("version", 1)
+        val edit = disk.edit().putInt("version", 2)
             .putBoolean("setup", next.setup).putBoolean("enabled", next.enabled)
+            .putBoolean("startAfterRestart", next.startAfterRestart)
+            .putBoolean("hideBanking", next.hideBanking)
             .putBoolean("swipe", next.swipe).putBoolean("circle", next.circle)
             .putBoolean("panel", next.panel).putBoolean("line", next.line)
             .putBoolean("names", next.names).putBoolean("left", next.left)
             .putFloat("height", next.height).putString("pins", JSONArray(next.pins).toString())
-            .apply()
+        // A change to an unrelated setting must never clear an Android Task Manager stop.
+        if (next.enabled && !prefs.enabled) edit.putLong("enabledAt", System.currentTimeMillis())
+        if (next.enabled && (!prefs.enabled || next.startAfterRestart != prefs.startAfterRestart)) {
+            edit.putInt("enabledBoot", HandleRecovery.bootCount(app))
+        }
+        if (!next.enabled) edit.remove("enabledAt").remove("enabledBoot")
+        if (!next.enabled || !next.hideBanking) edit.remove("pausedBoot")
+        edit.apply()
         prefs = next
         notifyListeners()
     }

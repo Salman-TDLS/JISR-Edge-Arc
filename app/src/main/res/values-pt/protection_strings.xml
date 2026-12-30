@@ -1,0 +1,20 @@
+<resources>
+    <string name="ui_system">Inicialização e bateria</string>
+    <string name="ui_restart">Iniciar ao reiniciar o celular</string>
+    <string name="ui_battery">Ajustes de bateria</string>
+    <string name="ui_restricted">Restrito</string>
+    <string name="ui_optimized">Otimizado</string>
+    <string name="ui_unrestricted">Sem restrições</string>
+    <string name="ui_battery_help">Se a alça desaparecer, permita a atividade em segundo plano nos ajustes de bateria do celular.</string>
+    <string name="ui_privacy">Privacidade</string>
+    <string name="ui_bank">Ocultar em apps bancários</string>
+    <string name="ui_usage_title">Ocultar o Edge Arc em apps bancários</string>
+    <string name="ui_usage_reason">Enquanto a alça está ativa, o Edge Arc usa o acesso aos dados de uso para verificar qual app está aberto. Ele oculta o painel nos apps bancários que reconhece. A verificação é feita no seu celular. O Edge Arc nunca salva nem compartilha sua atividade nos apps. Alguns apps podem ser detectados com atraso ou não ser reconhecidos.</string>
+    <string name="ui_usage_open">Abrir ajustes de acesso</string>
+    <string name="ui_bank_paused">Alça em pausa. Abra o Edge Arc para reativá-la.</string>
+    <string name="ui_usage_help">Se você abrir um app bancário pelo Edge Arc, a alça ficará oculta até você abrir o Edge Arc de novo. Com acesso aos dados de uso, a alça volta automaticamente e o Edge Arc pode detectar apps bancários abertos de outras formas.</string>
+    <string name="ui_usage_active">A alça fica oculta em apps bancários reconhecidos. Alguns apps podem ser detectados com atraso ou não ser reconhecidos.</string>
+    <string name="ui_usage_disabled">O Android continua ocultando a alça nas telas que bloqueiam sobreposições.</string>
+    <string name="ui_usage_grant">Configurar acesso aos dados de uso</string>
+    <string name="ui_settings_missing">Este ajuste não está disponível no seu celular.</string>
+</resources>

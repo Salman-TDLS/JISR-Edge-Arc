@@ -1,0 +1,20 @@
+<resources>
+    <string name="ui_system">स्टार्टअप और बैटरी</string>
+    <string name="ui_restart">फ़ोन रीस्टार्ट होने पर चालू करें</string>
+    <string name="ui_battery">बैटरी की सेटिंग</string>
+    <string name="ui_restricted">प्रतिबंधित</string>
+    <string name="ui_optimized">ऑप्टिमाइज़ किया गया</string>
+    <string name="ui_unrestricted">बिना पाबंदी</string>
+    <string name="ui_battery_help">अगर हैंडल गायब हो जाए, तो फ़ोन की बैटरी सेटिंग में ऐप को बैकग्राउंड में चलने की अनुमति दें।</string>
+    <string name="ui_privacy">निजता</string>
+    <string name="ui_bank">बैंकिंग ऐप में छिपाएँ</string>
+    <string name="ui_usage_title">बैंकिंग ऐप में Edge Arc छिपाएँ</string>
+    <string name="ui_usage_reason">हैंडल चालू होने पर Edge Arc, इस्तेमाल के डेटा का ऐक्सेस लेकर पता करता है कि कौन सा ऐप खुला है। यह जिन बैंकिंग ऐप को पहचानता है, उनमें पैनल छिपा देता है। यह जाँच आपके फ़ोन पर ही होती है। Edge Arc आपकी ऐप गतिविधि को कभी सेव या शेयर नहीं करता। कुछ ऐप की पहचान देर से हो सकती है या हो सकता है कि उनकी पहचान न हो।</string>
+    <string name="ui_usage_open">ऐक्सेस सेटिंग खोलें</string>
+    <string name="ui_bank_paused">हैंडल रुका हुआ है। इसे फिर से चालू करने के लिए Edge Arc खोलें।</string>
+    <string name="ui_usage_help">Edge Arc से बैंकिंग ऐप खोलने पर हैंडल तब तक छिपा रहता है जब तक आप Edge Arc दोबारा नहीं खोलते। इस्तेमाल के डेटा का ऐक्सेस देने पर हैंडल अपने आप लौट आता है और Edge Arc दूसरी जगहों से खोले गए बैंकिंग ऐप भी पहचान सकता है।</string>
+    <string name="ui_usage_active">पहचाने गए बैंकिंग ऐप में हैंडल छिप जाता है। कुछ ऐप की पहचान में देरी हो सकती है या वे छूट सकते हैं।</string>
+    <string name="ui_usage_disabled">जिन स्क्रीन पर ओवरले की अनुमति नहीं है, वहाँ Android हैंडल को पहले की तरह छिपाता रहेगा।</string>
+    <string name="ui_usage_grant">इस्तेमाल के डेटा का ऐक्सेस सेट करें</string>
+    <string name="ui_settings_missing">आपके फ़ोन पर यह सेटिंग उपलब्ध नहीं है।</string>
+</resources>

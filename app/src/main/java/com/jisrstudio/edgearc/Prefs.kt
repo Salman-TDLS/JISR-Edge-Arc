@@ -10,7 +10,9 @@ data class Prefs(
     val names: Boolean = true,
     val left: Boolean = false,
     val height: Float = .56f,
-    val pins: List<String> = emptyList()
+    val pins: List<String> = emptyList(),
+    val startAfterRestart: Boolean = false,
+    val hideBanking: Boolean = true
 )
 
 /** A drop inserts at the destination index without rearranging other shortcuts. */

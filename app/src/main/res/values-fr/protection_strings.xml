@@ -1,0 +1,20 @@
+<resources>
+    <string name="ui_system">Démarrage et batterie</string>
+    <string name="ui_restart">Lancer au redémarrage</string>
+    <string name="ui_battery">Réglages de la batterie</string>
+    <string name="ui_restricted">Restreint</string>
+    <string name="ui_optimized">Optimisé</string>
+    <string name="ui_unrestricted">Sans restriction</string>
+    <string name="ui_battery_help">Si la poignée disparaît, autorisez l’activité en arrière-plan dans les réglages de la batterie du téléphone.</string>
+    <string name="ui_privacy">Confidentialité</string>
+    <string name="ui_bank">Masquer dans les apps bancaires</string>
+    <string name="ui_usage_title">Masquer Edge Arc dans les apps bancaires</string>
+    <string name="ui_usage_reason">Quand la poignée est activée, Edge Arc utilise l’accès aux données d’utilisation pour identifier l’app ouverte. Le panneau se masque dans les apps bancaires reconnues. Cette vérification se fait sur votre téléphone. Edge Arc n’enregistre ni ne partage votre activité. Certaines apps peuvent être détectées tardivement ou passer inaperçues.</string>
+    <string name="ui_usage_open">Ouvrir les réglages d’accès</string>
+    <string name="ui_bank_paused">Poignée en pause. Ouvrez Edge Arc pour la réactiver.</string>
+    <string name="ui_usage_help">Si vous ouvrez une app bancaire depuis Edge Arc, la poignée se masque jusqu’à la réouverture d’Edge Arc. L’accès aux données d’utilisation permet de réafficher la poignée automatiquement et de détecter les apps bancaires ouvertes autrement.</string>
+    <string name="ui_usage_active">La poignée se masque dans les apps bancaires reconnues. Certaines apps peuvent être détectées tardivement ou passer inaperçues.</string>
+    <string name="ui_usage_disabled">Android continue de masquer la poignée sur les écrans qui bloquent les superpositions.</string>
+    <string name="ui_usage_grant">Configurer l’accès aux données d’utilisation</string>
+    <string name="ui_settings_missing">Ce réglage n’est pas disponible sur votre téléphone.</string>
+</resources>

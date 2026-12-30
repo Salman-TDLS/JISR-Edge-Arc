@@ -2,7 +2,7 @@
 
 ## [↓ Download the Android APK](https://github.com/Salman-TDLS/JISR-Edge-Arc/raw/refs/heads/main/downloads/JISR_Edge_Arc.apk)
 
-Android 12 or newer · Test version 0.1.1
+Android 12 or newer · Test version 0.2.0
 
 I wanted to switch apps with one thumb without going back to the home screen. Edge Arc puts six shortcuts along a curve that opens from either side of the phone.
 
@@ -41,6 +41,19 @@ Open **JISR Edge Arc**, tap **Enable Edge Arc**, and allow **Display over other 
 
 Drag the handle up or down until it sits where your thumb naturally rests. If another edge panel gets in the way, change **Handle side** in [settings](docs/screenshots/settings.png).
 
+## Keep the handle available
+
+- Turn on **Start after restart** to bring the handle back after you restart and unlock your phone. If you turn off Edge Arc or press **Stop**, it stays off.
+- If your phone keeps closing the panel, tap **Battery settings**. You can allow background activity there. Some phones delay startup when battery use is restricted.
+
+## Banking apps
+
+**Hide in banking apps** is on by default. If you open a recognized banking app from the arc, the handle disappears immediately.
+
+Allow **Usage Access** if you also want Edge Arc to detect banking apps you open elsewhere and bring the handle back when you leave. Without that permission, reopen Edge Arc to bring the handle back after a banking shortcut.
+
+Detection uses known banking and payment apps, including BenefitPay, NBB and BBK, plus names in several languages. It can be delayed or miss an app. Android can also block overlays on protected screens.
+
 ## A few useful gestures
 
 - **Hold the handle** to open quick settings. Switch between Swipe and Tap, hide the labels, or change the shape of the folder's close button. Tap outside to dismiss.
@@ -51,6 +64,6 @@ All apps shows the apps you can launch in your current Android profile. Folders 
 
 ## Privacy
 
-Your shortcuts and preferences stay on the phone. Edge Arc works offline and requests no internet or accessibility access. A foreground service keeps the handle available. Turn it off in the app, or allow notifications to get a **Stop** button in the notification shade.
+Your shortcuts and preferences stay on the phone. With Usage Access, Edge Arc checks which app is open while the handle is enabled and the screen is unlocked. It never saves or sends your app activity. Edge Arc works offline and requests no internet or accessibility access. A foreground service keeps the handle available. Turn it off in the app, or allow notifications to get a **Stop** button in the notification shade.
 
 [Build instructions and device tests](docs/development.md)

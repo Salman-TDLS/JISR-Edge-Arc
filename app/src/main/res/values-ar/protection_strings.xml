@@ -1,0 +1,20 @@
+<resources>
+    <string name="ui_system">بدء التشغيل والبطارية</string>
+    <string name="ui_restart">التشغيل بعد إعادة تشغيل الهاتف</string>
+    <string name="ui_battery">إعدادات البطارية</string>
+    <string name="ui_restricted">مقيّد</string>
+    <string name="ui_optimized">محسّن</string>
+    <string name="ui_unrestricted">بلا قيود</string>
+    <string name="ui_battery_help">إذا اختفى المقبض، اسمح للتطبيق بالعمل في الخلفية من إعدادات بطارية الهاتف.</string>
+    <string name="ui_privacy">الخصوصية</string>
+    <string name="ui_bank">الإخفاء في التطبيقات المصرفية</string>
+    <string name="ui_usage_title">إخفاء Edge Arc في التطبيقات المصرفية</string>
+    <string name="ui_usage_reason">عند تفعيل المقبض، يستخدم Edge Arc إذن الوصول إلى بيانات الاستخدام لمعرفة التطبيق المفتوح. ويخفي اللوحة في التطبيقات المصرفية التي يتعرّف عليها. يتم ذلك على هاتفك فقط، ولا يحفظ Edge Arc بيانات نشاطك أو يشاركها. قد يتأخر في التعرّف على بعض التطبيقات أو لا يتعرّف عليها.</string>
+    <string name="ui_usage_open">فتح إعدادات الوصول</string>
+    <string name="ui_bank_paused">تم إيقاف المقبض مؤقتًا. افتح Edge Arc لاستئناف عمله.</string>
+    <string name="ui_usage_help">عند فتح تطبيق مصرفي من Edge Arc، يختفي المقبض حتى تفتح Edge Arc مجددًا. يتيح إذن الوصول إلى بيانات الاستخدام ظهور المقبض تلقائيًا ويساعد في التعرّف على التطبيقات المصرفية التي تفتحها من مكان آخر.</string>
+    <string name="ui_usage_active">يختفي المقبض في التطبيقات المصرفية المعروفة. قد يتأخر التعرّف على بعض التطبيقات أو يتعذّر.</string>
+    <string name="ui_usage_disabled">يظل Android يخفي المقبض على الشاشات التي تمنع الظهور فوقها.</string>
+    <string name="ui_usage_grant">إعداد الوصول إلى بيانات الاستخدام</string>
+    <string name="ui_settings_missing">هذا الإعداد غير متاح على هاتفك.</string>
+</resources>

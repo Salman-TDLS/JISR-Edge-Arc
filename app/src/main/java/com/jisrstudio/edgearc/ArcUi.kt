@@ -305,7 +305,9 @@ internal fun settingsPage(
     store: Store,
     enable: () -> Unit,
     onManage: () -> Unit,
-    done: () -> Unit
+    done: () -> Unit,
+    battery: () -> Unit = {},
+    usage: () -> Unit = {}
 ): View = context.page {
     addView(context.row().apply {
         setPaddingRelative(context.dp(3), 0, 0, context.dp(12))
@@ -352,6 +354,52 @@ internal fun settingsPage(
             })
         }
     }
+    section(R.string.ui_system) {
+        addView(Setting(context, R.string.ui_restart, store, { it.startAfterRestart }) {
+            store.update { it.copy(startAfterRestart = !it.startAfterRestart) }
+        })
+        divider()
+        addView(context.row().apply {
+            minimumHeight = context.dp(51)
+            setPadding(context.dp(15), context.dp(8), context.dp(15), context.dp(8))
+            action(click = battery)
+            fill(context.caption(R.string.ui_battery))
+            val status = context.caption(size = 13, color = Ui.teal, bold = true)
+            status.maxWidth = context.dp(126)
+            addView(status)
+            bindStore(store) { status.setText(context.batteryStatus()) }
+            addView(context.caption(size = 23, color = Ui.teal).apply {
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                text = if (resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL) "‹" else "›"
+                setPaddingRelative(context.dp(8), 0, 0, 0)
+            })
+        })
+        addView(context.hintText().apply { setText(R.string.ui_battery_help) })
+    }
+    section(R.string.ui_privacy) {
+        addView(Setting(context, R.string.ui_bank, store, { it.hideBanking }) {
+            store.update { it.copy(hideBanking = !it.hideBanking) }
+            if (store.prefs.hideBanking && !context.hasUsageAccess()) usage()
+        })
+        val help = context.hintText()
+        addView(help)
+        val grant = context.button(R.string.ui_usage_grant, click = usage)
+        addView(grant, Ui.match, Ui.wrap)
+        bindStore(store) {
+            val enabled = store.prefs.hideBanking
+            val access = enabled && context.hasUsageAccess()
+            help.setText(when {
+                !enabled -> R.string.ui_usage_disabled
+                access -> R.string.ui_usage_active
+                else -> R.string.ui_usage_help
+            })
+            grant.visibility = if (enabled && !access) View.VISIBLE else View.GONE
+        }
+    }
+}
+
+private fun Context.hintText() = caption(size = 13, color = Ui.dim).apply {
+    setPadding(dp(15), 0, dp(15), dp(13))
 }
 
 internal fun welcomePage(

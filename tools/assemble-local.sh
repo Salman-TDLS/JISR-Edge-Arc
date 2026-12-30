@@ -13,7 +13,7 @@ out=$(mktemp -d "$artifacts/edge.XXXXXXXX")
 trap 'rm -rf "$out"' EXIT
 mkdir -p "$out"/{generated,classes,dex}
 aapt2 compile --dir app/src/main/res -o "$out/res.zip"
-sed 's/<manifest /<manifest package="com.jisrstudio.edgearc" android:versionCode="2" android:versionName="0.1.1" /' \
+sed 's/<manifest /<manifest package="com.jisrstudio.edgearc" android:versionCode="3" android:versionName="0.2.0" /' \
   app/src/main/AndroidManifest.xml > "$out/AndroidManifest.xml"
 aapt2 link -I "$platform" --manifest "$out/AndroidManifest.xml" --min-sdk-version 31 \
   --target-sdk-version 36 --java "$out/generated" -o "$out/unsigned.apk" "$out/res.zip"

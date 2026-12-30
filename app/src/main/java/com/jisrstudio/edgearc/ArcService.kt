@@ -1,8 +1,6 @@
 package com.jisrstudio.edgearc
 
-import android.app.ActivityManager
 import android.app.AppOpsManager
-import android.app.ApplicationExitInfo
 import android.app.KeyguardManager
 import android.app.Notification
 import android.app.NotificationChannel
@@ -51,7 +49,7 @@ class ArcService : Service(), ArcHost {
         @Volatile var starting = false
             private set
 
-        // Called only after the user enables the handle in the visible activity.
+        // Started from a visible activation or an explicitly enabled boot recovery.
         fun start(context: Context) {
             if (starting || running) return
             starting = true
@@ -83,6 +81,8 @@ class ArcService : Service(), ArcHost {
     private lateinit var windows: WindowManager
     private lateinit var params: WindowParams
     private var root: ArcView? = null
+    private var guard: BankGuard? = null
+    private var manualResume = false
     private var expanded = false
     private var acquiredFocus = false
     private var blurEnabled = false
@@ -105,7 +105,7 @@ class ArcService : Service(), ArcHost {
             running = true
             starting = false
             if (!store.prefs.enabled || !Settings.canDrawOverlays(this) ||
-                (intent == null && wasStoppedByUser())) {
+                (intent == null && !HandleRecovery.canResume(this))) {
                 disable()
                 return START_NOT_STICKY
             }
@@ -117,27 +117,28 @@ class ArcService : Service(), ArcHost {
         }
     }
 
-    private fun wasStoppedByUser(): Boolean {
-        val exit = getSystemService(ActivityManager::class.java)
-            ?.getHistoricalProcessExitReasons(packageName, 0, 1)?.firstOrNull()
-        return exit?.reason == ApplicationExitInfo.REASON_USER_REQUESTED ||
-            exit?.reason == ApplicationExitInfo.REASON_USER_STOPPED
-    }
-
     private fun promote() {
         requireNotNull(getSystemService(NotificationManager::class.java)).createNotificationChannel(
             NotificationChannel(CHANNEL, getString(R.string.service_channel), NotificationManager.IMPORTANCE_LOW)
         )
+        if (Build.VERSION.SDK_INT >= 34) {
+            startForeground(NOTIFICATION, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        } else {
+            startForeground(NOTIFICATION, notification())
+        }
+    }
+
+    private fun notification(): Notification {
         val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         val settings = PendingIntent.getActivity(this, 0, Intent(this, ArcActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or
                 Intent.FLAG_ACTIVITY_SINGLE_TOP), flags)
         val stop = PendingIntent.getService(this, 1,
             Intent(this, ArcService::class.java).setAction(STOP), flags)
-        val notice = Notification.Builder(this, CHANNEL)
+        return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_status)
             .setContentTitle(getString(R.string.app_name))
-            .setContentText(getString(R.string.service_active))
+            .setContentText(getString(if (manualResume) R.string.ui_bank_paused else R.string.service_active))
             .setContentIntent(settings)
             .setCategory(Notification.CATEGORY_SERVICE)
             .setOngoing(true)
@@ -147,10 +148,18 @@ class ArcService : Service(), ArcHost {
                 Icon.createWithResource(this, android.R.drawable.ic_menu_close_clear_cancel),
                 getString(R.string.service_stop), stop).build())
             .build()
-        if (Build.VERSION.SDK_INT >= 34) {
-            startForeground(NOTIFICATION, notice, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
-        } else {
-            startForeground(NOTIFICATION, notice)
+    }
+
+    private fun applyVisibility(hidden: Boolean, paused: Boolean) {
+        val view = root ?: return
+        val visibility = if (hidden) View.GONE else View.VISIBLE
+        if (view.visibility != visibility) {
+            view.visibility = visibility
+            if (hidden) view.reset()
+        }
+        if (manualResume != paused) {
+            manualResume = paused
+            runCatching { getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION, notification()) }
         }
     }
 
@@ -169,7 +178,8 @@ class ArcService : Service(), ArcHost {
         val view = ArcView(context, this)
         root = view
         readBounds(view, display)
-        view.visibility = if (unlocked()) View.VISIBLE else View.GONE
+        view.visibility = View.GONE
+        guard = BankGuard(this, store, ::applyVisibility).also { it.update(unlocked()) }
         configure(view, store.prefs.left, store.prefs.height)
         view.viewTreeObserver.addOnWindowFocusChangeListener(focusChanges)
         windows.addView(view, params)
@@ -177,6 +187,7 @@ class ArcService : Service(), ArcHost {
         windows.addCrossWindowBlurEnabledListener(mainExecutor, blurChanges)
         displays.registerDisplayListener(displayChanges, main)
         appOps.startWatchingMode(AppOpsManager.OPSTR_SYSTEM_ALERT_WINDOW, packageName, accessChanges)
+        appOps.startWatchingMode(AppOpsManager.OPSTR_GET_USAGE_STATS, packageName, accessChanges)
         val actions = IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_OFF)
             addAction(Intent.ACTION_SCREEN_ON)
@@ -266,7 +277,7 @@ class ArcService : Service(), ArcHost {
     private fun unlocked() = power.isInteractive && !keyguard.isKeyguardLocked
 
     private fun selected(action: () -> Boolean) {
-        if (root == null || !unlocked()) return
+        if (root?.visibility != View.VISIBLE || !unlocked()) return
         if (!store.prefs.enabled || !Settings.canDrawOverlays(this)) {
             disable()
             return
@@ -278,7 +289,18 @@ class ArcService : Service(), ArcHost {
         if (!opened) Toast.makeText(this, R.string.service_unavailable, Toast.LENGTH_SHORT).show()
     }
 
-    override fun launch(item: Entry) = selected { store.launch(item) }
+    override fun launch(item: Entry) = selected {
+        val protect = store.prefs.hideBanking &&
+            BankApps.matches(item.id.substringBefore('/'), item.label)
+        if (protect) guard?.launchingBank(System.currentTimeMillis())
+        var launched = false
+        try {
+            launched = store.launch(item)
+            launched
+        } finally {
+            if (protect && !launched) guard?.launchFailed()
+        }
+    }
     override fun info(item: Entry) = selected { store.appInfo(item) }
     override fun openManager() = selected {
         startActivity(Intent(this, ArcActivity::class.java).putExtra("manage", true)
@@ -303,6 +325,7 @@ class ArcService : Service(), ArcHost {
     private val storeChanges: () -> Unit = {
         if (!store.prefs.enabled) disable()
         else {
+            guard?.update(unlocked())
             root?.refresh()
             if (!expanded) resize()
         }
@@ -310,19 +333,15 @@ class ArcService : Service(), ArcHost {
 
     private val accessChanges = AppOpsManager.OnOpChangedListener { _, changedPackage ->
         if (changedPackage == packageName) main.post {
-            if (root != null && !Settings.canDrawOverlays(this)) disable()
+            if (root == null) return@post
+            if (!Settings.canDrawOverlays(this)) disable() else guard?.update(unlocked())
         }
     }
 
     private val screenChanges = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            val view = root ?: return
-            if (intent.action == Intent.ACTION_SCREEN_OFF || !unlocked()) {
-                view.visibility = View.GONE
-                view.reset()
-            } else if (Settings.canDrawOverlays(context)) {
-                view.visibility = View.VISIBLE
-            } else disable()
+            if (!Settings.canDrawOverlays(context)) disable()
+            else guard?.update(intent.action != Intent.ACTION_SCREEN_OFF && unlocked())
         }
     }
 
@@ -371,6 +390,9 @@ class ArcService : Service(), ArcHost {
     private fun detach() {
         running = false
         starting = false
+        guard?.close()
+        guard = null
+        manualResume = false
         val view = root ?: return
         root = null
         expanded = false
