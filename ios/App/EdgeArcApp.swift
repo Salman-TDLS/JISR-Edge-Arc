@@ -65,6 +65,11 @@ private struct Launcher: View {
             layout = try store.load()
             loaded = true
             persist(layout)
+            #if DEBUG && targetEnvironment(simulator)
+            if ProcessInfo.processInfo.arguments.contains("--render-widgets") {
+                try renderWidgets()
+            }
+            #endif
         } catch {
             message = "Couldn’t read your shortcuts. Your saved file hasn’t been changed."
         }
@@ -103,3 +108,29 @@ private struct Launcher: View {
         }
     }
 }
+
+#if DEBUG && targetEnvironment(simulator)
+// Exercise the real shared widget view and the App Group read path in a fresh simulator.
+// These images preview SwiftUI content, not the operating system's surrounding Home Screen.
+@MainActor private func renderWidgets() throws {
+    guard let layout = ArcStore.widgetLayout(), layout.pins.count == 6 else {
+        throw CocoaError(.fileReadCorruptFile)
+    }
+    let output = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+    let sizes: [(String, WidgetFamily, CGFloat, CGFloat)] = [
+        ("small", .systemSmall, 158, 158), ("medium", .systemMedium, 338, 158),
+        ("large", .systemLarge, 338, 354)
+    ]
+    for (name, family, width, height) in sizes {
+        let face = WidgetFace(layout: layout, family: family)
+            .frame(width: width, height: height)
+            .background(WidgetFace.paper(.light))
+            .clipShape(RoundedRectangle(cornerRadius: 23, style: .continuous))
+            .environment(\.colorScheme, .light)
+        let renderer = ImageRenderer(content: face)
+        renderer.scale = 3
+        guard let png = renderer.uiImage?.pngData() else { throw CocoaError(.fileWriteUnknown) }
+        try png.write(to: output.appendingPathComponent("widget-\(name).png"), options: .atomic)
+    }
+}
+#endif

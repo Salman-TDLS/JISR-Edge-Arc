@@ -14,6 +14,7 @@
 		2C47A72104945113FC4E20E7 /* ArcStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF37024DC98339C3563E065B /* ArcStore.swift */; };
 		6C235343D4168E77C53CD260 /* PinBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 562BC4943A9D9AC31D097012 /* PinBadge.swift */; };
 		6266C452206DBF7B27030054 /* ArcGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FF7385454C38266EBCC7DAA /* ArcGeometry.swift */; };
+		0AD08B1CCA1C254BDD4F01DD /* WidgetFace.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52D1BC403B8001204F5D18FD /* WidgetFace.swift */; };
 		CC91003DEE44991866FF6A53 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C7FE5764EDCAD13AF1B7BC13 /* SwiftUI.framework */; };
 		6F4476A8BFA036BC004976DD /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FA635499A9C05A95AE9F7F1F /* WidgetKit.framework */; };
 		0A719EC509A82A5FF2DD2A55 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DF2FDAF672CC1500BCB6B5D4 /* Assets.xcassets */; };
@@ -23,6 +24,7 @@
 		562011D5FE0665CEA121768C /* ArcStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF37024DC98339C3563E065B /* ArcStore.swift */; };
 		38203A412584156306EC334D /* PinBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 562BC4943A9D9AC31D097012 /* PinBadge.swift */; };
 		9833514C7223DBC7390AACD9 /* ArcGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FF7385454C38266EBCC7DAA /* ArcGeometry.swift */; };
+		193ADFBD7DC0D559B4C44961 /* WidgetFace.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52D1BC403B8001204F5D18FD /* WidgetFace.swift */; };
 		C2E5A6589048C60ABC0CBBE6 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C7FE5764EDCAD13AF1B7BC13 /* SwiftUI.framework */; };
 		8AA4FE8CFDBADE38528DD553 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FA635499A9C05A95AE9F7F1F /* WidgetKit.framework */; };
 		DCA07A086C95D9E256775F47 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 540F32C24053BB0BB625AC65 /* PrivacyInfo.xcprivacy */; };
@@ -64,6 +66,7 @@
 		AF37024DC98339C3563E065B /* ArcStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArcStore.swift; sourceTree = "<group>"; };
 		562BC4943A9D9AC31D097012 /* PinBadge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PinBadge.swift; sourceTree = "<group>"; };
 		2FF7385454C38266EBCC7DAA /* ArcGeometry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArcGeometry.swift; sourceTree = "<group>"; };
+		52D1BC403B8001204F5D18FD /* WidgetFace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetFace.swift; sourceTree = "<group>"; };
 		CB04E59AA1A29965AC42DF41 /* EdgeArc.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = EdgeArc.entitlements; sourceTree = "<group>"; };
 		540F32C24053BB0BB625AC65 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		08C32DD75EBAD978B325DCBB /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
@@ -123,6 +126,7 @@
 				AF37024DC98339C3563E065B /* ArcStore.swift */,
 				562BC4943A9D9AC31D097012 /* PinBadge.swift */,
 				2FF7385454C38266EBCC7DAA /* ArcGeometry.swift */,
+				52D1BC403B8001204F5D18FD /* WidgetFace.swift */,
 				CB04E59AA1A29965AC42DF41 /* EdgeArc.entitlements */,
 				540F32C24053BB0BB625AC65 /* PrivacyInfo.xcprivacy */,
 			);
@@ -276,6 +280,7 @@
 				2C47A72104945113FC4E20E7 /* ArcStore.swift in Sources */,
 				6C235343D4168E77C53CD260 /* PinBadge.swift in Sources */,
 				6266C452206DBF7B27030054 /* ArcGeometry.swift in Sources */,
+				0AD08B1CCA1C254BDD4F01DD /* WidgetFace.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -288,6 +293,7 @@
 				562011D5FE0665CEA121768C /* ArcStore.swift in Sources */,
 				38203A412584156306EC334D /* PinBadge.swift in Sources */,
 				9833514C7223DBC7390AACD9 /* ArcGeometry.swift in Sources */,
+				193ADFBD7DC0D559B4C44961 /* WidgetFace.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

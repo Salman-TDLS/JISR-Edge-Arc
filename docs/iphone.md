@@ -36,4 +36,4 @@ The starter folder is an example. Edge Arc doesn’t read your installed app lis
 
 ## Development
 
-Run `bash check.sh` in the iOS project folder to exercise the Swift model, storage, route validation, folder limits and layout math. It also parses the app and extension and checks the property lists. On a Mac with Xcode and a shut-down iPhone simulator, `bash simulator.sh` builds the app, installs it in a disposable simulator, opens a folder and the manager, and saves screenshots under `build/screens`.
+Run `bash check.sh` in the iOS project folder to exercise the Swift model, storage, route validation, folder limits and layout math. It also parses the app and extension and checks the property lists. On a Mac with Xcode and an installed iPhone simulator runtime, `bash simulator.sh` builds the app, installs it in a disposable simulator, opens a folder and the manager, and renders all three widget sizes from the shared snapshot. Look for the screenshots under `build/screens`.
