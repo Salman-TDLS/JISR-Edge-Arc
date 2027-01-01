@@ -1,9 +1,9 @@
 # JISR Edge Arc
 
-| Android 12+ · 0.8.0 | iPhone · iOS 17+ · 0.1.0 |
+| Android 12+ · 0.8.1 | iPhone · iOS 17+ · 0.1.0 |
 | --- | --- |
 | **[Download Android APK](https://github.com/Salman-TDLS/JISR-Edge-Arc/raw/refs/heads/main/downloads/JISR_Edge_Arc.apk)** | **[Download iOS Xcode project](https://github.com/Salman-TDLS/JISR-Edge-Arc/raw/refs/heads/main/downloads/JISR_Edge_Arc_Xcode.zip)** |
-| Open the APK and tap **Install**. This test build needs a fresh install. | Open on a Mac. iPhone installation requires Apple signing. |
+| Open the APK and tap **Install** or **Update** from 0.8.0. | Open on a Mac. iPhone installation requires Apple signing. |
 
 I wanted to put my six most-used shortcuts within reach of one thumb. On Android, I pull them out from the side of the screen. On iPhone, I tap a Home Screen widget.
 
@@ -74,15 +74,21 @@ These folders live in Edge Arc. They don’t sync with Samsung One UI Home. Remo
 - Turn on **Start after restart** to bring the handle back after you restart and unlock your phone. If you switch it off from the tile or the app, it stays off.
 - If your phone keeps closing the panel, tap **Battery settings**. You can allow background activity there. Some phones delay startup when battery use is restricted.
 
-### Banking apps
+### Open ila with one tap
 
-If you open your bank from the Home screen, **turn off the Edge Arc tile first**. Turn it back on when you’re done.
+Set this up once in **JISR Edge Arc → [Privacy](docs/screenshots/privacy.png)**.
 
-**Stop for banking apps** is on by default. If you tap a recognized banking app in the arc, Edge Arc removes its window and stops its service before opening the app. It stays off until you switch it back on. The list includes ila, BenefitPay, NBB and BBK.
+1. Leave **Banking mode** on and allow **Usage Access** if prompted. This lets the handle come back automatically.
+2. Tap **Add ila shortcut to Home screen** and confirm **Add**.
+3. Use **ila via Arc** on your Home screen. The shortcut has the Edge Arc cat icon. It opens the installed ila app directly.
 
-Optional **Usage Access** lets Edge Arc stop when it detects a banking app opened elsewhere. Android reports that an app has already opened. Your bank may run its checks first, and some apps may go undetected.
+Edge Arc removes its window before opening ila. When the bank is off screen and Home or another app stays in front for about a second, the handle returns. Turning Edge Arc off yourself cancels automatic return. If Android cannot confirm that you left, the handle stays away.
 
-If a bank still blocks access, open [Privacy](docs/screenshots/privacy.png) and tap **Stop and review overlay permission**. Turn off **Appear on top** for JISR Edge Arc in Android settings. Edge Arc doesn’t use an Accessibility service. Leave your Accessibility settings alone. If the warning continues, contact the bank.
+### Other ways to open a bank
+
+Banking mode also pauses the handle before you open a recognized bank from the arc. If you use a bank’s own icon, detection happens after the app starts and can be late. Without Usage Access the shortcut still removes the handle, but you’ll need to turn Edge Arc back on manually.
+
+The shortcut leaves Android permissions as they are. If your bank still blocks access, use **Privacy → Stop and review overlay permission** to turn off **Appear on top** for JISR Edge Arc. Edge Arc doesn’t use an Accessibility service.
 
 ### Background blur
 

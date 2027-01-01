@@ -7,16 +7,18 @@
     <string name="ui_unrestricted">Sans restriction</string>
     <string name="ui_battery_help">Si la poignée disparaît, autorisez l’activité en arrière-plan dans les réglages de la batterie du téléphone.</string>
     <string name="ui_privacy">Confidentialité</string>
-    <string name="ui_bank">Arrêt pour les apps bancaires</string>
-    <string name="ui_usage_title">Détecter les apps bancaires ouvertes hors du panneau ?</string>
-    <string name="ui_usage_reason">L’accès aux données d’utilisation permet à Edge Arc de savoir quelle app vient de s’ouvrir quand la poignée est active. S’il reconnaît une app bancaire, Edge Arc s’arrête jusqu’à sa réactivation manuelle. La détection peut être tardive ou manquer une app. Votre activité n’est jamais enregistrée ni partagée.</string>
+    <string name="ui_bank">Mode bancaire</string>
+    <string name="ui_usage_title">Réafficher la poignée en quittant l’app bancaire ?</string>
+    <string name="ui_usage_reason">L’accès aux données d’utilisation permet à Edge Arc de détecter quand vous ouvrez ou quittez une app bancaire. La poignée disparaît pendant vos opérations et revient quand vous passez à une autre app ou à l’écran d’accueil. La détection peut prendre du temps. Vos données d’activité restent sur votre téléphone et ne sont jamais enregistrées.</string>
     <string name="ui_usage_open">Ouvrir les réglages d’accès aux données d’utilisation</string>
-    <string name="ui_usage_help">Edge Arc s’arrête avant d’ouvrir une app bancaire reconnue depuis le panneau. Depuis l’accueil, désactivez d’abord Edge Arc dans les réglages rapides. L’accès aux données d’utilisation permet la détection après ouverture.</string>
-    <string name="ui_usage_active">Edge Arc s’arrête avant d’ouvrir une app bancaire reconnue depuis le panneau. Depuis l’accueil, la détection peut arriver trop tard. Désactivez d’abord Edge Arc dans les réglages rapides et réactivez-le après vos opérations.</string>
-    <string name="ui_usage_disabled">L’arrêt automatique est désactivé. Désactivez Edge Arc dans les réglages rapides avant d’ouvrir votre app bancaire.</string>
+    <string name="ui_usage_help">Autorisez une fois l’accès aux données d’utilisation pour que la poignée revienne automatiquement. Sans cette autorisation, ouvrir une app bancaire depuis Edge Arc désactive la poignée jusqu’à ce que vous la réactiviez.</string>
+    <string name="ui_usage_active">La poignée disparaît dans les apps bancaires reconnues et revient quand vous les quittez. La détection peut tarder si vous utilisez l’icône de la banque.</string>
+    <string name="ui_usage_disabled">Activez le mode bancaire et autorisez l’accès aux données d’utilisation pour que la poignée revienne automatiquement.</string>
     <string name="ui_usage_grant">Configurer l’accès aux données d’utilisation</string>
+    <string name="ui_ila_pin">Ajouter le raccourci ila à l’écran d’accueil</string>
+    <string name="ui_ila_help">Touchez « ila via Arc » pour masquer la poignée avant l’ouverture d’ila.</string>
     <string name="ui_overlay_review">Arrêter et vérifier l’autorisation de superposition</string>
     <string name="ui_bank_help">Si votre banque bloque toujours l’accès, touchez ici et désactivez l’option Affichage par-dessus les autres applications pour JISR Edge Arc dans les paramètres Android.</string>
-    <string name="bank_open_from_home">Edge Arc s’est arrêté. Ouvrez l’app depuis l’écran d’accueil.</string>
+    <string name="bank_open_from_home">Impossible d’ouvrir l’app. Vérifiez qu’elle est toujours installée.</string>
     <string name="ui_settings_missing">Ce réglage n’est pas disponible sur votre téléphone.</string>
 </resources>

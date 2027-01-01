@@ -7,16 +7,18 @@
     <string name="ui_unrestricted">Sem restrições</string>
     <string name="ui_battery_help">Se a alça desaparecer, permita a atividade em segundo plano nos ajustes de bateria do celular.</string>
     <string name="ui_privacy">Privacidade</string>
-    <string name="ui_bank">Parar ao abrir apps bancários</string>
-    <string name="ui_usage_title">Detectar apps bancários abertos fora do painel?</string>
-    <string name="ui_usage_reason">Com acesso aos dados de uso, o Edge Arc pode verificar qual app acabou de abrir enquanto a alça está ativa. Ao reconhecer um app bancário, ele para até você ativá-lo de novo. A detecção pode demorar ou falhar. Sua atividade nos apps nunca é salva nem compartilhada.</string>
+    <string name="ui_bank">Modo bancário</string>
+    <string name="ui_usage_title">Mostrar a alça de novo ao sair do app do banco?</string>
+    <string name="ui_usage_reason">Com acesso aos dados de uso, o Edge Arc detecta quando você abre um app bancário ou sai dele. A alça desaparece enquanto você usa o app e volta quando você muda para outro app ou para a tela inicial. A detecção pode demorar. Seus dados de atividade ficam no celular e nunca são salvos.</string>
     <string name="ui_usage_open">Abrir acesso aos dados de uso</string>
-    <string name="ui_usage_help">O Edge Arc para antes de abrir um app bancário reconhecido pelo painel. Se usar a tela inicial, desligue primeiro o Edge Arc nas configurações rápidas. O acesso aos dados de uso permite a detecção após a abertura.</string>
-    <string name="ui_usage_active">O Edge Arc para antes de abrir um app bancário reconhecido pelo painel. Pela tela inicial, a detecção pode demorar. Desligue primeiro o Edge Arc nas configurações rápidas e ligue-o de novo quando terminar.</string>
-    <string name="ui_usage_disabled">A parada automática está desativada. Desligue o Edge Arc nas configurações rápidas antes de abrir o app do banco.</string>
+    <string name="ui_usage_help">Permita o acesso aos dados de uso uma única vez para que a alça volte automaticamente. Sem essa permissão, abrir um app bancário pelo Edge Arc desativa a alça até você ativá-la de novo.</string>
+    <string name="ui_usage_active">A alça desaparece nos apps bancários reconhecidos e volta quando você sai deles. Se usar o ícone do próprio banco, a detecção pode demorar.</string>
+    <string name="ui_usage_disabled">Ative o modo bancário e permita o acesso aos dados de uso para que a alça volte automaticamente.</string>
     <string name="ui_usage_grant">Configurar acesso aos dados de uso</string>
+    <string name="ui_ila_pin">Adicionar atalho do ila à tela inicial</string>
+    <string name="ui_ila_help">Toque em “ila via Arc” para ocultar a alça antes de abrir o ila.</string>
     <string name="ui_overlay_review">Parar e revisar a permissão de sobreposição</string>
     <string name="ui_bank_help">Se o banco ainda bloquear o acesso, toque aqui e desative Aparecer sobre outros apps para o JISR Edge Arc nas configurações do Android.</string>
-    <string name="bank_open_from_home">O Edge Arc parou. Abra o app na tela inicial.</string>
+    <string name="bank_open_from_home">Não foi possível abrir o app. Verifique se ele continua instalado.</string>
     <string name="ui_settings_missing">Este ajuste não está disponível no seu celular.</string>
 </resources>

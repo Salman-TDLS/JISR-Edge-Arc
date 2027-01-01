@@ -1,0 +1,8 @@
+<resources>
+    <string name="ila_short_label">ila via Arc</string>
+    <string name="ila_missing">O app do ila Bank não está disponível neste perfil.</string>
+    <string name="ila_already_pinned">O atalho do ila já está na tela inicial.</string>
+    <string name="ila_pin_unavailable">Não foi possível adicionar o atalho. Tente abrir o ila pelo Edge Arc.</string>
+    <string name="ila_launch_failed">Não foi possível abrir o ila. Verifique se o app está disponível e tente de novo.</string>
+    <string name="ila_pause_failed">Não foi possível ocultar a alça. Desative o Edge Arc e tente de novo.</string>
+</resources>

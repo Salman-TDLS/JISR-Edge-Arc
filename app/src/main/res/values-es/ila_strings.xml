@@ -1,0 +1,8 @@
+<resources>
+    <string name="ila_short_label">ila via Arc</string>
+    <string name="ila_missing">La app de ila Bank no está disponible en este perfil.</string>
+    <string name="ila_already_pinned">El acceso directo a ila ya está en la pantalla de inicio.</string>
+    <string name="ila_pin_unavailable">No se pudo añadir el acceso directo. Prueba a abrir ila desde Edge Arc.</string>
+    <string name="ila_launch_failed">No se pudo abrir ila. Comprueba que la app está disponible y vuelve a intentarlo.</string>
+    <string name="ila_pause_failed">No se pudo ocultar la pestaña. Desactiva Edge Arc y vuelve a intentarlo.</string>
+</resources>

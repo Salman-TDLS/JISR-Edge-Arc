@@ -317,7 +317,8 @@ internal fun settingsPage(
     usage: () -> Unit = {},
     addTile: () -> Unit = {},
     notificationSettings: () -> Unit = {},
-    overlaySettings: () -> Unit = {}
+    overlaySettings: () -> Unit = {},
+    pinIla: () -> Unit = {}
 ): View = context.page {
     addView(context.row().apply {
         setPaddingRelative(context.dp(3), 0, 0, context.dp(12))
@@ -422,6 +423,9 @@ internal fun settingsPage(
         addView(help)
         val grant = context.button(R.string.ui_usage_grant, click = usage)
         addView(grant, Ui.match, Ui.wrap)
+        divider()
+        addView(context.button(R.string.ui_ila_pin, click = pinIla), Ui.match, Ui.wrap)
+        addView(context.hintText().apply { setText(R.string.ui_ila_help) })
         divider()
         addView(context.button(R.string.ui_overlay_review, click = overlaySettings), Ui.match, Ui.wrap)
         addView(context.hintText().apply { setText(R.string.ui_bank_help) })

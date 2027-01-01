@@ -1,0 +1,8 @@
+<resources>
+    <string name="ila_short_label">ila via Arc</string>
+    <string name="ila_missing">L’app ila Bank est indisponible dans ce profil.</string>
+    <string name="ila_already_pinned">Le raccourci ila est déjà sur votre écran d’accueil.</string>
+    <string name="ila_pin_unavailable">Impossible d’ajouter le raccourci. Essayez d’ouvrir ila depuis Edge Arc.</string>
+    <string name="ila_launch_failed">Impossible d’ouvrir ila. Vérifiez que l’app est disponible et réessayez.</string>
+    <string name="ila_pause_failed">Impossible de masquer la poignée. Désactivez Edge Arc et réessayez.</string>
+</resources>

@@ -133,7 +133,7 @@ class ArcActivity : Activity() {
             display(settingsPage(this, store, {
                 if (store.prefs.enabled) disable() else beginEnable()
             }, { edit() }, { finish() }, ::batterySettings, ::requestUsage,
-                ::addTile, ::notificationSettings, ::reviewOverlay))
+                ::addTile, ::notificationSettings, ::reviewOverlay, { IlaShortcut.pin(this) }))
         }
     }
 

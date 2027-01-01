@@ -47,6 +47,23 @@ class ArcService : Service(), ArcHost {
         @Volatile var starting = false
             private set
 
+        // The shortcut and this service share the app process and its main looper.
+        // A posted service command would allow the bank to open before removal.
+        private var current: ArcService? = null
+
+        internal fun beginIlaLaunch(context: Context): Boolean {
+            val service = current
+            if (service != null) return service.beforeBank(IlaShortcut.PACKAGE_NAME)
+            // Don't start Edge Arc just to pause it. Cancel a pending sticky
+            // recovery if there is no live service to monitor this launch.
+            if (starting || context.arcPreferences().getBoolean("enabled", false)) stop(context)
+            return true
+        }
+
+        internal fun cancelIlaLaunch() {
+            current?.guard?.cancelLaunch()
+        }
+
         // Started from a visible activity, a tile tap or opted-in boot recovery.
         fun start(context: Context) {
             if (starting || running) return
@@ -80,6 +97,7 @@ class ArcService : Service(), ArcHost {
     private lateinit var params: WindowParams
     private var shortEdge = 0
     private var root: ArcView? = null
+    private var windowAdded = false
     private var guard: BankGuard? = null
     private var expanded = false
     private var acquiredFocus = false
@@ -107,6 +125,7 @@ class ArcService : Service(), ArcHost {
                 disable()
                 return START_NOT_STICKY
             }
+            current = this
             if (root == null) attach()
             return START_STICKY
         } catch (error: RuntimeException) {
@@ -149,6 +168,23 @@ class ArcService : Service(), ArcHost {
 
     private fun applyVisibility(hidden: Boolean) {
         val view = root ?: return
+        if (!hidden && !windowAdded) {
+            // A lock event or permission change can race with the worker result.
+            if (!unlock.active || !unlocked()) return
+            if (!store.prefs.enabled || !Settings.canDrawOverlays(this)) return disable()
+            try {
+                val display = requireNotNull(displays.getDisplay(Display.DEFAULT_DISPLAY))
+                readBounds(view, display)
+                view.refresh()
+                configure(view, store.prefs.left, store.prefs.height)
+                view.viewTreeObserver.addOnWindowFocusChangeListener(focusChanges)
+                windows.addView(view, params)
+                windowAdded = true
+            } catch (error: RuntimeException) {
+                fail(error)
+                return
+            }
+        }
         val visibility = if (hidden) View.GONE else View.VISIBLE
         if (view.visibility != visibility) {
             // BankGuard alone decides when the overlay may reappear. While it was
@@ -162,6 +198,32 @@ class ArcService : Service(), ArcHost {
             if (hidden) view.reset()
             else if (view.isAttachedToWindow) view.requestApplyInsets()
         }
+    }
+
+    private fun removeForBank(): Boolean {
+        val view = root ?: return false
+        if (!windowAdded) return !view.isAttachedToWindow
+        return try {
+            view.visibility = View.GONE
+            view.reset()
+            view.viewTreeObserver.removeOnWindowFocusChangeListener(focusChanges)
+            windows.removeViewImmediate(view)
+            windowAdded = false
+            !view.isAttachedToWindow && view.parent == null
+        } catch (error: RuntimeException) {
+            Log.w(TAG, "Could not remove the edge handle", error)
+            false
+        }
+    }
+
+    private fun beforeBank(pkg: String): Boolean {
+        val view = root ?: return false
+        if (!store.prefs.hideBanking || !hasUsageAccess()) {
+            // No trustworthy exit signal. Keep the full-stop fallback.
+            disable()
+            return !view.isAttachedToWindow && view.parent == null
+        }
+        return guard?.pause(pkg, System.currentTimeMillis(), direct = true) == true
     }
 
     private fun attach() {
@@ -181,7 +243,7 @@ class ArcService : Service(), ArcHost {
         displayState = display.state
         readBounds(view, display)
         view.visibility = View.GONE
-        guard = BankGuard(this, store, ::disable, ::applyVisibility)
+        guard = BankGuard(this, store, ::disable, ::removeForBank, ::applyVisibility)
         configure(view, store.prefs.left, store.prefs.height)
         view.setOnApplyWindowInsetsListener { _, insets ->
             // Do not resize the window from inside an insets/layout callback.
@@ -193,9 +255,7 @@ class ArcService : Service(), ArcHost {
             }
             insets
         }
-        view.viewTreeObserver.addOnWindowFocusChangeListener(focusChanges)
-        windows.addView(view, params)
-
+        // Add the window only after the initial protection check succeeds.
         windows.addCrossWindowBlurEnabledListener(mainExecutor, blurChanges)
         displays.registerDisplayListener(displayChanges, main)
         appOps.startWatchingMode(AppOpsManager.OPSTR_SYSTEM_ALERT_WINDOW, packageName, accessChanges)
@@ -262,6 +322,7 @@ class ArcService : Service(), ArcHost {
 
     private fun resize(left: Boolean = store.prefs.left, height: Float = store.prefs.height) {
         val view = root ?: return
+        if (!windowAdded) return
         try {
             configure(view, left, height)
             windows.updateViewLayout(view, params)
@@ -321,14 +382,14 @@ class ArcService : Service(), ArcHost {
         if (!store.prefs.hideBanking || !BankApps.matches(item.id.substringBefore('/'), item.label)) {
             return@selected store.launch(item)
         }
-        // Finish the current input event before removing its window. No Usage
-        // Access or foreground polling is needed for a shortcut we open ourselves.
+        // Finish the input event before removing its window.
         val view = root ?: return@selected false
         main.post {
             if (root !== view || !unlocked()) return@post
-            disable()
-            // Fail closed if the window could not be removed or the app changed.
-            if (view.isAttachedToWindow || !store.launch(item)) {
+            if (!beforeBank(item.id.substringBefore('/'))) {
+                Toast.makeText(this, R.string.ila_pause_failed, Toast.LENGTH_LONG).show()
+            } else if (!store.launch(item)) {
+                guard?.cancelLaunch()
                 Toast.makeText(this, R.string.bank_open_from_home, Toast.LENGTH_LONG).show()
             }
         }
@@ -433,6 +494,7 @@ class ArcService : Service(), ArcHost {
     }
 
     private fun detach() {
+        if (current === this) current = null
         running = false
         starting = false
         unlock.cancel()
@@ -451,7 +513,8 @@ class ArcService : Service(), ArcHost {
         view.setOnApplyWindowInsetsListener(null)
         runCatching { view.viewTreeObserver.removeOnWindowFocusChangeListener(focusChanges) }
         runCatching { view.dispose() }
-        runCatching { windows.removeViewImmediate(view) }
+        if (windowAdded) runCatching { windows.removeViewImmediate(view) }
+        windowAdded = false
     }
 
     override fun onDestroy() {

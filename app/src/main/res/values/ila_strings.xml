@@ -1,0 +1,8 @@
+<resources>
+    <string name="ila_short_label">ila via Arc</string>
+    <string name="ila_missing">The ila Bank app is unavailable on this profile.</string>
+    <string name="ila_already_pinned">The ila shortcut is already on your Home screen.</string>
+    <string name="ila_pin_unavailable">Couldn’t add the shortcut. Try opening ila from Edge Arc.</string>
+    <string name="ila_launch_failed">Couldn’t open ila. Check that the app is available and try again.</string>
+    <string name="ila_pause_failed">Couldn’t pause the handle. Turn Edge Arc off and try again.</string>
+</resources>

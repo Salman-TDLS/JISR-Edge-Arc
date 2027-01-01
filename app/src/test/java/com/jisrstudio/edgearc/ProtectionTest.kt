@@ -68,6 +68,19 @@ class ProtectionTest {
         activity.pause().stop().destroy()
     }
 
+    @Test fun shortcutSetupChecksForIlaWithoutChangingUserPermissions() {
+        usage(false)
+        store.update { it.copy(setup = true) }
+        val activity = Robolectric.buildActivity(ArcActivity::class.java).setup()
+        activity.get().window.decorView.tap(R.string.ui_ila_pin)
+        assertEquals(app.getString(R.string.ila_missing),
+            org.robolectric.shadows.ShadowToast.getTextOfLatestToast())
+        assertNull(shadowOf(app).nextStartedActivity)
+        assertFalse(app.hasUsageAccess())
+        assertFalse(store.prefs.enabled)
+        activity.pause().stop().destroy()
+    }
+
     @Test fun opensBatterySettingsWithoutRequestingExemption() {
         store.update { it.copy(setup = true) }
         val activity = Robolectric.buildActivity(ArcActivity::class.java).setup()

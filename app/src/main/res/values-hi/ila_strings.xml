@@ -1,0 +1,8 @@
+<resources>
+    <string name="ila_short_label">ila via Arc</string>
+    <string name="ila_missing">इस प्रोफ़ाइल में ila Bank ऐप उपलब्ध नहीं है।</string>
+    <string name="ila_already_pinned">ila का शॉर्टकट आपकी होम स्क्रीन पर पहले से है।</string>
+    <string name="ila_pin_unavailable">शॉर्टकट नहीं जोड़ा जा सका। Edge Arc से ila खोलकर देखें।</string>
+    <string name="ila_launch_failed">ila नहीं खुल सका। जाँचें कि ऐप उपलब्ध है और फिर से कोशिश करें।</string>
+    <string name="ila_pause_failed">हैंडल नहीं छिपाया जा सका। Edge Arc बंद करके फिर से कोशिश करें।</string>
+</resources>

@@ -12,6 +12,10 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
     </queries>
     <application
         android:allowBackup="false"
@@ -31,6 +35,10 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+        <!-- ShortcutManager runs pinned intents as this app. No public launch endpoint. -->
+        <activity android:name=".IlaShortcutActivity" android:exported="false"
+            android:theme="@android:style/Theme.NoDisplay" android:noHistory="true"
+            android:excludeFromRecents="true" android:taskAffinity="" />
         <service android:name=".ArcTileService"
             android:label="@string/tile_label"
             android:icon="@drawable/ic_tile"

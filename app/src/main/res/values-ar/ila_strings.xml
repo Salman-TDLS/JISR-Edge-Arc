@@ -1,0 +1,8 @@
+<resources>
+    <string name="ila_short_label">ila via Arc</string>
+    <string name="ila_missing">تطبيق بنك ila غير متاح في هذا الملف الشخصي.</string>
+    <string name="ila_already_pinned">اختصار ila موجود بالفعل على شاشتك الرئيسية.</string>
+    <string name="ila_pin_unavailable">تعذّرت إضافة الاختصار. جرّب فتح تطبيق ila من Edge Arc.</string>
+    <string name="ila_launch_failed">تعذّر فتح تطبيق ila. تأكّد من توفّره ثم أعد المحاولة.</string>
+    <string name="ila_pause_failed">تعذّر إخفاء المقبض مؤقتًا. أوقف Edge Arc ثم أعد المحاولة.</string>
+</resources>

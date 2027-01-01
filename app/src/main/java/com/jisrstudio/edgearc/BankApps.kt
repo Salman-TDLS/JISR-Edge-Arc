@@ -12,7 +12,7 @@ internal object BankApps {
         "mobi.foo.benefit", "mobi.foo.benefitmerchant",              // BenefitPay
         "com.nbb.mbbanking.sepa.master", "com.nbb.corpaccess",       // NBB
         "com.bbkonline.bbkdigital", "com.bbkonline.corponboarding",  // BBK
-        "com.bankabc.ilabank",                                       // ila
+        IlaShortcut.PACKAGE_NAME,                                    // ila
         "com.alsalambahrain.digitalbanking", "com.alsalambank.hummingbird",
         "com.veripark.bisbmobile", "com.bisb.bisbcorporate",
         "com.khbretail", "com.khbhafeez", "com.avanza.ambitwizz",    // Khaleeji

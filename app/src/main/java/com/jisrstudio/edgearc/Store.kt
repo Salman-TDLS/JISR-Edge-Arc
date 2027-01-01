@@ -158,6 +158,7 @@ class Store private constructor(private val app: Context) {
         }
         if (!next.enabled) edit.remove("enabledAt").remove("enabledBoot")
         edit.remove("pausedBoot") // Pre-0.8 builds kept a live service while paused.
+        if (!next.enabled) edit.remove("bankPauseBoot")
         edit.apply()
         prefs = next
         notifyListeners()

@@ -7,16 +7,18 @@
     <string name="ui_unrestricted">Sin restricciones</string>
     <string name="ui_battery_help">Si desaparece la pestaña, permite la actividad en segundo plano en los ajustes de batería del teléfono.</string>
     <string name="ui_privacy">Privacidad</string>
-    <string name="ui_bank">Detener al abrir apps bancarias</string>
-    <string name="ui_usage_title">¿Detectar apps bancarias abiertas fuera del panel?</string>
-    <string name="ui_usage_reason">Con el acceso a datos de uso, Edge Arc puede ver qué app acabas de abrir mientras la pestaña está activa. Si reconoce una app bancaria, se detiene hasta que vuelvas a activarlo. Puede tardar en detectar algunas apps o no detectarlas. Nunca guarda ni comparte tu actividad.</string>
+    <string name="ui_bank">Modo bancario</string>
+    <string name="ui_usage_title">¿Volver a mostrar la pestaña al salir de la app bancaria?</string>
+    <string name="ui_usage_reason">El acceso a datos de uso permite a Edge Arc detectar cuándo abres una app bancaria y cuándo sales de ella. La pestaña se oculta mientras usas la app y vuelve al cambiar a otra app o a la pantalla de inicio. La detección puede tardar. Tu actividad no sale del teléfono ni se guarda.</string>
     <string name="ui_usage_open">Abrir acceso a datos de uso</string>
-    <string name="ui_usage_help">Edge Arc se detiene antes de abrir una app bancaria reconocida desde el panel. Si la abres desde la pantalla de inicio, desactiva primero Edge Arc en los ajustes rápidos. El acceso a datos de uso permite detectarla después de abrirla.</string>
-    <string name="ui_usage_active">Edge Arc se detiene antes de abrir una app bancaria reconocida desde el panel. Si la abres desde el inicio, la detección puede tardar. Desactiva primero Edge Arc en los ajustes rápidos y vuelve a activarlo al terminar.</string>
-    <string name="ui_usage_disabled">La detención automática está desactivada. Desactiva Edge Arc en los ajustes rápidos antes de abrir tu banco.</string>
+    <string name="ui_usage_help">Permite el acceso a datos de uso una sola vez para que la pestaña vuelva automáticamente. Sin este permiso, al abrir una app bancaria desde Edge Arc, la pestaña se desactiva hasta que vuelvas a activarla.</string>
+    <string name="ui_usage_active">La pestaña desaparece en las apps bancarias reconocidas y vuelve al salir. Si usas el icono del banco, la detección puede tardar.</string>
+    <string name="ui_usage_disabled">Activa el modo bancario y permite el acceso a datos de uso para que la pestaña vuelva automáticamente.</string>
     <string name="ui_usage_grant">Configurar acceso a datos de uso</string>
+    <string name="ui_ila_pin">Añadir acceso directo a ila en la pantalla de inicio</string>
+    <string name="ui_ila_help">Toca «ila via Arc» para ocultar la pestaña antes de abrir ila.</string>
     <string name="ui_overlay_review">Detener y revisar el permiso de superposición</string>
     <string name="ui_bank_help">Si tu banco sigue bloqueando el acceso, pulsa aquí y desactiva Mostrar encima de otras apps para JISR Edge Arc en los ajustes de Android.</string>
-    <string name="bank_open_from_home">Edge Arc se ha detenido. Abre la app desde la pantalla de inicio.</string>
+    <string name="bank_open_from_home">No se pudo abrir la app. Comprueba que sigue instalada.</string>
     <string name="ui_settings_missing">Este ajuste no está disponible en tu teléfono.</string>
 </resources>
