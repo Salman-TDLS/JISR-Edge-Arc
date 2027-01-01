@@ -11,8 +11,16 @@ android {
         applicationId = "com.jisrstudio.edgearc"
         minSdk = 31
         targetSdk = 36
-        versionCode = 12
-        versionName = "0.8.1"
+        versionCode = 13
+        versionName = "0.8.2"
+    }
+    // Keep a test install separate from the normal, locally signed package.
+    buildTypes {
+        create("preview") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".preview082"
+            signingConfig = signingConfigs.getByName("debug")
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

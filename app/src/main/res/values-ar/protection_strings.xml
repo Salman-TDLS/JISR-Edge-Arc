@@ -18,7 +18,7 @@
     <string name="ui_ila_pin">إضافة اختصار ila إلى الشاشة الرئيسية</string>
     <string name="ui_ila_help">اضغط على «ila via Arc» لإخفاء المقبض قبل فتح تطبيق ila.</string>
     <string name="ui_overlay_review">الإيقاف ومراجعة إذن الظهور فوق التطبيقات</string>
-    <string name="ui_bank_help">إذا كان تطبيق البنك لا يزال يمنعك من الدخول، فاستخدم هذا الاختصار ثم عطّل خيار «الظهور في الأعلى» لتطبيق JISR Edge Arc في إعدادات Android.</string>
+    <string name="ui_bank_help">إذا كان تطبيق البنك لا يزال يمنعك من الدخول، فاضغط على الزر أعلاه ثم عطّل خيار «الظهور في الأعلى» لتطبيق JISR Edge Arc في إعدادات Android.</string>
     <string name="bank_open_from_home">تعذّر فتح التطبيق. تأكّد من أنه ما زال مثبّتًا.</string>
     <string name="ui_settings_missing">هذا الإعداد غير متاح على هاتفك.</string>
 </resources>

@@ -18,7 +18,7 @@
     <string name="ui_ila_pin">Add ila shortcut to Home screen</string>
     <string name="ui_ila_help">Tap “ila via Arc” to remove the handle before ila opens.</string>
     <string name="ui_overlay_review">Stop and review overlay permission</string>
-    <string name="ui_bank_help">If your bank still blocks access, use this shortcut and turn off Appear on top for JISR Edge Arc in Android settings.</string>
+    <string name="ui_bank_help">If your bank still blocks access, tap the button above, then turn off Appear on top for JISR Edge Arc in Android settings.</string>
     <string name="bank_open_from_home">Couldn’t open the app. Check that it’s still installed.</string>
     <string name="ui_settings_missing">This setting is unavailable on your phone.</string>
 </resources>

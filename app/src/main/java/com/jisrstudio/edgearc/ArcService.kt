@@ -28,11 +28,11 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewTreeObserver
+import android.view.Window
 import android.view.WindowInsets
 import android.view.WindowManager
 import android.view.WindowManager.LayoutParams as WindowParams
 import android.widget.Toast
-import java.util.function.Consumer
 import kotlin.math.roundToInt
 
 /** One window for the entire lifetime of a gesture, including the first swipe. */
@@ -101,7 +101,11 @@ class ArcService : Service(), ArcHost {
     private var guard: BankGuard? = null
     private var expanded = false
     private var acquiredFocus = false
-    private var blurEnabled = false
+    private lateinit var panel: Window
+    private val decor get() = panel.decorView
+    private var dismissProgress = 0f
+    private var backgroundRadius = 0
+    private var appliedWindowBlur = false
     private var appliedBlurPercent = -1
     private var rotation = -1
     private var screenHeight = 0
@@ -178,7 +182,7 @@ class ArcService : Service(), ArcHost {
                 view.refresh()
                 configure(view, store.prefs.left, store.prefs.height)
                 view.viewTreeObserver.addOnWindowFocusChangeListener(focusChanges)
-                windows.addView(view, params)
+                windows.addView(decor, params)
                 windowAdded = true
             } catch (error: RuntimeException) {
                 fail(error)
@@ -194,6 +198,7 @@ class ArcService : Service(), ArcHost {
                 search.clearKeyboard()
                 refreshHandle(view)
             }
+            decor.visibility = visibility
             view.visibility = visibility
             if (hidden) view.reset()
             else if (view.isAttachedToWindow) view.requestApplyInsets()
@@ -202,14 +207,15 @@ class ArcService : Service(), ArcHost {
 
     private fun removeForBank(): Boolean {
         val view = root ?: return false
-        if (!windowAdded) return !view.isAttachedToWindow
+        if (!windowAdded) return !view.isAttachedToWindow && !decor.isAttachedToWindow
         return try {
+            decor.visibility = View.GONE
             view.visibility = View.GONE
             view.reset()
             view.viewTreeObserver.removeOnWindowFocusChangeListener(focusChanges)
-            windows.removeViewImmediate(view)
+            windows.removeViewImmediate(decor)
             windowAdded = false
-            !view.isAttachedToWindow && view.parent == null
+            !view.isAttachedToWindow && !decor.isAttachedToWindow && decor.parent == null
         } catch (error: RuntimeException) {
             Log.w(TAG, "Could not remove the edge handle", error)
             false
@@ -221,7 +227,7 @@ class ArcService : Service(), ArcHost {
         if (!store.prefs.hideBanking || !hasUsageAccess()) {
             // No trustworthy exit signal. Keep the full-stop fallback.
             disable()
-            return !view.isAttachedToWindow && view.parent == null
+            return !view.isAttachedToWindow && !decor.isAttachedToWindow && decor.parent == null
         }
         return guard?.pause(pkg, System.currentTimeMillis(), direct = true) == true
     }
@@ -230,22 +236,25 @@ class ArcService : Service(), ArcHost {
         val display = requireNotNull(displays.getDisplay(Display.DEFAULT_DISPLAY))
         val context = createWindowContext(display, WindowParams.TYPE_APPLICATION_OVERLAY, null)
         windows = requireNotNull(context.getSystemService(WindowManager::class.java))
-        blurEnabled = windows.isCrossWindowBlurEnabled
-        params = WindowParams(1, 1, WindowParams.TYPE_APPLICATION_OVERLAY, 0, PixelFormat.TRANSLUCENT).apply {
+        val view = ArcView(context, this)
+        panel = PanelWindow.create(view)
+        params = panel.attributes.apply {
+            format = PixelFormat.TRANSLUCENT
+            windowAnimations = 0
             setTitle(getString(R.string.app_name))
             gravity = Gravity.TOP or Gravity.LEFT // Physical edges also in RTL.
             setFitInsetsTypes(0)
             layoutInDisplayCutoutMode = WindowParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
             softInputMode = WindowParams.SOFT_INPUT_ADJUST_NOTHING
         }
-        val view = ArcView(context, this)
         root = view
         displayState = display.state
         readBounds(view, display)
+        decor.visibility = View.GONE
         view.visibility = View.GONE
         guard = BankGuard(this, store, ::disable, ::removeForBank, ::applyVisibility)
         configure(view, store.prefs.left, store.prefs.height)
-        view.setOnApplyWindowInsetsListener { _, insets ->
+        decor.setOnApplyWindowInsetsListener { _, insets ->
             // Do not resize the window from inside an insets/layout callback.
             if (view.visibility == View.VISIBLE && search.update(insets)) main.post {
                 if (root === view && view.visibility == View.VISIBLE && !expanded &&
@@ -256,7 +265,6 @@ class ArcService : Service(), ArcHost {
             insets
         }
         // Add the window only after the initial protection check succeeds.
-        windows.addCrossWindowBlurEnabledListener(mainExecutor, blurChanges)
         displays.registerDisplayListener(displayChanges, main)
         appOps.startWatchingMode(AppOpsManager.OPSTR_SYSTEM_ALERT_WINDOW, packageName, accessChanges)
         appOps.startWatchingMode(AppOpsManager.OPSTR_GET_USAGE_STATS, packageName, accessChanges)
@@ -301,8 +309,10 @@ class ArcService : Service(), ArcHost {
             x = if (expanded) 0 else edge
             y = if (expanded) 0 else top
         }
+        PanelWindow.configure(params, expanded)
         appliedBlurPercent = store.prefs.blurPercent
-        PanelWindow.configure(params, expanded, blurEnabled, shortEdge, appliedBlurPercent)
+        appliedWindowBlur = store.prefs.windowBlur
+        updateBlur()
         // Exclusions are local to the view. Never reserve the rest of the edge.
         val exclusion = Rect(0, 0, handleWidth, handleHeight)
         if (expanded) exclusion.offset(edge, top)
@@ -325,7 +335,7 @@ class ArcService : Service(), ArcHost {
         if (!windowAdded) return
         try {
             configure(view, left, height)
-            windows.updateViewLayout(view, params)
+            windows.updateViewLayout(decor, params)
         } catch (error: RuntimeException) {
             // Unwind the current input event before detaching the root.
             main.post { if (root === view) fail(error) }
@@ -338,9 +348,7 @@ class ArcService : Service(), ArcHost {
 
     override fun expand() {
         if (expanded || root == null) return
-        // Recheck before showing the first frame, even if the phone has
-        // delayed a change notification while the handle was idle.
-        blurEnabled = windows.isCrossWindowBlurEnabled
+        dismissProgress = 0f
         expanded = true
         acquiredFocus = false
         resize()
@@ -349,8 +357,38 @@ class ArcService : Service(), ArcHost {
     override fun collapse() {
         if (!expanded) return
         expanded = false
+        dismissProgress = 0f
         acquiredFocus = false
         resize()
+    }
+
+    private fun updateBlur() {
+        val next = PanelWindow.applyBlur(params, expanded, appliedWindowBlur,
+            shortEdge, appliedBlurPercent, dismissProgress)
+        if (next == backgroundRadius) return
+        // A vendor rejecting this visual effect must not disable the handle.
+        try {
+            panel.setBackgroundBlurRadius(next)
+            backgroundRadius = next
+        } catch (error: RuntimeException) {
+            Log.w(TAG, "Window background blur unavailable", error)
+        }
+    }
+
+    override fun setDismissProgress(progress: Float) {
+        if (!expanded || !windowAdded || root == null) return
+        dismissProgress = progress
+        // The Window path redraws its own background. Only send LayoutParams
+        // to WindowManager when the integer screen radius actually changes.
+        val previous = params.blurBehindRadius
+        updateBlur()
+        if (previous != params.blurBehindRadius) {
+            try {
+                windows.updateViewLayout(decor, params)
+            } catch (error: RuntimeException) {
+                Log.w(TAG, "Could not update blur during dismissal", error)
+            }
+        }
     }
 
     private fun unlocked() = power.isInteractive && !keyguard.isKeyguardLocked &&
@@ -410,20 +448,14 @@ class ArcService : Service(), ArcHost {
         }
     }
 
-    private val blurChanges = Consumer<Boolean> { enabled ->
-        if (blurEnabled != enabled) {
-            blurEnabled = enabled
-            if (expanded) resize()
-        }
-    }
-
     private val storeChanges: () -> Unit = {
         if (!store.prefs.enabled) disable()
         else {
             unlock.refresh()
             root?.refresh()
             if (!expanded) root?.let(::refreshHandle)
-            else if (appliedBlurPercent != store.prefs.blurPercent) resize()
+            else if (appliedBlurPercent != store.prefs.blurPercent ||
+                appliedWindowBlur != store.prefs.windowBlur) resize()
         }
     }
 
@@ -509,11 +541,11 @@ class ArcService : Service(), ArcHost {
         runCatching { unregisterReceiver(screenChanges) }
         runCatching { appOps.stopWatchingMode(accessChanges) }
         runCatching { displays.unregisterDisplayListener(displayChanges) }
-        runCatching { windows.removeCrossWindowBlurEnabledListener(blurChanges) }
-        view.setOnApplyWindowInsetsListener(null)
+        updateBlur()
+        decor.setOnApplyWindowInsetsListener(null)
         runCatching { view.viewTreeObserver.removeOnWindowFocusChangeListener(focusChanges) }
         runCatching { view.dispose() }
-        if (windowAdded) runCatching { windows.removeViewImmediate(view) }
+        if (windowAdded) runCatching { windows.removeViewImmediate(decor) }
         windowAdded = false
     }
 

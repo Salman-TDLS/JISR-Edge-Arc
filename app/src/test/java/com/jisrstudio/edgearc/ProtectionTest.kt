@@ -68,13 +68,17 @@ class ProtectionTest {
         activity.pause().stop().destroy()
     }
 
-    @Test fun shortcutSetupChecksForIlaWithoutChangingUserPermissions() {
+    @Test fun privacyKeepsBankingAndPermissionControlsWithoutTheIlaPrompt() {
         usage(false)
         store.update { it.copy(setup = true) }
         val activity = Robolectric.buildActivity(ArcActivity::class.java).setup()
-        activity.get().window.decorView.tap(R.string.ui_ila_pin)
-        assertEquals(app.getString(R.string.ila_missing),
-            org.robolectric.shadows.ShadowToast.getTextOfLatestToast())
+        val labels = activity.get().window.decorView.descendants()
+            .filterIsInstance<TextView>().map { it.text.toString() }
+        assertTrue(app.getString(R.string.ui_bank) in labels)
+        assertTrue(app.getString(R.string.ui_usage_grant) in labels)
+        assertTrue(app.getString(R.string.ui_overlay_review) in labels)
+        assertFalse(app.getString(R.string.ui_ila_pin) in labels)
+        assertFalse(app.getString(R.string.ui_ila_help) in labels)
         assertNull(shadowOf(app).nextStartedActivity)
         assertFalse(app.hasUsageAccess())
         assertFalse(store.prefs.enabled)

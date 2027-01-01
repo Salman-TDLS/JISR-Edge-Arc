@@ -11,6 +11,7 @@ import android.widget.TextView
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
@@ -26,6 +27,28 @@ class BlurControlTest {
 
     private fun appearance() = settingsPage(app, store, {}, {}, {}).walk()
         .filterIsInstance<BlurControl>().single().walk()
+
+    @Test fun methodToggleKeepsStrengthAndUpdatesItsAccessibleState() {
+        store.update { Prefs(setup = true, blurPercent = 72) }
+        val activity = Robolectric.buildActivity(ArcActivity::class.java).setup()
+        val page = activity.get().window.decorView.walk()
+        val toggle = page.single { it.contentDescription == "Blur method" }
+        val slider = page.filterIsInstance<BlurControl>().single().walk().filterIsInstance<SeekBar>().single()
+        assertEquals("Screen", toggle.stateDescription)
+        assertTrue(toggle.performClick())
+        assertEquals("Window", toggle.stateDescription)
+        assertTrue(store.prefs.windowBlur)
+        assertTrue(app.arcPreferences().getBoolean("windowBlur", false))
+        assertEquals(72, slider.progress)
+        val rebuilt = settingsPage(app, store, {}, {}, {}).walk()
+        assertEquals("Window", rebuilt.single { it.contentDescription == "Blur method" }.stateDescription)
+        assertTrue(toggle.performClick())
+        assertEquals("Screen", toggle.stateDescription)
+        assertFalse(store.prefs.windowBlur)
+        assertFalse(app.arcPreferences().getBoolean("windowBlur", true))
+        assertEquals(72, store.prefs.blurPercent)
+        activity.pause().stop().destroy()
+    }
 
     @Test fun settingsSupportAccessibilityAndKeepTheLastSelection() {
         store.update { Prefs(setup = true) }

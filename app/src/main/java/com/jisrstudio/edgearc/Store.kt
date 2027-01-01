@@ -110,6 +110,7 @@ class Store private constructor(private val app: Context) {
             enabled = flag("enabled", false),
             startAfterRestart = flag("startAfterRestart", false),
             hideBanking = flag("hideBanking", true),
+            windowBlur = flag("windowBlur", false),
             blurPercent = (saved["blurPercent"] as? Int ?: 50).coerceIn(0, 100),
             swipe = flag("swipe", true),
             circle = flag("circle", true),
@@ -147,6 +148,7 @@ class Store private constructor(private val app: Context) {
             .putBoolean("startAfterRestart", next.startAfterRestart)
             .putBoolean("hideBanking", next.hideBanking)
             .putInt("blurPercent", next.blurPercent)
+            .putBoolean("windowBlur", next.windowBlur)
             .putBoolean("swipe", next.swipe).putBoolean("circle", next.circle)
             .putBoolean("panel", next.panel).putBoolean("line", next.line)
             .putBoolean("names", next.names).putBoolean("left", next.left)

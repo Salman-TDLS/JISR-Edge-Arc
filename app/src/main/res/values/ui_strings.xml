@@ -1,6 +1,6 @@
 <resources>
     <string name="ui_add">Add apps</string>
-    <string name="ui_blur_unavailable">Android has disabled blur behind the panel. Only the preview will change. Check power saving or Reduce transparency and blur.</string>
+    <string name="ui_blur_unavailable">Android reports that blur is unavailable. You can try both methods, but the panel may stay clear.</string>
     <string name="ui_appearance">Appearance</string>
     <string name="ui_cancel">Cancel</string>
     <string name="ui_circle">Circle</string>

@@ -1,4 +1,7 @@
 <resources>
     <string name="blur_title">Background blur</string>
     <string name="blur_off">Off</string>
+    <string name="blur_method">Blur method</string>
+    <string name="blur_screen">Screen</string>
+    <string name="blur_window">Window</string>
 </resources>

@@ -1,4 +1,7 @@
 <resources>
     <string name="blur_title">Hintergrundunschärfe</string>
     <string name="blur_off">Aus</string>
+    <string name="blur_method">Unschärfemethode</string>
+    <string name="blur_screen">Bildschirm</string>
+    <string name="blur_window">Fenster</string>
 </resources>

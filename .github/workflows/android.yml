@@ -1,0 +1,47 @@
+name: Android tests and preview APK
+on:
+  push:
+    branches: [main, 'android/*']
+    paths: ['app/**', 'gradle/**', '*.gradle.kts', 'gradle.properties', 'gradlew', '.github/workflows/android.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Check SDK
+        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+      - name: Build the independent phone test package
+        run: ./gradlew --no-daemon --stacktrace :app:assemblePreview
+      - name: Verify signature, version and package
+        run: |
+          set -eu
+          apk=app/build/outputs/apk/preview/app-preview.apk
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          "$tools/apksigner" verify --verbose --print-certs "$apk"
+          "$tools/aapt2" dump badging "$apk" > badging.txt
+          grep -F "package: name='com.jisrstudio.edgearc.preview082' versionCode='13' versionName='0.8.2'" badging.txt
+          cp "$apk" JISR_Edge_Arc_0.8.2.apk
+          sha256sum JISR_Edge_Arc_0.8.2.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Edge-Arc-preview
+          path: JISR_Edge_Arc_0.8.2.apk
+          if-no-files-found: error
+      - name: Run Android unit and interaction tests
+        run: ./gradlew --no-daemon :app:testDebugUnitTest
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Android-test-results
+          path: app/build/test-results/testDebugUnitTest/*.xml
+          if-no-files-found: ignore

@@ -121,6 +121,7 @@ class InteractionTest {
         assertTrue(host.active)
         assertTrue(v.walk().any { it.contentDescription == "All apps" })
         v.tap(20f,200f)
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(300))
         assertFalse(host.active)
         assertNull(host.opened)
     }
@@ -283,6 +284,7 @@ class InteractionTest {
         v.findText("Square")
         assertFalse(state.prefs.circle)
         v.tap(2f,6f)
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(300))
         assertFalse(host.active)
         val page = settingsPage(app,state,{},{},{})
         page.findText("Left")

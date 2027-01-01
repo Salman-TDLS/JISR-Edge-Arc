@@ -24,7 +24,7 @@ class HandleSearchTest {
         WindowInsets.Builder().setVisible(WindowInsets.Type.ime(), visible).build()
 
     private fun render(expanded: Boolean = false, inAppSearch: Boolean = false) {
-        PanelWindow.configure(params, expanded, blurEnabled = true)
+        PanelWindow.configure(params, expanded)
         search.applyTo(view, params, handle, expanded, inAppSearch)
     }
 
@@ -56,7 +56,7 @@ class HandleSearchTest {
     @Test fun touchPassesThroughAsSoonAsRetreatStarts() {
         render()
         search.update(keyboard(true))
-        PanelWindow.configure(params, false, true)
+        PanelWindow.configure(params, false)
         search.applyTo(view, params, handle, expanded = false, searchActive = false, retreating = true)
         assertTrue(search.hidden)
         assertTrue(params.alpha > 0f && params.alpha <= .8f)

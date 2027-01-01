@@ -107,7 +107,7 @@ class HandleUnlockTest {
         val params = Params(Params.TYPE_APPLICATION_OVERLAY)
         val search = HandleSearch()
         fun draw(editing: Boolean) {
-            PanelWindow.configure(params, expanded = false, blurEnabled = false)
+            PanelWindow.configure(params, expanded = false)
             search.applyTo(view, params, Rect(0, 0, 34, 116), expanded = false, searchActive = editing)
         }
         val keyboard = WindowInsets.Builder().setVisible(WindowInsets.Type.ime(), true).build()

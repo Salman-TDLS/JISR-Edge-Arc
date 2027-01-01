@@ -1,4 +1,7 @@
 <resources>
     <string name="blur_title">تمويه الخلفية</string>
     <string name="blur_off">إيقاف</string>
+    <string name="blur_method">طريقة التمويه</string>
+    <string name="blur_screen">الشاشة</string>
+    <string name="blur_window">النافذة</string>
 </resources>

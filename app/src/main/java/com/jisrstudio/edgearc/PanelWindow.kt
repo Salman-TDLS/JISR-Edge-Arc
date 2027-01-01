@@ -1,5 +1,10 @@
 package com.jisrstudio.edgearc
 
+import android.app.Dialog
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.view.View
+import android.view.Window
 import android.view.WindowManager.LayoutParams as WindowParams
 import kotlin.math.roundToInt
 
@@ -20,18 +25,41 @@ internal object PanelWindow {
         return scaledRadius(shortEdge, percent).roundToInt().coerceIn(1, 150)
     }
 
-    fun configure(params: WindowParams, expanded: Boolean, blurEnabled: Boolean,
-                  shortEdge: Int = 0, blurPercent: Int = 50) {
-        // Apply blur directly to the overlay that WindowManager actually displays.
-        val behind = if (expanded && blurEnabled) radius(shortEdge, blurPercent) else 0
+    // A plain view added to WindowManager has no Window API. Use the platform's
+    // floating decor for both modes so switching never adds a second overlay or
+    // transfers an in-progress gesture. ArcService alone attaches this decor.
+    fun create(view: View): Window {
+        val window = requireNotNull(Dialog(view.context, R.style.ArcOverlay).window)
+        window.setType(WindowParams.TYPE_APPLICATION_OVERLAY)
+        window.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        window.setDecorFitsSystemWindows(false)
+        window.setContentView(view)
+        window.decorView.setPadding(0, 0, 0, 0)
+        window.decorView.elevation = 0f
+        return window
+    }
+
+    fun configure(params: WindowParams, expanded: Boolean) {
         with(params) {
             flags = WindowParams.FLAG_LAYOUT_IN_SCREEN or WindowParams.FLAG_HARDWARE_ACCELERATED or
                 WindowParams.FLAG_NOT_TOUCH_MODAL
             flags = flags or if (expanded) WindowParams.FLAG_ALT_FOCUSABLE_IM
                 else WindowParams.FLAG_NOT_FOCUSABLE
-            if (behind > 0) flags = flags or WindowParams.FLAG_BLUR_BEHIND
-            setBlurBehindRadius(behind)
             dimAmount = 0f
         }
+    }
+
+    // Intentionally ask the selected API even when Android reports blur unavailable.
+    // That report is useful in Appearance but Android decides what gets composited.
+    // Both paths use the same radius curve and clear the other method explicitly.
+    fun applyBlur(params: WindowParams, expanded: Boolean, windowBlur: Boolean,
+                  shortEdge: Int, percent: Int, dismissProgress: Float): Int {
+        val px = if (!expanded) 0 else
+            (radius(shortEdge, percent) * (1f - dismissProgress.coerceIn(0f, 1f))).roundToInt()
+        val behind = if (windowBlur) 0 else px
+        params.flags = if (behind > 0) params.flags or WindowParams.FLAG_BLUR_BEHIND
+            else params.flags and WindowParams.FLAG_BLUR_BEHIND.inv()
+        params.setBlurBehindRadius(behind)
+        return if (windowBlur) px else 0
     }
 }

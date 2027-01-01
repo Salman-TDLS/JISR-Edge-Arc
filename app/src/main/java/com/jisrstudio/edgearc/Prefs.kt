@@ -13,7 +13,8 @@ data class Prefs(
     val pins: List<String> = emptyList(),
     val startAfterRestart: Boolean = false,
     val hideBanking: Boolean = true,
-    val blurPercent: Int = 50
+    val blurPercent: Int = 50,
+    val windowBlur: Boolean = false
 )
 
 /** A drop inserts at the destination index without rearranging other shortcuts. */

@@ -1,4 +1,7 @@
 <resources>
     <string name="blur_title">Flou d’arrière-plan</string>
     <string name="blur_off">Désactivé</string>
+    <string name="blur_method">Méthode de flou</string>
+    <string name="blur_screen">Écran</string>
+    <string name="blur_window">Fenêtre</string>
 </resources>

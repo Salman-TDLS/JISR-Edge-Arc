@@ -1,4 +1,7 @@
 <resources>
     <string name="blur_title">Desfoque do fundo</string>
     <string name="blur_off">Desativado</string>
+    <string name="blur_method">Método de desfoque</string>
+    <string name="blur_screen">Tela</string>
+    <string name="blur_window">Janela</string>
 </resources>

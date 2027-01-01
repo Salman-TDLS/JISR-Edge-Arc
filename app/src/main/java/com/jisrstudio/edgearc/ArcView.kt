@@ -30,6 +30,7 @@ import kotlin.math.*
 interface ArcHost {
     fun expand()
     fun collapse()
+    fun setDismissProgress(progress: Float) {}
     fun position(left: Boolean, height: Float)
     fun launch(item: Entry)
     fun info(item: Entry)
@@ -87,6 +88,7 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
     }
     private var landing: Landing? = null
     private var expanded = false
+    private var dismissAnim: ValueAnimator? = null
     private lateinit var g: ArcGeometry
     private var displayHeight = 1f
     private var initialHeight = 0f
@@ -214,7 +216,42 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
         notice = 0
     }
 
+    // Keep the window expanded until the last frame. Only its content fades,
+    // so the handle stays visible and the window can shrink without a flash.
+    private fun dismissPanel() {
+        if (!expanded || dismissAnim != null) return
+        if (!isAttachedToWindow || !isShown || !ValueAnimator.areAnimatorsEnabled()) return reset()
+        scene.animate().cancel()
+        val content = sheet ?: scene
+        val initialAlpha = content.alpha
+        val fade = ValueAnimator.ofFloat(0f, 1f)
+        dismissAnim = fade
+        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        removeTargets()
+        fade.duration = 170
+        fade.interpolator = PathInterpolator(.33f, 0f, .35f, 1f)
+        fade.addUpdateListener {
+            if (dismissAnim === it) {
+                val fraction = it.animatedValue as Float
+                content.alpha = initialAlpha * (1f - fraction)
+                host.setDismissProgress(fraction)
+            }
+        }
+        fade.addListener(object : AnimatorListenerAdapter() {
+            override fun onAnimationEnd(animation: Animator) {
+                if (dismissAnim !== animation) return
+                dismissAnim = null
+                reset()
+            }
+        })
+        fade.start()
+    }
+
     fun reset() {
+        // Lock, banking, interruption and disposal always take effect immediately.
+        val fade = dismissAnim
+        dismissAnim = null
+        fade?.cancel()
         handleMotion.reset()
         val wasExpanded = expanded
         expanded = false
@@ -332,6 +369,7 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
     }
 
     fun back() {
+        if (dismissAnim != null) return
         if (expanded && (menu >= 0 || moving >= 0 || folder >= 0 || pickup != null)) {
             val closing = folderFrame
             val amount = folderAmount
@@ -347,6 +385,7 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (dismissAnim != null) return true
         if (expanded && (event.keyCode == KeyEvent.KEYCODE_BACK || event.keyCode == KeyEvent.KEYCODE_ESCAPE)) {
             if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) back()
             return true
@@ -360,6 +399,7 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
 
     // Companion controls give keyboard and screen reader users the same targets as the Canvas.
     private fun attachTargets() {
+        if (dismissAnim != null) return
         removeTargets()
         for (hit in hits) {
             val half = max(24*d, hit.halfWidth)
@@ -729,8 +769,7 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
 
     private fun activate(hit: Hit?) {
         when (hit?.role) {
-            null -> reset()
-            Role.HANDLE -> reset()
+            null, Role.HANDLE -> dismissPanel()
             Role.ADD -> { reset(); host.openManager() }
             Role.APP -> {
                 val index = hit.index
@@ -783,6 +822,7 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (dismissAnim != null) return true
         val a = event.actionMasked
         if (a == MotionEvent.ACTION_DOWN) {
             routingSheet = sheet?.let { event.x >= it.left && event.x < it.right &&
@@ -957,7 +997,7 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
                     val f1 = fan
                     val angle = Math.toDegrees(atan2((f.origin.y-g.y).toDouble(), ((f.origin.x-g.x)*g.sign).toDouble())).toFloat()
                     // An extra rapid tap on a disappearing triangle is harmless.
-                    if (angle in f1.start..f1.last) reset()
+                    if (angle in f1.start..f1.last) dismissPanel()
                 }
             }
             Mode.WAIT -> Unit

@@ -36,20 +36,23 @@ class PanelWindowTest {
         override fun openManager() = error("Unexpected editor")
     }
 
-    @Test fun useModerateBlurOnlyWhileOpenAndEnabled() {
+    @Test fun switchingMethodsClearsTheOtherRequestAndNeverDims() {
         val params = Params(Params.TYPE_APPLICATION_OVERLAY)
         fun has(mask: Int) = params.flags and mask != 0
-        for (enabled in listOf(true, false, true)) {
-            PanelWindow.configure(params, true, enabled, 1080)
+        for (window in listOf(false, true, false)) {
+            PanelWindow.configure(params, true)
+            val background = PanelWindow.applyBlur(params, true, window, 1080, 50, 0f)
             assertEquals(Params.TYPE_APPLICATION_OVERLAY, params.type)
-            assertEquals(enabled, has(Params.FLAG_BLUR_BEHIND))
-            assertEquals(if (enabled) 48 else 0, params.blurBehindRadius)
+            assertEquals(!window, has(Params.FLAG_BLUR_BEHIND))
+            assertEquals(if (window) 0 else 48, params.blurBehindRadius)
+            assertEquals(if (window) 48 else 0, background)
             assertTrue(has(Params.FLAG_NOT_TOUCH_MODAL))
             assertFalse(has(Params.FLAG_NOT_FOCUSABLE))
             assertFalse(has(Params.FLAG_DIM_BEHIND))
             assertEquals(0f, params.dimAmount, 0f)
         }
-        PanelWindow.configure(params, false, true)
+        PanelWindow.configure(params, false)
+        assertEquals(0, PanelWindow.applyBlur(params, false, true, 1080, 50, 0f))
         assertFalse(has(Params.FLAG_DIM_BEHIND or Params.FLAG_BLUR_BEHIND))
         assertEquals(0, params.blurBehindRadius)
         assertTrue(has(Params.FLAG_NOT_FOCUSABLE))
@@ -86,22 +89,29 @@ class PanelWindowTest {
         assertEquals(150, PanelWindow.radius(2000, 100))
     }
 
-    @Test fun sliderChangesTheOverlayRadiusAndOffClearsBothRadiusAndFlag() {
+    @Test fun sliderAndFadeClearBothPathsWithoutChangingFocus() {
         val params = Params(Params.TYPE_APPLICATION_OVERLAY)
-        fun check(percent: Int, px: Int, enabled: Boolean = true, open: Boolean = true) {
-            PanelWindow.configure(params, open, enabled, 1080, percent)
-            assertEquals(px, params.blurBehindRadius)
-            assertEquals(px > 0, params.flags and Params.FLAG_BLUR_BEHIND != 0)
-            assertEquals(0, params.flags and Params.FLAG_DIM_BEHIND)
-            assertEquals(0f, params.dimAmount, 0f)
+        for (window in listOf(false, true)) {
+            fun check(percent: Int, px: Int, fade: Float = 0f, open: Boolean = true) {
+                PanelWindow.configure(params, open)
+                val background = PanelWindow.applyBlur(params, open, window, 1080, percent, fade)
+                assertEquals(if (window) px else 0, background)
+                assertEquals(if (window) 0 else px, params.blurBehindRadius)
+                assertEquals(!window && px > 0, params.flags and Params.FLAG_BLUR_BEHIND != 0)
+                assertEquals(!open, params.flags and Params.FLAG_NOT_FOCUSABLE != 0)
+                assertEquals(0, params.flags and Params.FLAG_DIM_BEHIND)
+                assertEquals(0f, params.dimAmount, 0f)
+            }
+            check(25, 24)
+            check(100, 97)
+            check(0, 0)
+            check(1, 1)
+            check(50, 48)
+            check(50, 24, .5f)
+            check(50, 0, 1f)
+            check(75, 73)
+            check(75, 0, open = false)
         }
-        check(25, 24)
-        check(100, 97)
-        check(0, 0)
-        check(1, 1)
-        check(75, 0, enabled = false)
-        check(75, 73)
-        check(75, 0, open = false)
     }
 
     private val motor get() = shadowOf(requireNotNull(app.getSystemService(Vibrator::class.java)))

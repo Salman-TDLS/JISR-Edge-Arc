@@ -317,8 +317,7 @@ internal fun settingsPage(
     usage: () -> Unit = {},
     addTile: () -> Unit = {},
     notificationSettings: () -> Unit = {},
-    overlaySettings: () -> Unit = {},
-    pinIla: () -> Unit = {}
+    overlaySettings: () -> Unit = {}
 ): View = context.page {
     addView(context.row().apply {
         setPaddingRelative(context.dp(3), 0, 0, context.dp(12))
@@ -373,14 +372,19 @@ internal fun settingsPage(
             })
         }
         divider()
+        addView(Setting(context, R.string.blur_method, store, { it.windowBlur },
+            R.string.blur_window, R.string.blur_screen) {
+            store.update { it.copy(windowBlur = !it.windowBlur) }
+        })
+        divider()
         addView(BlurControl(context, store, previewView), Ui.match, Ui.wrap)
         addView(context.hintText().apply {
             setText(R.string.ui_blur_unavailable)
             val manager = requireNotNull(context.getSystemService(WindowManager::class.java))
             val update = Consumer<Boolean> { enabled ->
-                visibility = if (enabled) View.GONE else View.VISIBLE
+                visibility = if (enabled || store.prefs.blurPercent == 0) View.GONE else View.VISIBLE
             }
-            update.accept(manager.isCrossWindowBlurEnabled)
+            bindStore(store) { update.accept(manager.isCrossWindowBlurEnabled) }
             addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
                 override fun onViewAttachedToWindow(v: View) {
                     manager.addCrossWindowBlurEnabledListener(context.mainExecutor, update)
@@ -423,9 +427,6 @@ internal fun settingsPage(
         addView(help)
         val grant = context.button(R.string.ui_usage_grant, click = usage)
         addView(grant, Ui.match, Ui.wrap)
-        divider()
-        addView(context.button(R.string.ui_ila_pin, click = pinIla), Ui.match, Ui.wrap)
-        addView(context.hintText().apply { setText(R.string.ui_ila_help) })
         divider()
         addView(context.button(R.string.ui_overlay_review, click = overlaySettings), Ui.match, Ui.wrap)
         addView(context.hintText().apply { setText(R.string.ui_bank_help) })

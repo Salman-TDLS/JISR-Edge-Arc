@@ -47,9 +47,17 @@ class UnlockServiceTest {
             val field = ArcService::class.java.getDeclaredField("root").apply { isAccessible = true }
             val view = field.get(service) as ArcView
             assertTrue(view.isShown)
-            repeat(3) {
+            val surface = view.rootView
+            for (window in listOf(false, true, false)) {
+                Store.get(app).update { it.copy(windowBlur = window, blurPercent = 50) }
                 view.performClick()
                 main.idle()
+                assertSame(surface, view.rootView)
+                val open = surface.layoutParams as LayoutParams
+                assertEquals(LayoutParams.TYPE_APPLICATION_OVERLAY, open.type)
+                assertEquals(!window, open.blurBehindRadius > 0)
+                assertEquals(!window, open.flags and LayoutParams.FLAG_BLUR_BEHIND != 0)
+                service.setDismissProgress(.6f)
                 lock.setKeyguardLocked(true)
                 send(Intent.ACTION_SCREEN_OFF)
                 assertFalse(view.isShown)
@@ -63,6 +71,8 @@ class UnlockServiceTest {
                 assertTrue(view.isShown)
                 val params = view.rootView.layoutParams as LayoutParams
                 assertTrue(params.width > 0 && params.height > 0)
+                assertEquals(0, params.blurBehindRadius)
+                assertEquals(0, params.flags and LayoutParams.FLAG_BLUR_BEHIND)
                 assertEquals(1f, params.alpha, 0f)
                 assertEquals(0, params.flags and LayoutParams.FLAG_NOT_TOUCHABLE)
                 assertTrue(Store.get(app).prefs.enabled)
