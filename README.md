@@ -1,9 +1,9 @@
 # JISR Edge Arc
 
-| Android 12+ · 0.8.1 | iPhone · iOS 17+ · 0.1.0 |
+| Android 12+ · 0.8.2 preview | iPhone · iOS 17+ · 0.1.0 |
 | --- | --- |
 | **[Download Android APK](https://github.com/Salman-TDLS/JISR-Edge-Arc/raw/refs/heads/main/downloads/JISR_Edge_Arc.apk)** | **[Download iOS Xcode project](https://github.com/Salman-TDLS/JISR-Edge-Arc/raw/refs/heads/main/downloads/JISR_Edge_Arc_Xcode.zip)** |
-| Open the APK and tap **Install** or **Update** from 0.8.0. | Open on a Mac. iPhone installation requires Apple signing. |
+| Open the APK and tap **Install**. It appears as **Edge Arc 0.8.2**. | Open on a Mac. iPhone installation requires Apple signing. |
 
 I wanted to put my six most-used shortcuts within reach of one thumb. On Android, I pull them out from the side of the screen. On iPhone, I tap a Home Screen widget.
 
@@ -14,6 +14,8 @@ The small widget opens the arc. Medium and large widgets let you tap a shortcut 
 **The iPhone build is for testing.** This ZIP contains the app and widget source. It won’t install from Safari. The [iPhone setup guide](docs/iphone.md) covers running it in Xcode, signing it for your phone and adding the widget. There’s no TestFlight invite yet.
 
 ## Android
+
+**Testing 0.8.2 with an older version installed?** Turn the old handle off first. The preview installs alongside it and has its own permissions, pins and Quick Settings tile. Your old setup stays in place. To switch back, turn the preview off and re-enable the original.
 
 Swipe in from the slate gray tab at the edge of your screen, slide to an app, and lift your thumb to open it. A short swipe leaves the arc open if you'd rather tap. The touch area extends above, below and beside the tab, so you don’t have to hit it exactly.
 
@@ -42,21 +44,19 @@ Swipe in from the slate gray tab at the edge of your screen, slide to an app, an
   </tr>
 </table>
 
-These Android 15 screens were rendered with Robolectric using sample apps. The top row shows the overlay on a sample wallpaper with system blur turned off.
+These Android 15 screenshots use sample apps from the previous build. Version 0.8.2 adds a blur method switch above the slider.
 
 ### First use
 
-Open **JISR Edge Arc**, tap **Enable Edge Arc**, and allow **Display over other apps**. In **Manage apps**, pick up to six shortcuts. You can use one slot for **All apps**.
+Open **Edge Arc 0.8.2**, tap **Enable Edge Arc**, and allow **Display over other apps**. In **Manage apps**, pick up to six shortcuts. You can use one slot for **All apps**.
 
 Drag the handle up or down until it sits where your thumb naturally rests. Hold the handle and tap **Handle side** to switch between **Left** and **Right**. The same switch is in [settings](docs/screenshots/settings.png).
 
 The tab stretches as you pull. It slides out of sight while you search in Edge Arc or type with the on-screen keyboard, then slides back when you finish.
 
-**Coming from 0.7.2 or earlier?** This test APK uses a different signing key. Android requires you to uninstall the old Edge Arc first, which clears its settings, pins and folders. Make a note of those before switching.
-
 ### Add Edge Arc to Quick Settings
 
-Open the app, tap **Add to Quick Settings** under **Manage apps**, then confirm **Add**. On Android 12, open the Quick Settings panel, tap the pencil or **Edit** and drag **Edge Arc** into place.
+Open the app, tap **Add to Quick Settings** under **Manage apps**, then confirm **Add**. On Android 12, open the Quick Settings panel, tap the pencil or **Edit** and drag **Edge Arc 0.8.2** into place.
 
 Tap the tile to turn the handle on or off. Hold the tile to open settings. Removing the tile leaves the handle as you set it.
 
@@ -74,27 +74,20 @@ These folders live in Edge Arc. They don’t sync with Samsung One UI Home. Remo
 - Turn on **Start after restart** to bring the handle back after you restart and unlock your phone. If you switch it off from the tile or the app, it stays off.
 - If your phone keeps closing the panel, tap **Battery settings**. You can allow background activity there. Some phones delay startup when battery use is restricted.
 
-### Open ila with one tap
+### Banking mode
 
-Set this up once in **JISR Edge Arc → [Privacy](docs/screenshots/privacy.png)**.
+In **Privacy**, leave **Banking mode** on and allow **Usage Access** so the handle can return automatically. Opening a recognized bank from the arc removes the window first. If you open a bank from Home, detection can happen after the app starts. When the bank has left the screen and Home or another app stays in front for about a second, the handle returns.
 
-1. Leave **Banking mode** on and allow **Usage Access** if prompted. This lets the handle come back automatically.
-2. Tap **Add ila shortcut to Home screen** and confirm **Add**.
-3. Use **ila via Arc** on your Home screen. The shortcut has the Edge Arc cat icon. It opens the installed ila app directly.
+If you turn the handle off yourself, it stays off. Without Usage Access, opening a bank from the arc turns the handle off until you switch it back on. **Privacy → Stop and review overlay permission** takes you to Android settings if the bank still blocks access. Edge Arc uses no Accessibility service.
 
-Edge Arc removes its window before opening ila. When the bank is off screen and Home or another app stays in front for about a second, the handle returns. Turning Edge Arc off yourself cancels automatic return. If Android cannot confirm that you left, the handle stays away.
+### Compare the two blur methods
 
-### Other ways to open a bank
+In **Appearance**, set **Background blur** to 50%. Choose **Screen** under **Blur method** and open the panel over a page of text. Tap outside to fade it out. Switch to **Window** and try the same page again. The switch keeps your slider value.
 
-Banking mode also pauses the handle before you open a recognized bank from the arc. If you use a bank’s own icon, detection happens after the app starts and can be late. Without Usage Access the shortcut still removes the handle, but you’ll need to turn Edge Arc back on manually.
+- **Screen** asks Android to blur the screen behind the overlay.
+- **Window** asks Android to blur the area covered by the floating window. The open panel fills the screen, so the two results can look similar.
 
-The shortcut leaves Android permissions as they are. If your bank still blocks access, use **Privacy → Stop and review overlay permission** to turn off **Appear on top** for JISR Edge Arc. Edge Arc doesn’t use an Accessibility service.
-
-### Background blur
-
-In [Appearance](docs/screenshots/settings.png), drag **Background blur** from Off to 100%. Start at 50%. The small landscape previews the effect. Open the arc over an ordinary app to check how the real background looks.
-
-Android controls whether apps can blur other windows. If blur is unavailable, Appearance shows a note and remembers your choice. Power saving can switch blur off. The panel leaves the background clear when blur is off. Edge Arc never takes a screenshot.
+The small landscape is a sample. Android can leave both methods clear even when the sample changes. Off clears both blur requests. Edge Arc never captures the screen.
 
 ### A few useful gestures
 
