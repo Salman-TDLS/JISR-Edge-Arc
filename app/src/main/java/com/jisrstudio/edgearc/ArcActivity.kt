@@ -133,7 +133,7 @@ class ArcActivity : Activity() {
             display(settingsPage(this, store, {
                 if (store.prefs.enabled) disable() else beginEnable()
             }, { edit() }, { finish() }, ::batterySettings, ::requestUsage,
-                ::addTile, ::notificationSettings))
+                ::addTile, ::notificationSettings, ::reviewOverlay))
         }
     }
 
@@ -183,9 +183,7 @@ class ArcActivity : Activity() {
                 if (dialog?.isShowing == true) return
                 ask(R.string.ui_permission, R.string.ui_permission_reason, R.string.ui_open_settings, {
                     permissionStep = Step.OVERLAY
-                    val target = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                        Uri.fromParts("package", packageName, null))
-                    if (!openSettings(target) && !openSettings(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION))) {
+                    if (!openOverlaySettings()) {
                         permissionStep = Step.NONE
                         Toast.makeText(this, R.string.ui_settings_error, Toast.LENGTH_LONG).show()
                     }
@@ -230,6 +228,19 @@ class ArcActivity : Activity() {
     private fun finishUsagePrompt() {
         getPreferences(MODE_PRIVATE).edit().putBoolean("usage_explained", true).apply()
         permissionStep = Step.NONE
+    }
+
+    private fun openOverlaySettings(): Boolean {
+        val target = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+            Uri.fromParts("package", packageName, null))
+        return openSettings(target) || openSettings(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION))
+    }
+
+    private fun reviewOverlay() {
+        // Unlike first-time setup, returning from this screen must never start the handle.
+        permissionStep = Step.NONE
+        disable()
+        if (!openOverlaySettings()) unavailable()
     }
 
     private fun batterySettings() {

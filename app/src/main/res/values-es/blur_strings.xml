@@ -1,0 +1,4 @@
+<resources>
+    <string name="blur_title">Desenfoque del fondo</string>
+    <string name="blur_off">Desactivado</string>
+</resources>

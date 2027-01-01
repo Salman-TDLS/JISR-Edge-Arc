@@ -316,7 +316,8 @@ internal fun settingsPage(
     battery: () -> Unit = {},
     usage: () -> Unit = {},
     addTile: () -> Unit = {},
-    notificationSettings: () -> Unit = {}
+    notificationSettings: () -> Unit = {},
+    overlaySettings: () -> Unit = {}
 ): View = context.page {
     addView(context.row().apply {
         setPaddingRelative(context.dp(3), 0, 0, context.dp(12))
@@ -349,8 +350,9 @@ internal fun settingsPage(
         val config = resources.configuration
         val inline = config.screenWidthDp >= 340 && config.fontScale <= 1.3f
         val inset = context.dp(12)
+        val previewView = ArcPreview(context, store, false, compact = inline)
         val preview = FrameLayout(context).apply {
-            addView(ArcPreview(context, store, false, compact = inline), Ui.match, Ui.match)
+            addView(previewView, Ui.match, Ui.match)
             val add = context.button(R.string.ui_add, true, onManage)
             addView(add, FrameLayout.LayoutParams(Ui.wrap, Ui.wrap, Gravity.CENTER))
             bindStore(store) {
@@ -369,6 +371,8 @@ internal fun settingsPage(
                 setMargins(inset, context.dp(6), inset, inset)
             })
         }
+        divider()
+        addView(BlurControl(context, store, previewView), Ui.match, Ui.wrap)
         addView(context.hintText().apply {
             setText(R.string.ui_blur_unavailable)
             val manager = requireNotNull(context.getSystemService(WindowManager::class.java))
@@ -418,6 +422,9 @@ internal fun settingsPage(
         addView(help)
         val grant = context.button(R.string.ui_usage_grant, click = usage)
         addView(grant, Ui.match, Ui.wrap)
+        divider()
+        addView(context.button(R.string.ui_overlay_review, click = overlaySettings), Ui.match, Ui.wrap)
+        addView(context.hintText().apply { setText(R.string.ui_bank_help) })
         bindStore(store) {
             val enabled = store.prefs.hideBanking
             val access = enabled && context.hasUsageAccess()

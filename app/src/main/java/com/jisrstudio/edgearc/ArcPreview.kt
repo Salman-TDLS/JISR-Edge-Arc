@@ -5,6 +5,8 @@ import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.RenderEffect
+import android.graphics.RenderNode
 import android.graphics.Shader
 import android.graphics.drawable.Drawable
 import android.text.TextPaint
@@ -28,6 +30,10 @@ internal class ArcPreview(
     private val text = TextPaint(Paint.ANTI_ALIAS_FLAG)
     private var sky: Shader? = null
     private var icons = emptyList<Pair<String, Drawable>>()
+    private val landscape by lazy { RenderNode("Appearance landscape") }
+    private var landscapeLeft = false
+    private var samplePercent: Int? = null
+    private var lastSigma = 0f
 
     private var dragging = false
     private var leftEdge = false
@@ -145,21 +151,16 @@ internal class ArcPreview(
             floatArrayOf(0f, .61f, 1f), Shader.TileMode.CLAMP)
     }
 
-    override fun onDraw(canvas: Canvas) {
-        val w = width.toFloat()
-        val h = height.toFloat()
-        if (w <= 0 || h <= 0) return
-        val prefs = store.prefs
+    fun sampleBlur(percent: Int?) {
+        samplePercent = percent
+        invalidate()
+    }
+
+    private fun drawLandscape(canvas: Canvas, w: Float, h: Float) {
+        brush.alpha = 255
         brush.shader = sky
-        if (compact) {
-            val corner = context.dp(14).toFloat()
-            canvas.drawRoundRect(0f, 0f, w, h, corner, corner, brush)
-        } else canvas.drawPaint(brush)
+        canvas.drawPaint(brush)
         brush.shader = null
-        if (compact) {
-            drawMiniature(canvas, w, h)
-            return
-        }
         brush.color = 0xffffebbb.toInt()
         canvas.drawCircle(if (leftEdge) w*.73f else w*.27f, h*.4f, h*.107f, brush)
         // Layered hills keep the preview independent of wallpaper permissions.
@@ -177,6 +178,49 @@ internal class ArcPreview(
         hill(.56f, 1.03f, .38f, 0xff668477.toInt())
         hill(.72f, .54f, .68f, 0xff3b6458.toInt())
         hill(.8f, 1.11f, .56f, 0xff294e47.toInt())
+    }
+
+    // Only our illustration is in this display list. The tab, text and pins stay sharp.
+    private fun drawBackdrop(canvas: Canvas, w: Float, h: Float) {
+        if (!canvas.isHardwareAccelerated) {
+            // Software rendering skips clipToOutline.
+            val corner = context.dp(if (welcome) 26 else 14).toFloat()
+            canvas.clipPath(Path().apply { addRoundRect(0f, 0f, w, h, corner, corner, Path.Direction.CW) })
+        }
+        if (welcome || !canvas.isHardwareAccelerated) {
+            drawLandscape(canvas, w, h)
+            return
+        }
+        val node = landscape
+        if (node.setPosition(0, 0, width, height) || !node.hasDisplayList() || landscapeLeft != leftEdge) {
+            val background = node.beginRecording()
+            try {
+                drawLandscape(background, w, h)
+            } finally {
+                node.endRecording()
+            }
+            landscapeLeft = leftEdge
+        }
+        val percent = samplePercent ?: store.prefs.blurPercent
+        val sigma = PanelWindow.scaledRadius(minOf(width, height), percent) * .5f
+        if (lastSigma != sigma) {
+            node.setRenderEffect(if (sigma == 0f) null
+                else RenderEffect.createBlurEffect(sigma, sigma, Shader.TileMode.CLAMP))
+            lastSigma = sigma
+        }
+        canvas.drawRenderNode(node)
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        val w = width.toFloat()
+        val h = height.toFloat()
+        if (w <= 0 || h <= 0) return
+        val prefs = store.prefs
+        drawBackdrop(canvas, w, h)
+        if (compact) {
+            drawMiniature(canvas, w, h)
+            return
+        }
         val y = if (welcome) h*.5f else handle*h
         val d = minOf(h / 396f, y / 192f, (h - y) / 192f)
         val arc = ArcGeometry(0f, 0f, w, h, d, leftEdge, y)

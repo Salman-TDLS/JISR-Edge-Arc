@@ -7,14 +7,16 @@
     <string name="ui_unrestricted">Unrestricted</string>
     <string name="ui_battery_help">If the handle disappears, allow background activity in your phone’s battery settings.</string>
     <string name="ui_privacy">Privacy</string>
-    <string name="ui_bank">Hide in banking apps</string>
-    <string name="ui_usage_title">Hide Edge Arc in banking apps</string>
-    <string name="ui_usage_reason">While the handle is on, Edge Arc uses Usage Access to check which app is open. It hides the panel in banking apps it recognizes. Edge Arc checks this on your phone and never saves or shares your app activity. It may detect some apps late or miss them.</string>
+    <string name="ui_bank">Stop for banking apps</string>
+    <string name="ui_usage_title">Detect banking apps opened elsewhere?</string>
+    <string name="ui_usage_reason">Usage Access lets Edge Arc check which app just opened while the handle is on. If it recognizes a banking app, Edge Arc stops until you turn it on again. Detection can be late or miss an app. Your app activity is never saved or shared.</string>
     <string name="ui_usage_open">Open usage access</string>
-    <string name="ui_bank_paused">Handle paused. Open Edge Arc to resume.</string>
-    <string name="ui_usage_help">When you open a banking app from Edge Arc, the handle pauses until you reopen Edge Arc. Usage Access lets the handle return automatically and helps detect banking apps opened elsewhere.</string>
-    <string name="ui_usage_active">The handle hides in recognized banking apps. Detection may be delayed or miss an app.</string>
-    <string name="ui_usage_disabled">Android still hides the handle on screens that block overlays.</string>
+    <string name="ui_usage_help">Edge Arc stops before opening a recognized bank from the panel. For apps opened from Home, switch off the Edge Arc tile first. Usage Access adds detection after an app opens.</string>
+    <string name="ui_usage_active">Edge Arc stops before opening a recognized bank from the panel. Detection from Home can be late. Switch off the tile first, then turn it back on after banking.</string>
+    <string name="ui_usage_disabled">Automatic stopping is off. Switch off the Edge Arc tile before opening your bank.</string>
     <string name="ui_usage_grant">Set up Usage Access</string>
+    <string name="ui_overlay_review">Stop and review overlay permission</string>
+    <string name="ui_bank_help">If your bank still blocks access, use this shortcut and turn off Appear on top for JISR Edge Arc in Android settings.</string>
+    <string name="bank_open_from_home">Edge Arc stopped. Open the app from your Home screen.</string>
     <string name="ui_settings_missing">This setting is unavailable on your phone.</string>
 </resources>

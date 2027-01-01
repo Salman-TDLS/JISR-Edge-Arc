@@ -110,6 +110,7 @@ class Store private constructor(private val app: Context) {
             enabled = flag("enabled", false),
             startAfterRestart = flag("startAfterRestart", false),
             hideBanking = flag("hideBanking", true),
+            blurPercent = (saved["blurPercent"] as? Int ?: 50).coerceIn(0, 100),
             swipe = flag("swipe", true),
             circle = flag("circle", true),
             panel = flag("panel", true),
@@ -135,6 +136,7 @@ class Store private constructor(private val app: Context) {
     private fun commit(candidate: Prefs, remember: Boolean) {
         if (!PinOrder.valid(candidate.pins) || !candidate.pins.all(::isPin)) return
         val next = candidate.copy(
+            blurPercent = candidate.blurPercent.coerceIn(0, 100),
             height = candidate.height.takeIf { it.isFinite() }?.coerceIn(.38f, .66f) ?: prefs.height,
             pins = Collections.unmodifiableList(candidate.pins.toList())
         )
@@ -144,6 +146,7 @@ class Store private constructor(private val app: Context) {
             .putBoolean("setup", next.setup).putBoolean("enabled", next.enabled)
             .putBoolean("startAfterRestart", next.startAfterRestart)
             .putBoolean("hideBanking", next.hideBanking)
+            .putInt("blurPercent", next.blurPercent)
             .putBoolean("swipe", next.swipe).putBoolean("circle", next.circle)
             .putBoolean("panel", next.panel).putBoolean("line", next.line)
             .putBoolean("names", next.names).putBoolean("left", next.left)
@@ -154,7 +157,7 @@ class Store private constructor(private val app: Context) {
             edit.putInt("enabledBoot", HandleRecovery.bootCount(app))
         }
         if (!next.enabled) edit.remove("enabledAt").remove("enabledBoot")
-        if (!next.enabled || !next.hideBanking) edit.remove("pausedBoot")
+        edit.remove("pausedBoot") // Pre-0.8 builds kept a live service while paused.
         edit.apply()
         prefs = next
         notifyListeners()

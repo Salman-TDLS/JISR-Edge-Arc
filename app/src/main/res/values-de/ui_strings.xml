@@ -1,5 +1,6 @@
 <resources>
     <string name="ui_add">Apps hinzufügen</string>
+    <string name="ui_blur_unavailable">Android hat die Unschärfe hinter dem Panel deaktiviert. Nur die Vorschau ändert sich. Prüfe den Energiesparmodus und die Einstellung „Transparenz und Unschärfe reduzieren“.</string>
     <string name="ui_appearance">Darstellung</string>
     <string name="ui_cancel">Abbrechen</string>
     <string name="ui_circle">Kreis</string>

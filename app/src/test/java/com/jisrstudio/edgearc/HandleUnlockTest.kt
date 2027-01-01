@@ -76,28 +76,25 @@ class HandleUnlockTest {
         assertFalse(reports.any { it })
     }
 
-    @Test fun wakingDoesNotReleaseABankPause() {
+    @Test fun wakingRequiresUnlockEvenWithoutUsageAccess() {
         val ops = requireNotNull(app.getSystemService(AppOpsManager::class.java))
         shadowOf(ops).setMode(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), app.packageName,
             AppOpsManager.MODE_IGNORED)
         val store = Store.get(app)
         var hidden = true
-        val guard = BankGuard(app, store) { hide, _ -> hidden = hide }
+        val guard = BankGuard(app, store, { fail("No detection without Usage Access") }) { hidden = it }
         val gate = HandleUnlock(main, { unlocked }, guard::update)
         try {
             unlocked = true
             gate.wake()
             assertFalse(hidden)
-            guard.launchingBank(100L)
             gate.sleep()
             unlocked = false
             gate.wake()
+            assertTrue(hidden)
             unlocked = true
             advance(500)
             assertTrue(gate.active)
-            assertTrue(hidden)
-            store.settingsVisibility(true)
-            gate.refresh()
             assertFalse(hidden)
         } finally {
             gate.cancel()

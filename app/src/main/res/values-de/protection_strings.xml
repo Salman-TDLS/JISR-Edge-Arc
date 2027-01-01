@@ -7,14 +7,16 @@
     <string name="ui_unrestricted">Uneingeschränkt</string>
     <string name="ui_battery_help">Wenn der Griff verschwindet, erlaube in den Akkueinstellungen deines Smartphones die Hintergrundaktivität.</string>
     <string name="ui_privacy">Datenschutz</string>
-    <string name="ui_bank">In Banking-Apps ausblenden</string>
-    <string name="ui_usage_title">Edge Arc in Banking-Apps ausblenden</string>
-    <string name="ui_usage_reason">Bei aktivem Griff prüft Edge Arc mit dem Nutzungszugriff, welche App geöffnet ist. In erkannten Banking-Apps blendet Edge Arc die Leiste aus. Die Prüfung erfolgt auf deinem Smartphone. Edge Arc speichert deine App-Aktivitäten nicht und gibt sie nicht weiter. Manche Apps werden erst spät oder gar nicht erkannt.</string>
+    <string name="ui_bank">Bei Banking-Apps anhalten</string>
+    <string name="ui_usage_title">Auch außerhalb des Panels gestartete Banking-Apps erkennen?</string>
+    <string name="ui_usage_reason">Mit dem Nutzungszugriff kann Edge Arc bei aktivem Griff prüfen, welche App gerade geöffnet wurde. Erkennt Edge Arc eine Banking-App, bleibt es bis zum manuellen Einschalten aus. Die Erkennung kann zu spät kommen oder Apps übersehen. Deine App-Aktivitäten werden weder gespeichert noch geteilt.</string>
     <string name="ui_usage_open">Nutzungszugriff öffnen</string>
-    <string name="ui_bank_paused">Griff pausiert. Öffne Edge Arc, um ihn wieder einzublenden.</string>
-    <string name="ui_usage_help">Wenn du eine Banking-App über Edge Arc öffnest, bleibt der Griff bis zum nächsten Öffnen von Edge Arc ausgeblendet. Mit Nutzungszugriff kehrt der Griff automatisch zurück und Edge Arc kann auch anderswo geöffnete Banking-Apps erkennen.</string>
-    <string name="ui_usage_active">In erkannten Banking-Apps wird der Griff ausgeblendet. Manche Apps werden erst spät oder gar nicht erkannt.</string>
-    <string name="ui_usage_disabled">Android blendet den Griff weiterhin aus, wenn ein Bildschirm keine Einblendungen zulässt.</string>
+    <string name="ui_usage_help">Edge Arc hält an, bevor es eine erkannte Banking-App aus dem Panel öffnet. Schalte vor dem Öffnen vom Startbildschirm die Edge Arc-Kachel aus. Der Nutzungszugriff ermöglicht die Erkennung erst nach dem Öffnen.</string>
+    <string name="ui_usage_active">Edge Arc hält an, bevor es eine erkannte Banking-App aus dem Panel öffnet. Vom Startbildschirm aus kann die Erkennung zu spät kommen. Schalte die Kachel vorher aus und nach dem Banking wieder ein.</string>
+    <string name="ui_usage_disabled">Automatisches Anhalten ist aus. Schalte die Edge Arc-Kachel aus, bevor du deine Banking-App öffnest.</string>
     <string name="ui_usage_grant">Nutzungszugriff einrichten</string>
+    <string name="ui_overlay_review">Anhalten und Berechtigung für Einblendungen prüfen</string>
+    <string name="ui_bank_help">Blockiert deine Bank den Zugriff weiterhin, tippe hier und deaktiviere „Über anderen Apps einblenden“ für JISR Edge Arc in den Android-Einstellungen.</string>
+    <string name="bank_open_from_home">Edge Arc wurde angehalten. Öffne die App über den Startbildschirm.</string>
     <string name="ui_settings_missing">Diese Einstellung ist auf deinem Smartphone nicht verfügbar.</string>
 </resources>

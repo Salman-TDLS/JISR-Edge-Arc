@@ -75,27 +75,33 @@ class PanelWindowTest {
         assertEquals(0, opacity())
     }
 
-    @Test fun blurScalesWithTheDisplayAndDoesNotStack() {
+    @Test fun halfStrengthKeepsTheReferenceBlurOnDifferentDisplays() {
         assertEquals(34, PanelWindow.radius(768))
         assertEquals(48, PanelWindow.radius(1080))
         assertEquals(65, PanelWindow.radius(1440))
         assertEquals(150, PanelWindow.radius(4000))
-        val content = View(app)
-        val plain = PanelSurface.create(content, false)
-        assertSame(content, plain.root)
+        assertEquals(0, PanelWindow.radius(0, 100))
+        assertEquals(0, PanelWindow.radius(1080, -1))
+        assertEquals(97, PanelWindow.radius(1080, 101))
+        assertEquals(150, PanelWindow.radius(2000, 100))
+    }
+
+    @Test fun sliderChangesTheOverlayRadiusAndOffClearsBothRadiusAndFlag() {
         val params = Params(Params.TYPE_APPLICATION_OVERLAY)
-        PanelWindow.configure(params, true, true, 1080, plain)
-        assertEquals(48, params.blurBehindRadius)
-        val glass = PanelSurface.create(content, true)
-        assertNotSame(content, glass.root)
-        assertSame(glass.root, content.rootView)
-        PanelWindow.configure(params, true, true, 1080, glass)
-        assertEquals(0, params.blurBehindRadius)
-        assertEquals(0, params.flags and (Params.FLAG_DIM_BEHIND or Params.FLAG_BLUR_BEHIND))
-        PanelWindow.configure(params, false, true, 1080, glass)
-        assertEquals(0, params.blurBehindRadius)
-        PanelWindow.configure(params, true, false, 1080, glass)
-        assertEquals(0, params.blurBehindRadius)
+        fun check(percent: Int, px: Int, enabled: Boolean = true, open: Boolean = true) {
+            PanelWindow.configure(params, open, enabled, 1080, percent)
+            assertEquals(px, params.blurBehindRadius)
+            assertEquals(px > 0, params.flags and Params.FLAG_BLUR_BEHIND != 0)
+            assertEquals(0, params.flags and Params.FLAG_DIM_BEHIND)
+            assertEquals(0f, params.dimAmount, 0f)
+        }
+        check(25, 24)
+        check(100, 97)
+        check(0, 0)
+        check(1, 1)
+        check(75, 0, enabled = false)
+        check(75, 73)
+        check(75, 0, open = false)
     }
 
     private val motor get() = shadowOf(requireNotNull(app.getSystemService(Vibrator::class.java)))

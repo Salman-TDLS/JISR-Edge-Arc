@@ -79,58 +79,35 @@ class ProtectionTest {
         activity.pause().stop().destroy()
     }
 
-    @Test fun directLaunchPausesWithoutAccessUntilSettingsReopens() {
+    @Test fun overlayPermissionReviewStopsTheHandleAndReturningNeverRestartsIt() {
         usage(false)
-        var hidden = false
-        var manual = false
-        val guard = BankGuard(app, store) { hide, resume -> hidden = hide; manual = resume }
-        guard.update(true)
-        assertFalse(hidden)
-        guard.launchingBank(200L)
-        assertTrue(hidden && manual)
-        guard.launchFailed()
-        assertFalse(hidden)
-        guard.launchingBank(300L)
-        guard.update(false)
-        assertTrue(hidden)
-        guard.update(true)
-        assertTrue(hidden && manual)
-        guard.close()
-        val restarted = BankGuard(app, store) { hide, resume -> hidden = hide; manual = resume }
-        restarted.update(true)
-        assertTrue(hidden && manual)
-        store.settingsVisibility(true)
-        restarted.update(true)
-        assertFalse(hidden || manual)
-        assertFalse(app.arcPreferences().contains("pausedBoot"))
-        restarted.update(false)
-        assertTrue(hidden)
-        restarted.close()
+        store.update { it.copy(setup = true) }
+        val activity = Robolectric.buildActivity(ArcActivity::class.java).setup()
+        store.update { it.copy(enabled = true) }
+        activity.get().window.decorView.tap(R.string.ui_overlay_review)
+        assertFalse(store.prefs.enabled)
+        assertEquals(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, shadowOf(app).nextStartedActivity.action)
+        activity.pause()
+        org.robolectric.shadows.ShadowSettings.setCanDrawOverlays(true)
+        activity.resume()
+        assertFalse(store.prefs.enabled)
+        assertNull(shadowOf(app).nextStartedService)
+        activity.pause().stop().destroy()
     }
 
-    @Test fun recentResumeEventsOnlyAndNoPrematureReveal() {
+    @Test fun detectShortBankVisitsWithoutReplayingOldSessions() {
         usage(true)
         val manager = requireNotNull(app.getSystemService(UsageStatsManager::class.java))
         val events = shadowOf(manager)
         val time = System.currentTimeMillis()
         events.addEvent("other.launcher", time - 3000, UsageEvents.Event.ACTIVITY_RESUMED)
-        events.addEvent("mobi.foo.benefit", time - 1900, UsageEvents.Event.ACTIVITY_RESUMED)
+        events.addEvent("com.bankabc.ilabank", time - 1900, UsageEvents.Event.ACTIVITY_RESUMED)
         events.addEvent("other.launcher", time - 1000, UsageEvents.Event.ACTIVITY_STOPPED)
-        val protection = BankPause()
-        val latest = manager.latestResume(time - 4000, time)
-        assertEquals("mobi.foo.benefit", latest?.name)
-        protection.accept(latest, null)
-        assertTrue(protection.hidden)
-        protection.accept(manager.latestResume(time - 1100, time), null)
-        assertTrue(protection.hidden)
-        protection.pause(time)
-        protection.accept(ForegroundApp("other.launcher", time - 1), null)
-        assertTrue(protection.hidden)
-        protection.accept(ForegroundApp("other.launcher", time + 1), null)
-        assertFalse(protection.hidden)
-        protection.accept(ForegroundApp("org.sample", time + 2), "بنك البحرين")
-        assertTrue(protection.hidden)
-        protection.clear()
-        assertFalse(protection.hidden)
+        fun checkAt(start: Long) = manager.resumeToCheck(time - 4000, time, start, emptyList())?.name
+        assertEquals("com.bankabc.ilabank", checkAt(time))
+        events.addEvent("other.launcher", time - 500, UsageEvents.Event.ACTIVITY_RESUMED)
+        assertEquals("com.bankabc.ilabank", checkAt(time - 2500))
+        assertEquals("other.launcher", checkAt(time))
+        assertNull(manager.resumeToCheck(time - 100, time, time, emptyList()))
     }
 }

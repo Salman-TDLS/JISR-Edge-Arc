@@ -16,16 +16,6 @@
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/cat_foreground</item>
     </style>
 
-    <style name="EdgeGlass" parent="android:style/Theme.Material.NoActionBar">
-        <item name="android:windowIsTranslucent">true</item>
-        <item name="android:windowIsFloating">false</item>
-        <item name="android:windowBackground">@android:color/transparent</item>
-        <item name="android:windowContentOverlay">@null</item>
-        <item name="android:backgroundDimEnabled">false</item>
-        <item name="android:windowAnimationStyle">@null</item>
-        <item name="android:windowDrawsSystemBarBackgrounds">false</item>
-    </style>
-
     <style name="EdgePrompt" parent="android:style/Theme.Material.Light.Dialog.Alert">
         <item name="android:windowBackground">@drawable/edge_prompt</item>
         <item name="android:windowClipToOutline">true</item>

@@ -1,0 +1,4 @@
+<resources>
+    <string name="blur_title">Flou d’arrière-plan</string>
+    <string name="blur_off">Désactivé</string>
+</resources>

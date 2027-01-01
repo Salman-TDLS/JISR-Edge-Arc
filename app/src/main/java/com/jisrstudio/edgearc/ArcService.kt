@@ -78,14 +78,13 @@ class ArcService : Service(), ArcHost {
     private val keyguard by lazy { requireNotNull(getSystemService(KeyguardManager::class.java)) }
     private lateinit var windows: WindowManager
     private lateinit var params: WindowParams
-    private var surface: PanelSurface? = null
     private var shortEdge = 0
     private var root: ArcView? = null
     private var guard: BankGuard? = null
-    private var manualResume = false
     private var expanded = false
     private var acquiredFocus = false
     private var blurEnabled = false
+    private var appliedBlurPercent = -1
     private var rotation = -1
     private var screenHeight = 0
     private var arcMargin = 0
@@ -141,14 +140,14 @@ class ArcService : Service(), ArcHost {
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_status)
             .setContentTitle(getString(R.string.app_name))
-            .setContentText(getString(if (manualResume) R.string.ui_bank_paused else R.string.service_active))
+            .setContentText(getString(R.string.service_active))
             .setContentIntent(settings)
             .setCategory(Notification.CATEGORY_SERVICE)
             .setOnlyAlertOnce(true)
             .build()
     }
 
-    private fun applyVisibility(hidden: Boolean, paused: Boolean) {
+    private fun applyVisibility(hidden: Boolean) {
         val view = root ?: return
         val visibility = if (hidden) View.GONE else View.VISIBLE
         if (view.visibility != visibility) {
@@ -159,18 +158,9 @@ class ArcService : Service(), ArcHost {
                 search.clearKeyboard()
                 refreshHandle(view)
             }
-            surface?.root?.visibility = visibility
             view.visibility = visibility
             if (hidden) view.reset()
             else if (view.isAttachedToWindow) view.requestApplyInsets()
-        }
-        if (manualResume != paused) {
-            manualResume = paused
-            // A manual resume hint only matters where the system shows the notice.
-            val manager = getSystemService(NotificationManager::class.java)
-            if (manager?.areNotificationsEnabled() == true) {
-                runCatching { manager.notify(NOTIFICATION, notification()) }
-            }
         }
     }
 
@@ -191,10 +181,7 @@ class ArcService : Service(), ArcHost {
         displayState = display.state
         readBounds(view, display)
         view.visibility = View.GONE
-        val layer = PanelSurface.create(view, blurEnabled)
-        surface = layer
-        layer.root.visibility = View.GONE
-        guard = BankGuard(this, store, ::applyVisibility)
+        guard = BankGuard(this, store, ::disable, ::applyVisibility)
         configure(view, store.prefs.left, store.prefs.height)
         view.setOnApplyWindowInsetsListener { _, insets ->
             // Do not resize the window from inside an insets/layout callback.
@@ -207,7 +194,7 @@ class ArcService : Service(), ArcHost {
             insets
         }
         view.viewTreeObserver.addOnWindowFocusChangeListener(focusChanges)
-        windows.addView(layer.root, params)
+        windows.addView(view, params)
 
         windows.addCrossWindowBlurEnabledListener(mainExecutor, blurChanges)
         displays.registerDisplayListener(displayChanges, main)
@@ -254,7 +241,8 @@ class ArcService : Service(), ArcHost {
             x = if (expanded) 0 else edge
             y = if (expanded) 0 else top
         }
-        PanelWindow.configure(params, expanded, blurEnabled, shortEdge, surface)
+        appliedBlurPercent = store.prefs.blurPercent
+        PanelWindow.configure(params, expanded, blurEnabled, shortEdge, appliedBlurPercent)
         // Exclusions are local to the view. Never reserve the rest of the edge.
         val exclusion = Rect(0, 0, handleWidth, handleHeight)
         if (expanded) exclusion.offset(edge, top)
@@ -276,7 +264,7 @@ class ArcService : Service(), ArcHost {
         val view = root ?: return
         try {
             configure(view, left, height)
-            windows.updateViewLayout(surface?.root ?: view, params)
+            windows.updateViewLayout(view, params)
         } catch (error: RuntimeException) {
             // Unwind the current input event before detaching the root.
             main.post { if (root === view) fail(error) }
@@ -330,17 +318,23 @@ class ArcService : Service(), ArcHost {
     }
 
     override fun launch(item: Entry) = selected {
-        val protect = store.prefs.hideBanking &&
-            BankApps.matches(item.id.substringBefore('/'), item.label)
-        if (protect) guard?.launchingBank(System.currentTimeMillis())
-        var launched = false
-        try {
-            launched = store.launch(item)
-            launched
-        } finally {
-            if (protect && !launched) guard?.launchFailed()
+        if (!store.prefs.hideBanking || !BankApps.matches(item.id.substringBefore('/'), item.label)) {
+            return@selected store.launch(item)
         }
+        // Finish the current input event before removing its window. No Usage
+        // Access or foreground polling is needed for a shortcut we open ourselves.
+        val view = root ?: return@selected false
+        main.post {
+            if (root !== view || !unlocked()) return@post
+            disable()
+            // Fail closed if the window could not be removed or the app changed.
+            if (view.isAttachedToWindow || !store.launch(item)) {
+                Toast.makeText(this, R.string.bank_open_from_home, Toast.LENGTH_LONG).show()
+            }
+        }
+        true
     }
+
     override fun info(item: Entry) = selected { store.appInfo(item) }
     override fun openManager() = selected {
         startActivity(Intent(this, ArcActivity::class.java).putExtra("manage", true)
@@ -368,6 +362,7 @@ class ArcService : Service(), ArcHost {
             unlock.refresh()
             root?.refresh()
             if (!expanded) root?.let(::refreshHandle)
+            else if (appliedBlurPercent != store.prefs.blurPercent) resize()
         }
     }
 
@@ -443,7 +438,6 @@ class ArcService : Service(), ArcHost {
         unlock.cancel()
         guard?.close()
         guard = null
-        manualResume = false
         val view = root ?: return
         root = null
         expanded = false
@@ -457,8 +451,7 @@ class ArcService : Service(), ArcHost {
         view.setOnApplyWindowInsetsListener(null)
         runCatching { view.viewTreeObserver.removeOnWindowFocusChangeListener(focusChanges) }
         runCatching { view.dispose() }
-        runCatching { windows.removeViewImmediate(surface?.root ?: view) }
-        surface = null
+        runCatching { windows.removeViewImmediate(view) }
     }
 
     override fun onDestroy() {

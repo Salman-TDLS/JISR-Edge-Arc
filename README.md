@@ -1,9 +1,9 @@
 # JISR Edge Arc
 
-| Android 12+ · 0.7.2 | iPhone · iOS 17+ · 0.1.0 |
+| Android 12+ · 0.8.0 | iPhone · iOS 17+ · 0.1.0 |
 | --- | --- |
 | **[Download Android APK](https://github.com/Salman-TDLS/JISR-Edge-Arc/raw/refs/heads/main/downloads/JISR_Edge_Arc.apk)** | **[Download iOS Xcode project](https://github.com/Salman-TDLS/JISR-Edge-Arc/raw/refs/heads/main/downloads/JISR_Edge_Arc_Xcode.zip)** |
-| Open the APK and tap **Install** or **Update**. | Open on a Mac. iPhone installation requires Apple signing. |
+| Open the APK and tap **Install**. This test build needs a fresh install. | Open on a Mac. iPhone installation requires Apple signing. |
 
 I wanted to put my six most-used shortcuts within reach of one thumb. On Android, I pull them out from the side of the screen. On iPhone, I tap a Home Screen widget.
 
@@ -38,7 +38,7 @@ Swipe in from the slate gray tab at the edge of your screen, slide to an app, an
   <tr>
     <td align="center"><a href="docs/screenshots/welcome.png"><img src="docs/screenshots/welcome.png" width="240" alt="The three gestures shown on first launch"></a></td>
     <td align="center"><a href="docs/screenshots/manage-apps.png"><img src="docs/screenshots/manage-apps.png" width="240" alt="Six pins and a searchable app list"></a></td>
-    <td align="center"><a href="docs/screenshots/settings.png"><img src="docs/screenshots/settings.png" width="240" alt="Add to Quick Settings, handle controls and the appearance preview"></a></td>
+    <td align="center"><a href="docs/screenshots/settings.png"><img src="docs/screenshots/settings.png" width="240" alt="Appearance preview and background blur slider"></a></td>
   </tr>
 </table>
 
@@ -52,7 +52,7 @@ Drag the handle up or down until it sits where your thumb naturally rests. Hold 
 
 The tab stretches as you pull. It slides out of sight while you search in Edge Arc or type with the on-screen keyboard, then slides back when you finish.
 
-If you already have an earlier build from this page, open the APK and tap **Update**. Your shortcuts and settings carry over.
+**Coming from 0.7.2 or earlier?** This test APK uses a different signing key. Android requires you to uninstall the old Edge Arc first, which clears its settings, pins and folders. Make a note of those before switching.
 
 ### Add Edge Arc to Quick Settings
 
@@ -76,11 +76,19 @@ These folders live in Edge Arc. They don’t sync with Samsung One UI Home. Remo
 
 ### Banking apps
 
-**Hide in banking apps** is on by default. If you open a recognized banking app from the arc, the handle disappears immediately.
+If you open your bank from the Home screen, **turn off the Edge Arc tile first**. Turn it back on when you’re done.
 
-Allow **Usage Access** if you also want Edge Arc to detect banking apps you open elsewhere and bring the handle back when you leave. Without that permission, reopen Edge Arc to bring the handle back after a banking shortcut.
+**Stop for banking apps** is on by default. If you tap a recognized banking app in the arc, Edge Arc removes its window and stops its service before opening the app. It stays off until you switch it back on. The list includes ila, BenefitPay, NBB and BBK.
 
-Detection uses known banking and payment apps, including BenefitPay, NBB and BBK, plus names in several languages. It can be delayed or miss an app. Android can also block overlays on protected screens.
+Optional **Usage Access** lets Edge Arc stop when it detects a banking app opened elsewhere. Android reports that an app has already opened. Your bank may run its checks first, and some apps may go undetected.
+
+If a bank still blocks access, open [Privacy](docs/screenshots/privacy.png) and tap **Stop and review overlay permission**. Turn off **Appear on top** for JISR Edge Arc in Android settings. Edge Arc doesn’t use an Accessibility service. Leave your Accessibility settings alone. If the warning continues, contact the bank.
+
+### Background blur
+
+In [Appearance](docs/screenshots/settings.png), drag **Background blur** from Off to 100%. Start at 50%. The small landscape previews the effect. Open the arc over an ordinary app to check how the real background looks.
+
+Android controls whether apps can blur other windows. If blur is unavailable, Appearance shows a note and remembers your choice. Power saving can switch blur off. The panel leaves the background clear when blur is off. Edge Arc never takes a screenshot.
 
 ### A few useful gestures
 
@@ -92,8 +100,6 @@ Detection uses known banking and payment apps, including BenefitPay, NBB and BBK
 **All apps** always shows the apps you can launch in your current Android profile.
 
 ### What you’ll see on your phone
-
-Edge Arc asks Android to soften the details of the app or wallpaper behind the panel while keeping the colors visible. If the background stays sharp, check **Appearance** for a note about system blur. Check power saving and, on Samsung phones, **Settings → Accessibility → Vision enhancements → Reduce transparency and blur**. When Android turns blur off, the background stays clear. Edge Arc never takes a screenshot.
 
 Edge Arc no longer asks for notification access. On Android 13 and newer the handle runs without a card in the notification drawer by default. Android can still list it under **Active apps**.
 

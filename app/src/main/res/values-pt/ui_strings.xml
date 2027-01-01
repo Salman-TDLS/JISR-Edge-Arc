@@ -1,5 +1,6 @@
 <resources>
     <string name="ui_add">Adicionar apps</string>
+    <string name="ui_blur_unavailable">O Android desativou o desfoque atrás do painel. Apenas a prévia vai mudar. Confira a economia de energia e a opção Reduzir transparência e desfoque.</string>
     <string name="ui_appearance">Aparência</string>
     <string name="ui_cancel">Cancelar</string>
     <string name="ui_circle">Círculo</string>

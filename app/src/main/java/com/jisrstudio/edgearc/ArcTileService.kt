@@ -78,8 +78,7 @@ class ArcTileService : TileService() {
             openSettings()
         } else {
             val store = Store.get(this)
-            // Reset a stale activation timestamp only on an explicit tap. A
-            // recoverable same-boot banking pause must survive a process death.
+            // Only an explicit tap may reactivate a stopped handle.
             if (store.prefs.enabled && !HandleRecovery.canResume(this)) {
                 store.update { it.copy(enabled = false) }
             }
