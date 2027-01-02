@@ -1,108 +1,80 @@
 # JISR Edge Arc
 
-| Android 12+ · 0.8.4 preview | iPhone · iOS 17+ · 0.1.0 |
+I built Edge Arc so I could open my favorite apps with one thumb without going back to the Home screen. On Android, swipe in from either edge. On iPhone, tap a widget.
+
+| Android 12+ &nbsp;·&nbsp; v1.0.0 | iPhone with iOS 17+ &nbsp;·&nbsp; v0.1.0 |
 | --- | --- |
-| **[Download Android APK](https://github.com/Salman-TDLS/JISR-Edge-Arc/raw/refs/heads/main/downloads/JISR_Edge_Arc.apk)** | **[Download iOS Xcode project](https://github.com/Salman-TDLS/JISR-Edge-Arc/raw/refs/heads/main/downloads/JISR_Edge_Arc_Xcode.zip)** |
-| Open the APK and tap **Install**. It appears as **Edge Arc 0.8.4**. | Open on a Mac. iPhone installation requires Apple signing. |
+| **[Download the Android APK](https://github.com/Salman-TDLS/JISR-Edge-Arc/raw/refs/heads/main/downloads/JISR_Edge_Arc.apk)** · 2.69 MB | **[Download the iPhone Xcode project](https://github.com/Salman-TDLS/JISR-Edge-Arc/raw/refs/heads/main/downloads/JISR_Edge_Arc_Xcode.zip)** |
+| Open the APK and tap **Install** or **Update**. | You’ll need a Mac and Xcode to [install the widget](docs/iphone.md). |
 
-I wanted to put my six most-used shortcuts within reach of one thumb. On Android, I pull them out from the side of the screen. On iPhone, I tap a Home Screen widget.
+**Coming from Android v0.8.2, v0.8.3 or v0.8.4?** Install the APK over your existing copy to keep your pins, folders and settings. The app now appears as **JISR Edge Arc** and the Quick Settings tile as **Edge Arc**. If you have v0.8.1 or earlier, turn off the old handle first. Those versions install separately.
 
-## iPhone
+## Android at a glance
 
-The small widget opens the arc. Medium and large widgets let you tap a shortcut directly. Tapping a folder opens a second arc inside the app. Swipe up or down to see more shortcuts, then tap the X to go back.
-
-**The iPhone build is for testing.** This ZIP contains the app and widget source. It won’t install from Safari. The [iPhone setup guide](docs/iphone.md) covers running it in Xcode, signing it for your phone and adding the widget. There’s no TestFlight invite yet.
-
-## Android
-
-**Updating from the 0.8.2 or 0.8.3 preview?** Open the APK and tap **Update**. Your pins, folders and permissions carry over. If you still have 0.8.1 or earlier, turn its handle off first. The preview installs alongside those versions.
-
-Swipe in from the slate gray tab at the edge of your screen, slide to an app, and lift your thumb to open it. A short swipe leaves the arc open if you'd rather tap. The touch area extends above, below and beside the tab, so you don’t have to hit it exactly.
-
-### Screenshots
+[Watch the arc open and scroll through a folder](docs/screenshots/motion.webp) · [See the welcome screen](docs/screenshots/welcome.png)
 
 <table>
   <tr>
-    <th width="33%" align="center">Pinned apps</th>
-    <th width="33%" align="center">All apps</th>
-    <th width="33%" align="center">Handle settings</th>
+    <th width="33%">Pinned apps</th>
+    <th width="33%">Inside All apps</th>
+    <th width="33%">Hold the handle</th>
   </tr>
   <tr>
-    <td align="center"><a href="docs/screenshots/arc.png"><img src="docs/screenshots/arc.png" width="240" alt="Six shortcuts on the right edge"></a></td>
-    <td align="center"><a href="docs/screenshots/all-apps.png"><img src="docs/screenshots/all-apps.png" width="240" alt="An open folder with both scroll arrows visible"></a></td>
-    <td align="center"><a href="docs/screenshots/quick-settings.png"><img src="docs/screenshots/quick-settings.png" width="240" alt="Settings opened by holding the handle"></a></td>
+    <td align="center"><a href="docs/screenshots/arc.png"><img width="240" src="docs/screenshots/arc.png" alt="Six shortcuts along the right edge over a blurred Home screen"></a></td>
+    <td align="center"><a href="docs/screenshots/all-apps.png"><img width="240" src="docs/screenshots/all-apps.png" alt="A second arc with six apps, two scroll arrows and an X in the folder’s place"></a></td>
+    <td align="center"><a href="docs/screenshots/quick-settings.png"><img width="240" src="docs/screenshots/quick-settings.png" alt="Quick controls for the opening gesture, folder button, side, arc and labels"></a></td>
   </tr>
   <tr>
-    <th align="center">First launch</th>
-    <th align="center">Manage apps</th>
-    <th align="center">App settings</th>
+    <th>Manage apps</th>
+    <th>Appearance</th>
+    <th>Battery and privacy</th>
   </tr>
   <tr>
-    <td align="center"><a href="docs/screenshots/welcome.png"><img src="docs/screenshots/welcome.png" width="240" alt="The three gestures shown on first launch"></a></td>
-    <td align="center"><a href="docs/screenshots/manage-apps.png"><img src="docs/screenshots/manage-apps.png" width="240" alt="Six pins and a searchable app list"></a></td>
-    <td align="center"><a href="docs/screenshots/settings.png"><img src="docs/screenshots/settings.png" width="240" alt="Appearance preview in an earlier build"></a></td>
+    <td align="center"><a href="docs/screenshots/manage-apps.png"><img width="240" src="docs/screenshots/manage-apps.png" alt="Six pinned shortcuts, folders and a searchable list of apps"></a></td>
+    <td align="center"><a href="docs/screenshots/settings.png"><img width="240" src="docs/screenshots/settings.png" alt="Edge Arc settings with a preview beside the panel, line and app name switches"></a></td>
+    <td align="center"><a href="docs/screenshots/privacy.png"><img width="240" src="docs/screenshots/privacy.png" alt="Startup, battery settings, Banking mode and optional Usage Access"></a></td>
   </tr>
 </table>
 
-These screenshots show sample apps on Android 15. The older settings screenshot shows a slider that was removed in 0.8.3.
+These previews and the animation are illustrations of the v1.0.0 layout with sample apps. Icons and background blur vary by phone.
 
-### First use
+## Set up Edge Arc
 
-Open **Edge Arc 0.8.4**, tap **Enable Edge Arc**, and allow **Display over other apps**. In **Manage apps**, pick up to six shortcuts. You can use one slot for **All apps**.
+1. Open **JISR Edge Arc** and tap **Enable Edge Arc**. Allow **Display over other apps**. Samsung calls this **Appear on top**.
+2. In **Manage apps**, pin up to six apps or folders. Pin **All apps** if you want every app within reach.
+3. Drag the gray handle up or down to a comfortable spot. Hold it to change **Handle side**, switch between **Swipe** and **Tap**, or hide the panel, line or app names.
 
-Drag the handle up or down until it sits where your thumb naturally rests. Hold the handle and tap **Handle side** to switch between **Left** and **Right**. The same switch is in [settings](docs/screenshots/settings.png).
+Swipe in, slide to an icon and lift your thumb to launch it. A short swipe leaves the arc open so you can tap an icon. Tap outside to dismiss it.
 
-The tab stretches as you pull. It slides out of sight while you search in Edge Arc or type with the on-screen keyboard, then slides back when you finish.
+On supported phones, the app underneath gradually blurs as the arc opens and comes back into focus as it closes. Edge Arc uses live window blur on Samsung and Android. Power saving or system settings can limit the effect. You don’t need to supply a wallpaper or grant screen recording access.
 
-### Add Edge Arc to Quick Settings
+### Arrange your shortcuts
 
-Open the app, tap **Add to Quick Settings** under **Manage apps**, then confirm **Add**. On Android 12, open the Quick Settings panel, tap the pencil or **Edit** and drag **Edge Arc 0.8.4** into place.
+- **Move a shortcut** by dragging it along the arc. The other icons move aside as you go.
+- **Remove a shortcut** by dragging it near the bin. Let go when the lid opens. You can tap **Undo**, and the app stays installed.
+- **Make a folder** in **Manage apps → New folder**. Pick apps in the order you want, then tap **Save**. If the arc is full, choose which shortcut to replace.
+- **Browse a folder** by swiping up or down or tapping the small triangles. Up to six apps appear at once. Tap the X to return to the main arc. Choose **Circle** or **Square** for the close button.
 
-Tap the tile to turn the handle on or off. Hold the tile to open settings. Removing the tile leaves the handle as you set it.
+Edge Arc suggests folders such as Google, Ad blockers and Social media based on installed apps. You can edit these or create your own. Folders stay in Edge Arc and don’t sync with One UI Home. Unpinning a folder leaves it in **Manage apps**.
 
-### Folders
+### Keep the handle handy
 
-In **Manage apps**, tap **New folder**, name it, and select apps in the order you want them to appear. Tap **Save** to pin it. If all six slots are full, tap the shortcut you want to replace.
+Tap **Add to Quick Settings** in the app. On Android 12, edit your Quick Settings panel and drag **Edge Arc** into place. Tap the tile to toggle the handle or hold it to open settings.
 
-Edge Arc can suggest **Google**, **Ad blockers** and **Social media** when it finds matching apps. Tap **+** to pin a suggestion or **Edit** to change its name and contents. Once you save an edit, you control which apps belong to that folder.
+The handle hides while you type or lock the phone. Turn on **Start after restart** to bring it back after you restart and unlock. If your phone keeps stopping it, open **Battery settings** and allow background activity. Switching the handle off yourself keeps it off.
 
-These folders live in Edge Arc. They don’t sync with Samsung One UI Home. Removing a folder from the arc leaves it in **Manage apps**, where you can pin it again.
+### Banking and privacy
 
-### Keep the handle available
+**Banking mode** removes the overlay before opening a recognized banking app from the arc. Optional **Usage Access** lets Edge Arc detect a bank you open from Home and restore the handle when you leave. Detection from Home can take a moment. Without Usage Access, launching a bank from the arc leaves the handle off until you tap the tile or enable it again.
 
-- Locking the screen hides the handle. After you unlock, it checks again until the lock screen clears. The usual keyboard and banking protections still apply.
-- Turn on **Start after restart** to bring the handle back after you restart and unlock your phone. If you switch it off from the tile or the app, it stays off.
-- If your phone keeps closing the panel, tap **Battery settings**. You can allow background activity there. Some phones delay startup when battery use is restricted.
+Some banks block apps with overlay permission even when the handle is hidden. If that happens, use **Privacy → Stop and review overlay permission** to turn off **Appear on top** for Edge Arc.
 
-### Banking mode
+Your shortcuts and settings stay on your phone. Edge Arc checks the foreground app locally for Banking mode and never stores or sends your app history. It requests no internet access and uses no Accessibility service. Vibration provides touch feedback. A foreground service keeps the handle available. Android may show it under **Active apps** or in the notification shade. If a notification appears, look for **Handle notification settings** under **Startup and battery**.
 
-In **Privacy**, leave **Banking mode** on and allow **Usage Access** so the handle can return automatically. Opening a recognized bank from the arc removes the window first. If you open a bank from Home, detection can happen after the app starts. When the bank has left the screen and Home or another app stays in front for about a second, the handle returns.
+## iPhone widget
 
-If you turn the handle off yourself, it stays off. Without Usage Access, opening a bank from the arc turns the handle off until you switch it back on. **Privacy → Stop and review overlay permission** takes you to Android settings if the bank still blocks access. Edge Arc uses no Accessibility service.
+The small widget opens the arc inside Edge Arc. The medium and large widgets also let you tap individual shortcuts. Tap a folder to open a second arc, swipe to scroll and tap the X to go back.
 
-### Background blur
+The iPhone download contains the app and widget source for testing. It requires Apple signing in Xcode. There’s no TestFlight build yet.
 
-Open the arc over a page of text. On supported phones, the text gradually softens as the shortcuts slide into place. You can tap right away. If you tap outside halfway through, the page comes back into focus from that point.
-
-Edge Arc reaches full strength in 430 ms at normal animation speed, even if you previously set the slider to zero. It tries Samsung’s live window blur on compatible Galaxy devices and uses Android’s standard blur if the Samsung method is unavailable. The phone can still leave the background sharp. Edge Arc never records your screen or asks for your wallpaper.
-
-### A few useful gestures
-
-- **Hold the handle** to open quick settings. With touch feedback on, you’ll feel a tick when the arc opens and a stronger one when you hold the handle. Switch between Swipe and Tap, hide the labels, or change the shape of the folder's close button. Tap outside to dismiss.
-- **Open a folder** and drag up or down to scroll. The little triangles work as buttons too. Each disappears when you reach that end of the list. Tap the X or press Back to fold the apps back into the main arc.
-- **Drag a shortcut** up or down. The other icons slide out of the way as you move. Lift your thumb when the gap is where you want it.
-- **Unpin a shortcut** by dragging it to within about 2 cm of the bin. Once the lid opens and the icon floats above it, let go. You can pull away to cancel or tap **Undo** afterward. The app stays installed.
-
-**All apps** always shows the apps you can launch in your current Android profile.
-
-### What you’ll see on your phone
-
-Edge Arc no longer asks for notification access. On Android 13 and newer the handle runs without a card in the notification drawer by default. Android can still list it under **Active apps**.
-
-If you still see a card, open **Handle notification settings** under **Startup and battery** and turn off notifications for Edge Arc. This shortcut appears only when notifications are enabled, including on Android 12.
-
-### Privacy
-
-Your shortcuts, folders and preferences stay on the phone. Edge Arc uses the vibration permission for touch feedback. With Usage Access, Edge Arc checks which app is open while the handle is enabled and the screen is unlocked. It never saves or sends your app activity. Edge Arc works offline and requests no internet or accessibility access. A foreground service keeps the handle available. You can turn it off in the app at any time.
-
-[Build instructions and device tests](docs/development.md)
+[iPhone setup](docs/iphone.md) · [Android build instructions and device tests](docs/development.md)

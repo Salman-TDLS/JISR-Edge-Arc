@@ -11,15 +11,15 @@ android {
         applicationId = "com.jisrstudio.edgearc"
         minSdk = 31
         targetSdk = 36
-        versionCode = 15
-        versionName = "0.8.4"
+        versionCode = 16
+        versionName = "1.0.0"
     }
-    // Keep the 0.8.2 preview ID for in-place updates across preview releases.
+    // Keep the established GitHub package ID so 0.8.2–0.8.4 can update in place.
+    // Sign the GitHub build separately with the existing distribution key.
     buildTypes {
-        create("preview") {
+        create("github") {
             initWith(getByName("release"))
             applicationIdSuffix = ".preview082"
-            signingConfig = signingConfigs.getByName("debug")
         }
     }
     compileOptions {

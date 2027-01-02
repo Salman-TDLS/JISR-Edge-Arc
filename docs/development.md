@@ -12,7 +12,23 @@ Open the project in Android Studio with JDK 17, Android SDK Platform 36 and Buil
 
 On Windows, use `gradlew.bat` in place of `./gradlew`. The debug APK lands in `app/build/outputs/apk/debug/`. The overlay still needs testing on a physical phone.
 
-For the 0.8.4 phone preview, use `./gradlew :app:assemblePreview` or `bash tools/assemble-local.sh --preview`. Both select `com.jisrstudio.edgearc.preview082` and label the app and tile **Edge Arc 0.8.4**. The unchanged preview ID lets builds signed with the same certificate update 0.8.2 or 0.8.3 in place. Keep only one version enabled. The regular debug and release builds keep the original application ID.
+### Android v1.0.0 on GitHub
+
+Version code 16 uses the same app logic as v0.8.4. The launcher now shows **JISR Edge Arc** and the tile shows **Edge Arc**. The GitHub build keeps the package ID `com.jisrstudio.edgearc.preview082` and the original preview signing certificate for in-place upgrades from v0.8.2 through v0.8.4. The distributed APK is non-debuggable. Its certificate is for the existing direct-download channel and carries the original Android Debug name.
+
+Run `./gradlew :app:assembleGithub` to produce an unsigned APK for this package. The standard debug and release variants use `com.jisrstudio.edgearc`. For the signed GitHub APK, the maintainer sets `EDGE_ARC_KEYSTORE` to the existing keystore path and supplies `EDGE_ARC_STORE_PASS` via the environment, then runs `bash tools/assemble-local.sh --github`. That command writes `build/JISR_Edge_Arc_1.0.0.apk`. It requires an existing key. Keep the keystore and its password outside the repository.
+
+To verify the [v1.0.0 APK](https://github.com/Salman-TDLS/JISR-Edge-Arc/tree/android/v1.0.0/downloads), run these commands from the repository root on that branch with Android Build Tools on your path.
+
+```sh
+apksigner verify --print-certs downloads/JISR_Edge_Arc.apk
+sha256sum downloads/JISR_Edge_Arc.apk
+```
+
+| SHA-256 | Expected value for v1.0.0 |
+| --- | --- |
+| Signing certificate | `e6756f5b35cf94d4ab4172e6011acda06fdd8c7e42acf2358d3fe0b1f852fda3` |
+| APK | `7aa9713c93016f8ebe6585db074b84e29e3f0218fce7e24e66ced47a33429f21` |
 
 ## Where to look
 
@@ -47,7 +63,7 @@ Run `./gradlew testDebugUnitTest`. The [geometry tests](../app/src/test/java/com
 - [ ] On Android 13 or later, tap **Add to Quick Settings**. Decline once and confirm that the button stays available. Accept and check that it disappears. Remove the tile and check that the button returns and the handle stays as it was.
 - [ ] On Android 12, add the tile with the Quick Settings editor. Use **Handle notification settings** to turn off the card. Confirm the tile still works.
 - [ ] Hold the tile to open settings. Tap it while locked and check that it waits for unlock. Revoke overlay access and tap the tile again to check that it opens setup without starting the overlay.
-- [ ] Test an upgrade between builds signed with the same key, with notifications previously allowed. Verify the old Stop action is gone, pins and folders survive and the new tile is available.
+- [ ] Upgrade v0.8.2, v0.8.3 and v0.8.4 in place to v1.0.0 with notifications previously allowed. Check that pins, folders and the handle position survive. Verify the launcher and Quick Settings tile lose the version suffix and the tile still works.
 - [ ] Launch an app from the arc while another app is open. Try a short pull, a continuous swipe and Tap mode.
 - [ ] Hold the handle, switch sides in quick settings and dismiss the panel. Check the handle changes sides, keeps its height and responds to your touch independently of the 430 ms opening animation.
 - [ ] Check the handle hides while searching in Manage apps and the folder editor. In another app, bring up the keyboard and dismiss it. Check that the tab slides both ways and releases taps and back gestures as soon as it starts to hide. Open and close search quickly to reverse the slide midway.
@@ -62,7 +78,7 @@ Run `./gradlew testDebugUnitTest`. The [geometry tests](../app/src/test/java/com
 - [ ] Tap, swipe and hold to open over a page of small text. Check that the first frame is clear and that the final blur matches 0.8.3. Dismiss halfway through opening and check that the blur never jumps to full strength. Lock and unlock during entry, then reopen. Repeat with power saving on and off.
 - [ ] Tap outside the panel, an open folder and quick settings. Confirm the content fades out once, including when tapped during entry. With window animations disabled, dismissal should be immediate. Reopen and confirm full opacity.
 - [ ] With the panel open, receive a heads-up notification. Tap it, swipe another away and pull down the notification shade. Check the system controls respond and the handle stays available afterward.
-- [ ] On a new install, check both rounded app dialogs. Check that enabling the handle never asks for notification permission. On Android 13 and later, check that the drawer stays clear and Android still lists the running service under Active apps.
+- [ ] On a new install, check the rounded app dialogs. Check that enabling the handle never asks for notification permission. On Android 13 and later, check that the drawer stays clear and Android still lists the running service under Active apps.
 - [ ] Scroll to both ends of All apps. Try the triangles, a flick and a direction change. Check that scrolling never launches an app.
 - [ ] Try larger text, Arabic layout and reduced motion. Check that the handle stays on the same physical edge.
 - [ ] Reboot with **Start after restart** on, then off. Confirm the panel comes back only after unlock and only if previously enabled. Repeat after turning the tile off, after stopping the app in Android’s Active apps list and after revoking overlay access.
