@@ -173,7 +173,7 @@ class ArcView(context: Context, private val host: ArcHost) : FrameLayout(context
         if (ValueAnimator.areAnimatorsEnabled()) {
             scene.translationX = -g.sign * 32 * d
             scene.alpha = .16f
-            scene.animate().alpha(1f).translationX(0f).setDuration(430).setInterpolator(entrance).start()
+            scene.animate().alpha(1f).translationX(0f).setDuration(PanelWindow.OPEN_MS).setInterpolator(entrance).start()
         }
     }
 

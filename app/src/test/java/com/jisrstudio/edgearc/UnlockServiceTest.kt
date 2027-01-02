@@ -48,15 +48,16 @@ class UnlockServiceTest {
             val view = field.get(service) as ArcView
             assertTrue(view.isShown)
             val surface = view.rootView
-            repeat(3) {
-                view.performClick()
-                main.idle()
+            repeat(3) { cycle ->
+                if (cycle == 1) view.performLongClick() else view.performClick()
+                // Lock once during entry, then exercise quick settings and a completed entry.
+                main.idleFor(Duration.ofMillis(if (cycle == 0) 180L else 500L))
                 assertSame(surface, view.rootView)
                 val open = surface.layoutParams as LayoutParams
                 assertEquals(LayoutParams.TYPE_APPLICATION_OVERLAY, open.type)
                 assertTrue(open.blurBehindRadius > 0)
                 assertTrue(open.flags and LayoutParams.FLAG_BLUR_BEHIND != 0)
-                service.setDismissProgress(.6f)
+                if (cycle != 0) service.setDismissProgress(.6f)
                 lock.setKeyguardLocked(true)
                 send(Intent.ACTION_SCREEN_OFF)
                 assertFalse(view.isShown)

@@ -11,8 +11,8 @@ android {
         applicationId = "com.jisrstudio.edgearc"
         minSdk = 31
         targetSdk = 36
-        versionCode = 14
-        versionName = "0.8.3"
+        versionCode = 15
+        versionName = "0.8.4"
     }
     // Keep the 0.8.2 preview ID for in-place updates across preview releases.
     buildTypes {

@@ -104,9 +104,9 @@ class ArcService : Service(), ArcHost {
     private var acquiredFocus = false
     private lateinit var panel: Window
     private val decor get() = panel.decorView
-    private var dismissProgress = 0f
+    private val blurMotion = BlurMotion(::applyBlurFrame)
+    private var dismissing = false
     private var samsungBlur: SamsungBlur? = null
-    private var blurAllowed = true
     private var rotation = -1
     private var screenHeight = 0
     private var arcMargin = 0
@@ -360,8 +360,8 @@ class ArcService : Service(), ArcHost {
 
     override fun expand() {
         if (expanded || root == null) return
-        dismissProgress = 0f
-        blurAllowed = canBlur()
+        dismissing = false
+        blurMotion.open(canBlur())
         expanded = true
         acquiredFocus = false
         resize()
@@ -370,7 +370,7 @@ class ArcService : Service(), ArcHost {
     override fun collapse() {
         if (!expanded) return
         expanded = false
-        dismissProgress = 0f
+        blurMotion.reset()
         acquiredFocus = false
         resize()
     }
@@ -394,19 +394,23 @@ class ArcService : Service(), ArcHost {
     private fun refreshBlurPolicy() {
         if (!expanded || root == null) return
         val allowed = canBlur()
-        if (allowed != blurAllowed) {
-            blurAllowed = allowed
-            resize()
-        }
+        if (!allowed) blurMotion.reset()
+        else if (!dismissing && blurMotion.strength == 0f) blurMotion.open(true)
+        applyBlurFrame()
     }
 
     private fun updateBlur() {
-        PanelWindow.applyBlur(params, expanded && blurAllowed, shortEdge, dismissProgress, samsungBlur)
+        PanelWindow.applyBlur(params, expanded, shortEdge, blurMotion.strength, samsungBlur)
     }
 
     override fun setDismissProgress(progress: Float) {
         if (!expanded || !windowAdded || root == null) return
-        dismissProgress = progress
+        dismissing = true
+        blurMotion.dismiss(progress)
+    }
+
+    private fun applyBlurFrame() {
+        if (!expanded || !windowAdded || root == null) return
         // One UI draws its own layer. Only relayout when Android’s radius changes.
         val previous = params.blurBehindRadius
         updateBlur()
@@ -414,7 +418,7 @@ class ArcService : Service(), ArcHost {
             try {
                 windows.updateViewLayout(decor, params)
             } catch (error: RuntimeException) {
-                Log.w(TAG, "Could not update blur during dismissal", error)
+                Log.w(TAG, "Could not animate the panel blur", error)
             }
         }
     }
@@ -565,6 +569,7 @@ class ArcService : Service(), ArcHost {
         val view = root ?: return
         root = null
         expanded = false
+        blurMotion.reset()
         main.removeCallbacksAndMessages(null)
         store.unobserve(storeChanges)
         // Registration may have failed partway through attach().

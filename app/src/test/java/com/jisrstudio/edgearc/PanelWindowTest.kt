@@ -40,9 +40,9 @@ class PanelWindowTest {
     @Test fun fullStrengthFadesToZeroWithoutShadingOrChangingFocus() {
         val params = Params(Params.TYPE_APPLICATION_OVERLAY)
         fun has(mask: Int) = params.flags and mask != 0
-        fun check(fade: Float, px: Int, open: Boolean = true) {
+        fun check(strength: Float, px: Int, open: Boolean = true) {
             PanelWindow.configure(params, open)
-            PanelWindow.applyBlur(params, open, 1080, fade)
+            PanelWindow.applyBlur(params, open, 1080, strength)
             assertEquals(Params.TYPE_APPLICATION_OVERLAY, params.type)
             assertEquals(px > 0, has(Params.FLAG_BLUR_BEHIND))
             assertEquals(px, params.blurBehindRadius)
@@ -51,11 +51,12 @@ class PanelWindowTest {
             assertFalse(has(Params.FLAG_DIM_BEHIND))
             assertEquals(0f, params.dimAmount, 0f)
         }
-        check(0f, 97)
+        check(0f, 0)
         check(.5f, 49)
-        check(1f, 0)
-        check(0f, 97)
-        check(0f, 0, open = false)
+        check(1f, 97)
+        check(.5f, 49)
+        check(0f, 0)
+        check(1f, 0, open = false)
     }
 
     @Test @Config(sdk = [35]) @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -107,27 +108,30 @@ class PanelWindowTest {
             radii.add(px)
             if (px > 0) target.setBackgroundColor(Color.TRANSPARENT) else target.background = null
         }
-        fun draw(fade: Float, open: Boolean = true) {
+        fun draw(strength: Float, open: Boolean = true) {
             PanelWindow.configure(params, open)
-            PanelWindow.applyBlur(params, open, 1080, fade, vendor)
+            PanelWindow.applyBlur(params, open, 1080, strength, vendor)
             assertEquals(0, params.flags and (Params.FLAG_BLUR_BEHIND or Params.FLAG_DIM_BEHIND))
             assertEquals(0, params.blurBehindRadius)
         }
         draw(0f)
+        assertEquals(1, root.childCount)
+        draw(.5f)
         val layer = root.getChildAt(0)
         assertSame(panel, root.getChildAt(1))
         assertFalse(layer.isClickable)
-        draw(0f)
+        draw(1f)
+        draw(1f)
         draw(.5f)
         assertSame(layer, root.getChildAt(0))
-        draw(1f)
+        draw(0f)
         assertEquals(1, root.childCount)
         assertSame(panel, root.getChildAt(0))
-        draw(0f)
+        draw(1f)
         assertNotSame(layer, root.getChildAt(0))
-        draw(0f, open = false)
+        draw(1f, open = false)
         assertEquals(1, root.childCount)
-        assertEquals(listOf(97, 49, 0, 97, 0), radii)
+        assertEquals(listOf(49, 97, 49, 0, 97, 0), radii)
     }
 
     @Test fun missingOrRestrictedSamsungEffectFallsBackWithoutExtraViews() = withPanel { root, panel ->
@@ -139,7 +143,7 @@ class PanelWindowTest {
                 if (failure != null) throw failure
             }
             PanelWindow.configure(params, true)
-            PanelWindow.applyBlur(params, true, 1080, 0f, vendor)
+            PanelWindow.applyBlur(params, true, 1080, 1f, vendor)
             assertEquals(97, params.blurBehindRadius)
             PanelWindow.applyBlur(params, true, 1080, .5f, vendor)
             assertEquals(49, params.blurBehindRadius)

@@ -1,9 +1,9 @@
 # JISR Edge Arc
 
-| Android 12+ · 0.8.3 preview | iPhone · iOS 17+ · 0.1.0 |
+| Android 12+ · 0.8.4 preview | iPhone · iOS 17+ · 0.1.0 |
 | --- | --- |
 | **[Download Android APK](https://github.com/Salman-TDLS/JISR-Edge-Arc/raw/refs/heads/main/downloads/JISR_Edge_Arc.apk)** | **[Download iOS Xcode project](https://github.com/Salman-TDLS/JISR-Edge-Arc/raw/refs/heads/main/downloads/JISR_Edge_Arc_Xcode.zip)** |
-| Open the APK and tap **Install**. It appears as **Edge Arc 0.8.3**. | Open on a Mac. iPhone installation requires Apple signing. |
+| Open the APK and tap **Install**. It appears as **Edge Arc 0.8.4**. | Open on a Mac. iPhone installation requires Apple signing. |
 
 I wanted to put my six most-used shortcuts within reach of one thumb. On Android, I pull them out from the side of the screen. On iPhone, I tap a Home Screen widget.
 
@@ -15,7 +15,7 @@ The small widget opens the arc. Medium and large widgets let you tap a shortcut 
 
 ## Android
 
-**Updating from the 0.8.2 preview?** Open the APK and tap **Update**. Your pins, folders and permissions carry over. If you still have 0.8.1 or earlier, turn its handle off first. The preview installs alongside those versions.
+**Updating from the 0.8.2 or 0.8.3 preview?** Open the APK and tap **Update**. Your pins, folders and permissions carry over. If you still have 0.8.1 or earlier, turn its handle off first. The preview installs alongside those versions.
 
 Swipe in from the slate gray tab at the edge of your screen, slide to an app, and lift your thumb to open it. A short swipe leaves the arc open if you'd rather tap. The touch area extends above, below and beside the tab, so you don’t have to hit it exactly.
 
@@ -48,7 +48,7 @@ These screenshots show sample apps on Android 15. The older settings screenshot 
 
 ### First use
 
-Open **Edge Arc 0.8.3**, tap **Enable Edge Arc**, and allow **Display over other apps**. In **Manage apps**, pick up to six shortcuts. You can use one slot for **All apps**.
+Open **Edge Arc 0.8.4**, tap **Enable Edge Arc**, and allow **Display over other apps**. In **Manage apps**, pick up to six shortcuts. You can use one slot for **All apps**.
 
 Drag the handle up or down until it sits where your thumb naturally rests. Hold the handle and tap **Handle side** to switch between **Left** and **Right**. The same switch is in [settings](docs/screenshots/settings.png).
 
@@ -56,7 +56,7 @@ The tab stretches as you pull. It slides out of sight while you search in Edge A
 
 ### Add Edge Arc to Quick Settings
 
-Open the app, tap **Add to Quick Settings** under **Manage apps**, then confirm **Add**. On Android 12, open the Quick Settings panel, tap the pencil or **Edit** and drag **Edge Arc 0.8.3** into place.
+Open the app, tap **Add to Quick Settings** under **Manage apps**, then confirm **Add**. On Android 12, open the Quick Settings panel, tap the pencil or **Edit** and drag **Edge Arc 0.8.4** into place.
 
 Tap the tile to turn the handle on or off. Hold the tile to open settings. Removing the tile leaves the handle as you set it.
 
@@ -82,9 +82,9 @@ If you turn the handle off yourself, it stays off. Without Usage Access, opening
 
 ### Background blur
 
-Open the arc over a page of text. On supported phones, the text behind the panel softens while your shortcuts stay sharp. Tap outside and the page comes back into focus.
+Open the arc over a page of text. On supported phones, the text gradually softens as the shortcuts slide into place. You can tap right away. If you tap outside halfway through, the page comes back into focus from that point.
 
-Edge Arc now requests full strength automatically, even if you previously set the slider to zero. It tries Samsung’s live window blur on compatible Galaxy devices and uses Android’s standard blur if the Samsung method is unavailable. The phone can still leave the background sharp. Edge Arc never records your screen or asks for your wallpaper.
+Edge Arc reaches full strength in 430 ms at normal animation speed, even if you previously set the slider to zero. It tries Samsung’s live window blur on compatible Galaxy devices and uses Android’s standard blur if the Samsung method is unavailable. The phone can still leave the background sharp. Edge Arc never records your screen or asks for your wallpaper.
 
 ### A few useful gestures
 

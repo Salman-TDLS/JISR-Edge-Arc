@@ -9,6 +9,8 @@ import android.view.WindowManager.LayoutParams as WindowParams
 import kotlin.math.roundToInt
 
 internal object PanelWindow {
+    const val OPEN_MS = 430L
+
     // Touch bounds and the visible pull tab are measured in dp from the safe edge.
     const val HANDLE_WIDTH = 34f
     const val HANDLE_HEIGHT = 116f
@@ -43,9 +45,9 @@ internal object PanelWindow {
     }
 
     fun applyBlur(params: WindowParams, expanded: Boolean, shortEdge: Int,
-                  dismissProgress: Float, samsung: SamsungBlur? = null) {
+                  strength: Float, samsung: SamsungBlur? = null) {
         val px = if (!expanded) 0 else
-            (radius(shortEdge) * (1f - dismissProgress.coerceIn(0f, 1f))).roundToInt()
+            (radius(shortEdge) * strength.coerceIn(0f, 1f)).roundToInt()
         // Only one compositor request at a time. A zero radius also releases One UI's layer.
         val behind = if (samsung?.apply(px) == true) 0 else px
         params.flags = if (behind > 0) params.flags or WindowParams.FLAG_BLUR_BEHIND
