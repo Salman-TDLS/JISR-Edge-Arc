@@ -8,14 +8,12 @@ import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.view.Gravity
 import android.view.View
-import android.view.WindowManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import java.util.function.Consumer
 import kotlin.math.roundToInt
 
 internal object Ui {
@@ -350,9 +348,8 @@ internal fun settingsPage(
         val config = resources.configuration
         val inline = config.screenWidthDp >= 340 && config.fontScale <= 1.3f
         val inset = context.dp(12)
-        val previewView = ArcPreview(context, store, false, compact = inline)
         val preview = FrameLayout(context).apply {
-            addView(previewView, Ui.match, Ui.match)
+            addView(ArcPreview(context, store, false, compact = inline), Ui.match, Ui.match)
             val add = context.button(R.string.ui_add, true, onManage)
             addView(add, FrameLayout.LayoutParams(Ui.wrap, Ui.wrap, Gravity.CENTER))
             bindStore(store) {
@@ -371,29 +368,6 @@ internal fun settingsPage(
                 setMargins(inset, context.dp(6), inset, inset)
             })
         }
-        divider()
-        addView(Setting(context, R.string.blur_method, store, { it.windowBlur },
-            R.string.blur_window, R.string.blur_screen) {
-            store.update { it.copy(windowBlur = !it.windowBlur) }
-        })
-        divider()
-        addView(BlurControl(context, store, previewView), Ui.match, Ui.wrap)
-        addView(context.hintText().apply {
-            setText(R.string.ui_blur_unavailable)
-            val manager = requireNotNull(context.getSystemService(WindowManager::class.java))
-            val update = Consumer<Boolean> { enabled ->
-                visibility = if (enabled || store.prefs.blurPercent == 0) View.GONE else View.VISIBLE
-            }
-            bindStore(store) { update.accept(manager.isCrossWindowBlurEnabled) }
-            addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
-                override fun onViewAttachedToWindow(v: View) {
-                    manager.addCrossWindowBlurEnabledListener(context.mainExecutor, update)
-                }
-                override fun onViewDetachedFromWindow(v: View) {
-                    manager.removeCrossWindowBlurEnabledListener(update)
-                }
-            })
-        })
     }
     section(R.string.ui_system) {
         addView(Setting(context, R.string.ui_restart, store, { it.startAfterRestart }) {

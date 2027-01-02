@@ -32,8 +32,6 @@ internal class ArcPreview(
     private var icons = emptyList<Pair<String, Drawable>>()
     private val landscape by lazy { RenderNode("Appearance landscape") }
     private var landscapeLeft = false
-    private var samplePercent: Int? = null
-    private var lastSigma = 0f
 
     private var dragging = false
     private var leftEdge = false
@@ -151,11 +149,6 @@ internal class ArcPreview(
             floatArrayOf(0f, .61f, 1f), Shader.TileMode.CLAMP)
     }
 
-    fun sampleBlur(percent: Int?) {
-        samplePercent = percent
-        invalidate()
-    }
-
     private fun drawLandscape(canvas: Canvas, w: Float, h: Float) {
         brush.alpha = 255
         brush.shader = sky
@@ -200,13 +193,8 @@ internal class ArcPreview(
                 node.endRecording()
             }
             landscapeLeft = leftEdge
-        }
-        val percent = samplePercent ?: store.prefs.blurPercent
-        val sigma = PanelWindow.scaledRadius(minOf(width, height), percent) * .5f
-        if (lastSigma != sigma) {
-            node.setRenderEffect(if (sigma == 0f) null
-                else RenderEffect.createBlurEffect(sigma, sigma, Shader.TileMode.CLAMP))
-            lastSigma = sigma
+            val sigma = PanelWindow.scaledRadius(minOf(width, height)) * .5f
+            node.setRenderEffect(RenderEffect.createBlurEffect(sigma, sigma, Shader.TileMode.CLAMP))
         }
         canvas.drawRenderNode(node)
     }

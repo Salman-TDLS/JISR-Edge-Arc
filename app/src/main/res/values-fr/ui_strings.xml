@@ -1,6 +1,5 @@
 <resources>
     <string name="ui_add">Ajouter des apps</string>
-    <string name="ui_blur_unavailable">Android signale que le flou est indisponible. Vous pouvez tester les deux méthodes, mais le fond peut rester net.</string>
     <string name="ui_appearance">Apparence</string>
     <string name="ui_cancel">Annuler</string>
     <string name="ui_circle">Cercle</string>

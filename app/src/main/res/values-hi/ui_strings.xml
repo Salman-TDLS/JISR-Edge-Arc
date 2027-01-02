@@ -1,6 +1,5 @@
 <resources>
     <string name="ui_add">ऐप जोड़ें</string>
-    <string name="ui_blur_unavailable">Android के अनुसार बैकग्राउंड को धुंधला करने की सुविधा उपलब्ध नहीं है। आप दोनों तरीके आज़मा सकते हैं, लेकिन बैकग्राउंड फिर भी साफ़ दिख सकता है।</string>
     <string name="ui_appearance">दिखावट</string>
     <string name="ui_cancel">रद्द करें</string>
     <string name="ui_circle">गोला</string>

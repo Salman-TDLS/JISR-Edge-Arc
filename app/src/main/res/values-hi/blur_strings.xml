@@ -1,7 +1,0 @@
-<resources>
-    <string name="blur_title">बैकग्राउंड का धुंधलापन</string>
-    <string name="blur_off">बंद</string>
-    <string name="blur_method">धुंधला करने का तरीका</string>
-    <string name="blur_screen">स्क्रीन</string>
-    <string name="blur_window">विंडो</string>
-</resources>

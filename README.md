@@ -1,9 +1,9 @@
 # JISR Edge Arc
 
-| Android 12+ · 0.8.2 preview | iPhone · iOS 17+ · 0.1.0 |
+| Android 12+ · 0.8.3 preview | iPhone · iOS 17+ · 0.1.0 |
 | --- | --- |
 | **[Download Android APK](https://github.com/Salman-TDLS/JISR-Edge-Arc/raw/refs/heads/main/downloads/JISR_Edge_Arc.apk)** | **[Download iOS Xcode project](https://github.com/Salman-TDLS/JISR-Edge-Arc/raw/refs/heads/main/downloads/JISR_Edge_Arc_Xcode.zip)** |
-| Open the APK and tap **Install**. It appears as **Edge Arc 0.8.2**. | Open on a Mac. iPhone installation requires Apple signing. |
+| Open the APK and tap **Install**. It appears as **Edge Arc 0.8.3**. | Open on a Mac. iPhone installation requires Apple signing. |
 
 I wanted to put my six most-used shortcuts within reach of one thumb. On Android, I pull them out from the side of the screen. On iPhone, I tap a Home Screen widget.
 
@@ -15,7 +15,7 @@ The small widget opens the arc. Medium and large widgets let you tap a shortcut 
 
 ## Android
 
-**Testing 0.8.2 with an older version installed?** Turn the old handle off first. The preview installs alongside it and has its own permissions, pins and Quick Settings tile. Your old setup stays in place. To switch back, turn the preview off and re-enable the original.
+**Updating from the 0.8.2 preview?** Open the APK and tap **Update**. Your pins, folders and permissions carry over. If you still have 0.8.1 or earlier, turn its handle off first. The preview installs alongside those versions.
 
 Swipe in from the slate gray tab at the edge of your screen, slide to an app, and lift your thumb to open it. A short swipe leaves the arc open if you'd rather tap. The touch area extends above, below and beside the tab, so you don’t have to hit it exactly.
 
@@ -40,15 +40,15 @@ Swipe in from the slate gray tab at the edge of your screen, slide to an app, an
   <tr>
     <td align="center"><a href="docs/screenshots/welcome.png"><img src="docs/screenshots/welcome.png" width="240" alt="The three gestures shown on first launch"></a></td>
     <td align="center"><a href="docs/screenshots/manage-apps.png"><img src="docs/screenshots/manage-apps.png" width="240" alt="Six pins and a searchable app list"></a></td>
-    <td align="center"><a href="docs/screenshots/settings.png"><img src="docs/screenshots/settings.png" width="240" alt="Appearance preview and background blur slider"></a></td>
+    <td align="center"><a href="docs/screenshots/settings.png"><img src="docs/screenshots/settings.png" width="240" alt="Appearance preview in an earlier build"></a></td>
   </tr>
 </table>
 
-These Android 15 screenshots use sample apps from the previous build. Version 0.8.2 adds a blur method switch above the slider.
+These screenshots show sample apps on Android 15. The older settings screenshot shows a slider that was removed in 0.8.3.
 
 ### First use
 
-Open **Edge Arc 0.8.2**, tap **Enable Edge Arc**, and allow **Display over other apps**. In **Manage apps**, pick up to six shortcuts. You can use one slot for **All apps**.
+Open **Edge Arc 0.8.3**, tap **Enable Edge Arc**, and allow **Display over other apps**. In **Manage apps**, pick up to six shortcuts. You can use one slot for **All apps**.
 
 Drag the handle up or down until it sits where your thumb naturally rests. Hold the handle and tap **Handle side** to switch between **Left** and **Right**. The same switch is in [settings](docs/screenshots/settings.png).
 
@@ -56,7 +56,7 @@ The tab stretches as you pull. It slides out of sight while you search in Edge A
 
 ### Add Edge Arc to Quick Settings
 
-Open the app, tap **Add to Quick Settings** under **Manage apps**, then confirm **Add**. On Android 12, open the Quick Settings panel, tap the pencil or **Edit** and drag **Edge Arc 0.8.2** into place.
+Open the app, tap **Add to Quick Settings** under **Manage apps**, then confirm **Add**. On Android 12, open the Quick Settings panel, tap the pencil or **Edit** and drag **Edge Arc 0.8.3** into place.
 
 Tap the tile to turn the handle on or off. Hold the tile to open settings. Removing the tile leaves the handle as you set it.
 
@@ -80,14 +80,11 @@ In **Privacy**, leave **Banking mode** on and allow **Usage Access** so the hand
 
 If you turn the handle off yourself, it stays off. Without Usage Access, opening a bank from the arc turns the handle off until you switch it back on. **Privacy → Stop and review overlay permission** takes you to Android settings if the bank still blocks access. Edge Arc uses no Accessibility service.
 
-### Compare the two blur methods
+### Background blur
 
-In **Appearance**, set **Background blur** to 50%. Choose **Screen** under **Blur method** and open the panel over a page of text. Tap outside to fade it out. Switch to **Window** and try the same page again. The switch keeps your slider value.
+Open the arc over a page of text. On supported phones, the text behind the panel softens while your shortcuts stay sharp. Tap outside and the page comes back into focus.
 
-- **Screen** asks Android to blur the screen behind the overlay.
-- **Window** asks Android to blur the area covered by the floating window. The open panel fills the screen, so the two results can look similar.
-
-The small landscape is a sample. Android can leave both methods clear even when the sample changes. Off clears both blur requests. Edge Arc never captures the screen.
+Edge Arc now requests full strength automatically, even if you previously set the slider to zero. It tries Samsung’s live window blur on compatible Galaxy devices and uses Android’s standard blur if the Samsung method is unavailable. The phone can still leave the background sharp. Edge Arc never records your screen or asks for your wallpaper.
 
 ### A few useful gestures
 

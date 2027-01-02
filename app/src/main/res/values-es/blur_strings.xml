@@ -1,7 +1,0 @@
-<resources>
-    <string name="blur_title">Desenfoque del fondo</string>
-    <string name="blur_off">Desactivado</string>
-    <string name="blur_method">Método de desenfoque</string>
-    <string name="blur_screen">Pantalla</string>
-    <string name="blur_window">Ventana</string>
-</resources>

@@ -13,6 +13,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.content.res.Configuration
+import android.database.ContentObserver
 import android.graphics.PixelFormat
 import android.graphics.Rect
 import android.hardware.display.DisplayManager
@@ -104,9 +105,8 @@ class ArcService : Service(), ArcHost {
     private lateinit var panel: Window
     private val decor get() = panel.decorView
     private var dismissProgress = 0f
-    private var backgroundRadius = 0
-    private var appliedWindowBlur = false
-    private var appliedBlurPercent = -1
+    private var samsungBlur: SamsungBlur? = null
+    private var blurAllowed = true
     private var rotation = -1
     private var screenHeight = 0
     private var arcMargin = 0
@@ -248,6 +248,19 @@ class ArcService : Service(), ArcHost {
             softInputMode = WindowParams.SOFT_INPUT_ADJUST_NOTHING
         }
         root = view
+        samsungBlur = SamsungBlur.forPanel(view)
+        if (samsungBlur != null) {
+            // Some versions of One UI restrict observation of these preferences.
+            // We also read them on each open, outside the animation loop.
+            runCatching {
+                contentResolver.registerContentObserver(
+                    Settings.System.getUriFor("accessibility_reduce_transparency"), false, blurChanges)
+            }
+            runCatching {
+                contentResolver.registerContentObserver(
+                    Settings.Global.getUriFor("disable_window_blurs"), false, blurChanges)
+            }
+        }
         displayState = display.state
         readBounds(view, display)
         decor.visibility = View.GONE
@@ -272,6 +285,7 @@ class ArcService : Service(), ArcHost {
             addAction(Intent.ACTION_SCREEN_OFF)
             addAction(Intent.ACTION_SCREEN_ON)
             addAction(Intent.ACTION_USER_PRESENT)
+            addAction(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
         }
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(screenChanges, actions, RECEIVER_NOT_EXPORTED)
         else registerReceiver(screenChanges, actions)
@@ -310,8 +324,6 @@ class ArcService : Service(), ArcHost {
             y = if (expanded) 0 else top
         }
         PanelWindow.configure(params, expanded)
-        appliedBlurPercent = store.prefs.blurPercent
-        appliedWindowBlur = store.prefs.windowBlur
         updateBlur()
         // Exclusions are local to the view. Never reserve the rest of the edge.
         val exclusion = Rect(0, 0, handleWidth, handleHeight)
@@ -349,6 +361,7 @@ class ArcService : Service(), ArcHost {
     override fun expand() {
         if (expanded || root == null) return
         dismissProgress = 0f
+        blurAllowed = canBlur()
         expanded = true
         acquiredFocus = false
         resize()
@@ -362,24 +375,39 @@ class ArcService : Service(), ArcHost {
         resize()
     }
 
-    private fun updateBlur() {
-        val next = PanelWindow.applyBlur(params, expanded, appliedWindowBlur,
-            shortEdge, appliedBlurPercent, dismissProgress)
-        if (next == backgroundRadius) return
-        // A vendor rejecting this visual effect must not disable the handle.
-        try {
-            panel.setBackgroundBlurRadius(next)
-            backgroundRadius = next
-        } catch (error: RuntimeException) {
-            Log.w(TAG, "Window background blur unavailable", error)
+    private fun canBlur(): Boolean {
+        if (power.isPowerSaveMode) return false
+        if (samsungBlur == null) return true // Android enforces its own policy for public blur.
+        val reduced = runCatching {
+            Settings.System.getInt(contentResolver, "accessibility_reduce_transparency", 0)
+        }.getOrDefault(0)
+        val disabled = runCatching {
+            Settings.Global.getInt(contentResolver, "disable_window_blurs", 0)
+        }.getOrDefault(0)
+        return reduced == 0 && disabled == 0
+    }
+
+    private val blurChanges = object : ContentObserver(main) {
+        override fun onChange(selfChange: Boolean) = refreshBlurPolicy()
+    }
+
+    private fun refreshBlurPolicy() {
+        if (!expanded || root == null) return
+        val allowed = canBlur()
+        if (allowed != blurAllowed) {
+            blurAllowed = allowed
+            resize()
         }
+    }
+
+    private fun updateBlur() {
+        PanelWindow.applyBlur(params, expanded && blurAllowed, shortEdge, dismissProgress, samsungBlur)
     }
 
     override fun setDismissProgress(progress: Float) {
         if (!expanded || !windowAdded || root == null) return
         dismissProgress = progress
-        // The Window path redraws its own background. Only send LayoutParams
-        // to WindowManager when the integer screen radius actually changes.
+        // One UI draws its own layer. Only relayout when Android’s radius changes.
         val previous = params.blurBehindRadius
         updateBlur()
         if (previous != params.blurBehindRadius) {
@@ -454,8 +482,6 @@ class ArcService : Service(), ArcHost {
             unlock.refresh()
             root?.refresh()
             if (!expanded) root?.let(::refreshHandle)
-            else if (appliedBlurPercent != store.prefs.blurPercent ||
-                appliedWindowBlur != store.prefs.windowBlur) resize()
         }
     }
 
@@ -469,7 +495,11 @@ class ArcService : Service(), ArcHost {
     private val screenChanges = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             if (root == null) return
-            if (intent.action == Intent.ACTION_SCREEN_OFF) unlock.sleep() else unlock.wake()
+            when (intent.action) {
+                PowerManager.ACTION_POWER_SAVE_MODE_CHANGED -> refreshBlurPolicy()
+                Intent.ACTION_SCREEN_OFF -> unlock.sleep()
+                else -> unlock.wake()
+            }
         }
     }
 
@@ -541,7 +571,9 @@ class ArcService : Service(), ArcHost {
         runCatching { unregisterReceiver(screenChanges) }
         runCatching { appOps.stopWatchingMode(accessChanges) }
         runCatching { displays.unregisterDisplayListener(displayChanges) }
+        if (samsungBlur != null) runCatching { contentResolver.unregisterContentObserver(blurChanges) }
         updateBlur()
+        samsungBlur = null
         decor.setOnApplyWindowInsetsListener(null)
         runCatching { view.viewTreeObserver.removeOnWindowFocusChangeListener(focusChanges) }
         runCatching { view.dispose() }

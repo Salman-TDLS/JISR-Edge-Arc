@@ -20,12 +20,12 @@ case "${1:-}" in
     # Same application ID and labels as Gradle's preview build type.
     aapt2 compile --dir app/src/preview/res -o "$out/preview.zip"
     extra=(--rename-manifest-package com.jisrstudio.edgearc.preview082 -R "$out/preview.zip")
-    name=JISR_Edge_Arc_0.8.2
+    name=JISR_Edge_Arc_0.8.3
     ;;
   "") ;;
   *) echo "Usage: $0 [--preview]" >&2; exit 2 ;;
 esac
-sed 's/<manifest /<manifest package="com.jisrstudio.edgearc" android:versionCode="13" android:versionName="0.8.2" /' \
+sed 's/<manifest /<manifest package="com.jisrstudio.edgearc" android:versionCode="14" android:versionName="0.8.3" /' \
   app/src/main/AndroidManifest.xml > "$out/AndroidManifest.xml"
 aapt2 link -I "$platform" --manifest "$out/AndroidManifest.xml" --min-sdk-version 31 \
   --target-sdk-version 36 --java "$out/generated" -o "$out/unsigned.apk" "$out/res.zip" "${extra[@]}"

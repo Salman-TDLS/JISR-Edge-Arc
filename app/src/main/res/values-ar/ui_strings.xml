@@ -1,6 +1,5 @@
 <resources>
     <string name="ui_add">إضافة تطبيقات</string>
-    <string name="ui_blur_unavailable">يفيد Android بأن التمويه غير متاح. يمكنك تجربة الطريقتين، لكن قد تظل الخلفية واضحة.</string>
     <string name="ui_appearance">المظهر</string>
     <string name="ui_cancel">إلغاء</string>
     <string name="ui_circle">دائرة</string>

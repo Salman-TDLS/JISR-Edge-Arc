@@ -1,6 +1,5 @@
 <resources>
     <string name="ui_add">Añadir apps</string>
-    <string name="ui_blur_unavailable">Android indica que el desenfoque no está disponible. Puedes probar ambos métodos, pero es posible que el fondo siga nítido.</string>
     <string name="ui_appearance">Apariencia</string>
     <string name="ui_cancel">Cancelar</string>
     <string name="ui_circle">Círculo</string>

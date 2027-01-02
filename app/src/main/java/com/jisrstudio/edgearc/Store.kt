@@ -97,6 +97,10 @@ class Store private constructor(private val app: Context) {
 
     private fun restore(): Prefs {
         val saved = disk.all
+        // Blur is automatic. Discard the old slider and test switch, even if set to Off.
+        if ("blurPercent" in saved || "windowBlur" in saved) {
+            disk.edit().remove("blurPercent").remove("windowBlur").apply()
+        }
         fun flag(key: String, default: Boolean) = saved[key] as? Boolean ?: default
         val raw = saved["pins"] as? String
         val pins = if (raw == null) listOf(ALL) else runCatching {
@@ -110,8 +114,6 @@ class Store private constructor(private val app: Context) {
             enabled = flag("enabled", false),
             startAfterRestart = flag("startAfterRestart", false),
             hideBanking = flag("hideBanking", true),
-            windowBlur = flag("windowBlur", false),
-            blurPercent = (saved["blurPercent"] as? Int ?: 50).coerceIn(0, 100),
             swipe = flag("swipe", true),
             circle = flag("circle", true),
             panel = flag("panel", true),
@@ -137,7 +139,6 @@ class Store private constructor(private val app: Context) {
     private fun commit(candidate: Prefs, remember: Boolean) {
         if (!PinOrder.valid(candidate.pins) || !candidate.pins.all(::isPin)) return
         val next = candidate.copy(
-            blurPercent = candidate.blurPercent.coerceIn(0, 100),
             height = candidate.height.takeIf { it.isFinite() }?.coerceIn(.38f, .66f) ?: prefs.height,
             pins = Collections.unmodifiableList(candidate.pins.toList())
         )
@@ -147,8 +148,6 @@ class Store private constructor(private val app: Context) {
             .putBoolean("setup", next.setup).putBoolean("enabled", next.enabled)
             .putBoolean("startAfterRestart", next.startAfterRestart)
             .putBoolean("hideBanking", next.hideBanking)
-            .putInt("blurPercent", next.blurPercent)
-            .putBoolean("windowBlur", next.windowBlur)
             .putBoolean("swipe", next.swipe).putBoolean("circle", next.circle)
             .putBoolean("panel", next.panel).putBoolean("line", next.line)
             .putBoolean("names", next.names).putBoolean("left", next.left)

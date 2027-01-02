@@ -11,10 +11,10 @@ android {
         applicationId = "com.jisrstudio.edgearc"
         minSdk = 31
         targetSdk = 36
-        versionCode = 13
-        versionName = "0.8.2"
+        versionCode = 14
+        versionName = "0.8.3"
     }
-    // Keep a test install separate from the normal, locally signed package.
+    // Keep the 0.8.2 preview ID for in-place updates across preview releases.
     buildTypes {
         create("preview") {
             initWith(getByName("release"))

@@ -1,6 +1,5 @@
 <resources>
     <string name="ui_add">Adicionar apps</string>
-    <string name="ui_blur_unavailable">O Android informa que o desfoque está indisponível. Você pode testar os dois métodos, mas o fundo pode continuar nítido.</string>
     <string name="ui_appearance">Aparência</string>
     <string name="ui_cancel">Cancelar</string>
     <string name="ui_circle">Círculo</string>
